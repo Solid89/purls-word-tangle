@@ -13,7 +13,8 @@ concurrency:
 jobs:
   iphone:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { device: [iphone, ipad] } }
     defaults: { run: { working-directory: apps } }
     steps:
       - uses: actions/checkout@v5
@@ -26,6 +27,7 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build | tail -40
           test -d out/Build/Products/Release-iphonesimulator/App.app
       - name: Open it on a simulated iPhone
+        if: matrix.device == 'iphone'
         run: |
           mkdir shots
           ID=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
@@ -37,8 +39,10 @@ jobs:
           xcrun simctl terminate "$ID" io.github.solid89.purlswordtangle
           xcrun simctl launch "$ID" io.github.solid89.purlswordtangle && sleep 8 && xcrun simctl io "$ID" screenshot shots/iphone-3.png
       - name: Open it on a simulated iPad, lying down and upright
-        timeout-minutes: 12
+        if: matrix.device == 'ipad'
+        timeout-minutes: 28
         run: |
+          mkdir shots
           ID=$(xcrun simctl list devices available | grep -E 'iPad (Pro|Air) 1[13]-inch' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
           xcrun simctl install "$ID" out/Build/Products/Release-iphonesimulator/App.app
@@ -46,7 +50,7 @@ jobs:
           sleep 25 && xcrun simctl io "$ID" screenshot shots/ipad-1.png
           # nobody can turn a simulated iPad from here, so a copy that only knows the sideways direction is opened too
           APP=out/Build/Products/Release-iphonesimulator/App.app; plutil -replace 'UISupportedInterfaceOrientations~ipad' -json '["UIInterfaceOrientationLandscapeRight"]' "$APP/Info.plist"
-          xcrun simctl terminate "$ID" io.github.solid89.purlswordtangle; xcrun simctl uninstall "$ID" io.github.solid89.purlswordtangle; xcrun simctl install "$ID" "$APP"
+          xcrun simctl terminate "$ID" io.github.solid89.purlswordtangle || true; xcrun simctl uninstall "$ID" io.github.solid89.purlswordtangle; xcrun simctl install "$ID" "$APP"
           xcrun simctl launch "$ID" io.github.solid89.purlswordtangle; sleep 25 && xcrun simctl io "$ID" screenshot shots/ipad-2.png
       - name: Pictures, small, in the log
         if: always()
@@ -54,4 +58,4 @@ jobs:
           for f in shots/*.png; do echo "PIC $(basename $f)"; sips -s format jpeg -s formatOptions 70 --resampleWidth 440 "$f" --out small.jpg > /dev/null; base64 -b 200 -i small.jpg; echo "END"; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: apps/shots }
+        with: { name: '${{ matrix.device }}', path: apps/shots }
