@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.solid89.purlswordtangle",
+  "appName": "Word Tangle",
+  "webDir": "www",
+  "backgroundColor": "#5B756B",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#5B756B", "androidScaleType": "CENTER_CROP" },
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" }
+  }
+}

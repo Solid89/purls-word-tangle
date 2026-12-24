@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Word Tangle</string>
+    <string name="title_activity_main">Word Tangle</string>
+    <string name="package_name">io.github.solid89.purlswordtangle</string>
+    <string name="custom_url_scheme">io.github.solid89.purlswordtangle</string>
+</resources>
