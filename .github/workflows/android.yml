@@ -50,6 +50,12 @@ jobs:
           $A shell input keyevent 4; sleep 4; $A exec-out screencap -p > shots/android-3.png
           $A shell am force-stop $P; $A shell am start -W -n $P/.MainActivity; sleep 12; $A exec-out screencap -p > shots/android-4.png
           $A logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -150 > shots/android-log.txt || true
+      - name: Pictures, small, in the log
+        if: always()
+        run: |
+          which convert > /dev/null || sudo apt-get install -y -q imagemagick > /dev/null
+          grep -iE 'error|exception|fatal' shots/android-log.txt | head -20 || true
+          for f in shots/*.png; do echo "PIC $(basename $f)"; convert "$f" -resize 440x -quality 72 jpg:- | base64 -w 200; echo "END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: apps/shots }
