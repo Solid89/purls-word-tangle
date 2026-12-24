@@ -1150,8 +1150,10 @@ function fit() { // on a phone the clock, the camera and the home bar keep their
   const w = innerWidth, h = innerHeight, q = getComputedStyle(document.getElementById('safe')), t = parseFloat(q.paddingTop) || 0, b = parseFloat(q.paddingBottom) || 0;
   const top = Math.max(0, t - 4), low = Math.max(0, b - 14), k = Math.min(w / 390, (h - top - low) / (t || b ? 782 : 790), 1.6), H = 844 * k;
   let y = (h - H) / 2 - (h < H ? 3 * k : 0); if (t || b) y = Math.max(top - 36 * k, Math.min(y, h - low - 818 * k));
-  stage.style.transform = `translate(-50%, 0) scale(${k})`; stage.style.transformOrigin = '50% 0'; stage.style.top = y + 'px'; stage.style.borderRadius = w > 390 * k + 60 && h > H ? '36px' : '0';
+  const wide = t || b ? Math.min(Math.max(w / 390, k), k * 1.02) : k; stage.style.transform = `translate(-50%, 0) scale(${wide}, ${k})`; // up to 2% wider, so no sliver shows at the sides
+  stage.style.transformOrigin = '50% 0'; stage.style.top = y + 'px'; stage.style.borderRadius = w > 390 * k + 60 && h > H ? '36px' : '0';
   document.getElementById('lip').style.height = t > 24 ? t + 10 + 'px' : '0';
+  Object.assign(back.style, t || b ? { inset: '0', filter: 'none', backgroundSize: '100% 100%', backgroundPosition: '0 0' } : { inset: '', filter: '', backgroundSize: '', backgroundPosition: '' }); // behind the clock, the screen's own picture goes on
 }
 var started = false; addEventListener('resize', fit); fit(); paint(); game.componentDidMount();
 document.getElementById('wait').remove();

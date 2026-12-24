@@ -39,6 +39,8 @@ async function start() {
   await Promise.race([restore().catch(() => {}), wait(2500)]); mirror();
   await load('game.js'); [60, 300, 1000].forEach((ms) => setTimeout(() => dispatchEvent(new Event('resize')), ms)); // the phone may tell its safe edges a little late
   App.addListener('backButton', back);
-  await Promise.race([document.fonts ? document.fonts.ready : null, wait(1200)]); await wait(80); SplashScreen.hide();
+  // Purl stays up until the first screen's letters and pictures are ready to show
+  const pics = [...document.images].map((i) => i.decode().catch(() => {}));
+  await Promise.race([Promise.all([document.fonts.ready, ...pics]), wait(6000)]); await wait(150); SplashScreen.hide();
 }
 start();

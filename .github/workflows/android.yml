@@ -45,9 +45,13 @@ jobs:
         run: |
           A=$ANDROID_HOME/platform-tools/adb; P=io.github.solid89.purlswordtangle
           $A install android/app/build/outputs/apk/debug/app-debug.apk
+          $A shell settings put global hide_error_dialogs 1; $A shell pm disable-user --user 0 com.google.android.apps.messaging || true # a slow machine: other apps must not cover the game
           $A logcat -c; $A shell am start -W -n $P/.MainActivity
           sleep 2; $A exec-out screencap -p > shots/android-1.png; sleep 25; $A exec-out screencap -p > shots/android-2.png
-          $A shell input keyevent 4; sleep 4; $A exec-out screencap -p > shots/android-3.png
+          read W H < <($A shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
+          $A shell input tap $((W * 50 / 100)) $((H * 93 / 100)); sleep 8; $A exec-out screencap -p > shots/android-3-home.png
+          $A shell input keyevent 4; sleep 6; $A exec-out screencap -p > shots/android-3-back.png
+          $A shell input keyevent 4; sleep 4; $A exec-out screencap -p > shots/android-3-out.png
           $A shell am force-stop $P; $A shell am start -W -n $P/.MainActivity; sleep 12; $A exec-out screencap -p > shots/android-4.png
           $A logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -150 > shots/android-log.txt || true
       - name: Pictures, small, in the log

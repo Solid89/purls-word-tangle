@@ -6,6 +6,6 @@
   "ios": { "contentInset": "never", "scrollEnabled": false },
   "plugins": {
     "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#5B756B", "androidScaleType": "CENTER_CROP" },
-    "SystemBars": { "insetsHandling": "css", "style": "DARK" }
+    "SystemBars": { "insetsHandling": "disable", "style": "DARK" }
   }
 }
