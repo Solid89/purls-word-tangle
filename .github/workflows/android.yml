@@ -46,8 +46,8 @@ jobs:
           A=$ANDROID_HOME/platform-tools/adb; P=io.github.solid89.purlswordtangle
           $A install android/app/build/outputs/apk/debug/app-debug.apk
           $A shell settings put global hide_error_dialogs 1; $A shell pm disable-user --user 0 com.google.android.apps.messaging || true # a slow machine: other apps must not cover the game
-          $A logcat -c; $A shell am start -W -n $P/.MainActivity
-          sleep 2; $A exec-out screencap -p > shots/android-1.png; sleep 25; $A exec-out screencap -p > shots/android-2.png
+          $A logcat -c; $A shell am start -n $P/.MainActivity
+          for i in 1 2 3 4 5 6; do $A exec-out screencap -p > shots/android-1$i.png; sleep 1; done; sleep 15; $A exec-out screencap -p > shots/android-2.png
           read W H < <($A shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
           $A shell input tap $((W * 50 / 100)) $((H * 93 / 100)); sleep 8; $A exec-out screencap -p > shots/android-3-home.png
           $A shell input keyevent 4; sleep 6; $A exec-out screencap -p > shots/android-3-back.png
@@ -59,7 +59,7 @@ jobs:
         run: |
           which convert > /dev/null || sudo apt-get install -y -q imagemagick > /dev/null
           grep -iE 'error|exception|fatal' shots/android-log.txt | head -20 || true
-          for f in shots/*.png; do echo "PIC $(basename $f)"; convert "$f" -resize 440x -quality 72 jpg:- | base64 -w 200; echo "END"; done
+          for f in shots/*.png; do echo "PIC $(basename $f)"; convert "$f" -resize $([[ $f == *-1?.png ]] && echo 220x || echo 440x) -quality 72 jpg:- | base64 -w 200; echo "END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: apps/shots }

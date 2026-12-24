@@ -2,11 +2,16 @@ package io.github.solid89.purlswordtangle;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
@@ -17,12 +22,17 @@ import java.util.Locale;
 public class MainActivity extends BridgeActivity {
 
     private int top = 0, bottom = 0;
+    private View cover;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        SplashScreen.installSplashScreen(this);
+        registerPlugin(OpeningPlugin.class);
         super.onCreate(savedInstanceState);
-        View all = findViewById(android.R.id.content);
+        // only now: before this the app does not have its own look yet, and Android would add a title bar
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        ViewGroup all = findViewById(android.R.id.content);
+        cover(all);
         ViewCompat.setOnApplyWindowInsetsListener(all, (v, insets) -> {
             Insets edge = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             float density = getResources().getDisplayMetrics().density;
@@ -40,6 +50,27 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
             );
+    }
+
+    /** Purl, exactly where Android's own opening screen shows them, over the game while it draws itself for the first time. */
+    private void cover(ViewGroup all) {
+        FrameLayout sheet = new FrameLayout(this);
+        sheet.setBackgroundResource(R.color.ic_launcher_background);
+        sheet.setClickable(true);
+        ImageView purl = new ImageView(this);
+        purl.setImageResource(R.drawable.purl_open);
+        int size = Math.round(288 * getResources().getDisplayMetrics().density);
+        sheet.addView(purl, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        all.addView(sheet, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        cover = sheet;
+        sheet.postDelayed(this::uncover, 12000); // never in the way for good
+    }
+
+    void uncover() {
+        if (cover == null) return;
+        View sheet = cover;
+        cover = null;
+        sheet.animate().alpha(0).setDuration(260).withEndAction(() -> ((ViewGroup) sheet.getParent()).removeView(sheet));
     }
 
     private void tell() {

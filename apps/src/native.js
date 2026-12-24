@@ -1,4 +1,5 @@
 // What the phone apps add around the game: progress in the phone's own storage, the back button, and the opening picture.
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Preferences } from '@capacitor/preferences';
 import { SplashScreen } from '@capacitor/splash-screen';
@@ -41,6 +42,7 @@ async function start() {
   App.addListener('backButton', back);
   // Purl stays up until the first screen's letters and pictures are ready to show
   const pics = [...document.images].map((i) => i.decode().catch(() => {}));
-  await Promise.race([Promise.all([document.fonts.ready, ...pics]), wait(6000)]); await wait(150); SplashScreen.hide();
+  await Promise.race([Promise.all([document.fonts.ready, ...pics]), wait(6000)]); await wait(150);
+  if (Capacitor.getPlatform() === 'android') registerPlugin('Opening').done(); else SplashScreen.hide();
 }
 start();
