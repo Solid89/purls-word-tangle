@@ -1171,12 +1171,12 @@ const bring = async (l) => { // the wide pictures come the first time they are n
 };
 function fitWide() { // true when this window has one of the wide layouts
   const w = innerWidth, h = innerHeight, a = w / h, el = stage; let l = '', vw = 390, vh = 844;
-  if (Math.min(w, h) >= (touchy ? 500 : 340) && a >= 0.645) {
-    if (a < 1.2) { l = 'T'; vh = 844; vw = Math.min(660, Math.max(560, 844 * a)); }
-    else { l = touchy || a < 1.31 ? 'pad' : 'web'; const m = l === 'pad' ? 844 : 920; vh = 586; vw = 586 * a; if (vw < m) { vw = m; vh = m / a; } vw = Math.min(1250, vw); }
+  if (Math.min(w, h) >= (touchy ? 500 : 340) && a >= 0.61) {
+    if (a < 1.2) { l = 'T'; vh = 844; vw = Math.min(660, Math.max(545, 844 * a)); }
+    else { l = touchy || a < 1.31 ? 'pad' : 'web'; const m = l === 'pad' ? 844 : 1010; vh = 586; vw = 586 * a; if (vw < m) { vw = m; vh = m / a; } vw = Math.min(1250, vw); }
   }
   const change = setLay(l, vw, vh); if (!l) { if (change) { delete el.dataset.lay; el.style.width = el.style.height = el.style.transformOrigin = ''; paint(); } return false; }
-  el.dataset.lay = l; const k = h / vh, kx = l === 'T' && a * 844 < 560 ? w / vw : k; Object.assign(el.style, { width: vw + 'px', height: vh + 'px', top: '0', borderRadius: '0', transformOrigin: '50% 0', transform: `translate(-50%, 0) scale(${kx}, ${k})` }); Object.assign(back.style, { inset: '', filter: '', backgroundSize: '', backgroundPosition: '' });
+  el.dataset.lay = l; const k = h / vh, kx = l === 'T' && a * 844 < 545 ? w / vw : k; Object.assign(el.style, { width: vw + 'px', height: vh + 'px', top: '0', borderRadius: '0', transformOrigin: '50% 0', transform: `translate(-50%, 0) scale(${kx}, ${k})` }); Object.assign(back.style, { inset: '', filter: '', backgroundSize: '', backgroundPosition: '' });
   const safe = document.getElementById('safe'), clock = safe ? parseFloat(getComputedStyle(safe).paddingTop) || 0 : 0; el.style.setProperty('--st', Math.max(0, clock / k - 11) + 'px'); // a tablet's clock stands in the corner
   const lip = document.getElementById('lip'); if (lip) lip.style.height = '0'; if (change && typeof started !== 'undefined' && started) { paint(); bring(l); } return true;
 }
