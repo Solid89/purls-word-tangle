@@ -13,7 +13,7 @@ concurrency:
 jobs:
   iphone:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults: { run: { working-directory: apps } }
     steps:
       - uses: actions/checkout@v5
@@ -36,6 +36,16 @@ jobs:
           sleep 20 && xcrun simctl io "$ID" screenshot shots/iphone-2.png
           xcrun simctl terminate "$ID" io.github.solid89.purlswordtangle
           xcrun simctl launch "$ID" io.github.solid89.purlswordtangle && sleep 8 && xcrun simctl io "$ID" screenshot shots/iphone-3.png
+      - name: Open it on a simulated iPad, lying down and upright
+        run: |
+          ID=$(xcrun simctl list devices available | grep -E 'iPad (Pro|Air) 1[13]-inch' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl install "$ID" out/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$ID" io.github.solid89.purlswordtangle
+          sleep 25 && xcrun simctl io "$ID" screenshot shots/ipad-1.png
+          open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 12
+          osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 123 using command down' || echo "could not turn it"
+          sleep 8 && xcrun simctl io "$ID" screenshot shots/ipad-2.png
       - name: Pictures, small, in the log
         if: always()
         run: |

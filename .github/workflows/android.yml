@@ -56,6 +56,10 @@ jobs:
           $A shell input keyevent 4; sleep 6; $A exec-out screencap -p > shots/android-3-back.png
           $A shell input keyevent 4; sleep 4; $A exec-out screencap -p > shots/android-3-out.png
           $A shell am force-stop $P; $A shell am start -W -n $P/.MainActivity; sleep 12; $A exec-out screencap -p > shots/android-4.png
+          # the same simulated machine as a tablet, lying down and upright
+          $A shell am force-stop $P; $A shell wm size 1600x2560; $A shell wm density 280; $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 12
+          $A shell am start -W -n $P/.MainActivity; sleep 15; $A exec-out screencap -p > shots/tablet-1.png
+          $A shell settings put system user_rotation 0; sleep 8; $A exec-out screencap -p > shots/tablet-2.png
           $A logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -150 > shots/android-log.txt || true
       - name: Pictures, small, in the log
         if: always()

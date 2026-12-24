@@ -1,5 +1,7 @@
 package io.github.solid89.purlswordtangle;
 
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -28,6 +30,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         registerPlugin(OpeningPlugin.class);
+        turn(getResources().getConfiguration());
         super.onCreate(savedInstanceState);
         // only now: before this the app does not have its own look yet, and Android would add a title bar
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
@@ -50,6 +53,17 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
             );
+    }
+
+    /** A phone stays upright; a tablet, or a folding phone that is open, may be turned. */
+    private void turn(Configuration now) {
+        setRequestedOrientation(now.smallestScreenWidthDp < 500 ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration now) {
+        super.onConfigurationChanged(now);
+        turn(now);
     }
 
     /** Purl, exactly where Android's own opening screen shows them, over the game while it draws itself for the first time. */
