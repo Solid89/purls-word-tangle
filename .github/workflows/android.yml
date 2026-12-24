@@ -44,7 +44,10 @@ jobs:
       - name: Open the app
         run: |
           A=$ANDROID_HOME/platform-tools/adb; P=io.github.solid89.purlswordtangle
-          $A install android/app/build/outputs/apk/debug/app-debug.apk
+          # the release build, as people get it, signed here with a throwaway key
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); K=$HOME/.android/debug.keystore
+          $B/zipalign -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app.apk
+          $B/apksigner sign --ks $K --ks-pass pass:android app.apk && $A install app.apk
           $A shell settings put global hide_error_dialogs 1; $A shell pm disable-user --user 0 com.google.android.apps.messaging || true # a slow machine: other apps must not cover the game
           $A logcat -c; $A shell am start -n $P/.MainActivity
           for i in 1 2 3 4 5 6; do $A exec-out screencap -p > shots/android-1$i.png; sleep 1; done; sleep 15; $A exec-out screencap -p > shots/android-2.png
