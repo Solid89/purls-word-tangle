@@ -1,0 +1,55 @@
+# Builds the Android app from the game and opens it on a simulated phone, with pictures of what it shows.
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/**', '!apps/ios/**', 'game.js', 'index.html', 'img/**', 'audio/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+    defaults: { run: { working-directory: apps } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+      - name: Build
+        run: cd android && ./gradlew --no-daemon -q assembleDebug assembleRelease && ls -la app/build/outputs/apk/*
+      - name: Start a simulated phone
+        run: |
+          mkdir -p shots "$ANDROID_AVD_HOME"; T=$ANDROID_HOME/cmdline-tools/latest/bin; I='system-images;android-35;google_apis;x86_64'
+          sudo chmod 666 /dev/kvm; df -h / | tail -1
+          (yes || true) | $T/sdkmanager --install emulator platform-tools "$I" > /dev/null
+          echo no | $T/avdmanager create avd -n phone -k "$I" -d pixel_7
+          $ANDROID_HOME/emulator/emulator -list-avds
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > shots/emulator.log 2>&1 &
+          E=$!; A=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 1 100); do
+            kill -0 $E 2>/dev/null || { echo 'the simulated phone stopped'; tail -30 shots/emulator.log; exit 1; }
+            [ "$(timeout 5 $A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "started after $i tries"; sleep 15; exit 0; }
+            sleep 3
+          done
+          tail -30 shots/emulator.log; exit 1
+      - name: Open the app
+        run: |
+          A=$ANDROID_HOME/platform-tools/adb; P=io.github.solid89.purlswordtangle
+          $A install android/app/build/outputs/apk/debug/app-debug.apk
+          $A logcat -c; $A shell am start -W -n $P/.MainActivity
+          sleep 2; $A exec-out screencap -p > shots/android-1.png; sleep 25; $A exec-out screencap -p > shots/android-2.png
+          $A shell input keyevent 4; sleep 4; $A exec-out screencap -p > shots/android-3.png
+          $A shell am force-stop $P; $A shell am start -W -n $P/.MainActivity; sleep 12; $A exec-out screencap -p > shots/android-4.png
+          $A logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -150 > shots/android-log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: apps/shots }
