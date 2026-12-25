@@ -4,7 +4,6 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -66,15 +65,15 @@ public class MainActivity extends BridgeActivity {
         turn(now);
     }
 
-    /** Purl, exactly where Android's own opening screen shows them, over the game while it draws itself for the first time. */
+    /** Purl on the blanket, over the whole screen while the game draws itself for the first time. */
     private void cover(ViewGroup all) {
         FrameLayout sheet = new FrameLayout(this);
         sheet.setBackgroundResource(R.color.ic_launcher_background);
         sheet.setClickable(true);
-        ImageView purl = new ImageView(this);
-        purl.setImageResource(R.drawable.purl_open);
-        int size = Math.round(288 * getResources().getDisplayMetrics().density);
-        sheet.addView(purl, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        ImageView picture = new ImageView(this);
+        picture.setImageResource(R.drawable.opening);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        sheet.addView(picture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         all.addView(sheet, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         cover = sheet;
         sheet.postDelayed(this::uncover, 12000); // never in the way for good
