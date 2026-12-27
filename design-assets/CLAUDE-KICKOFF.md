@@ -29,6 +29,9 @@ Shared buttons/shop/hints/progress; daily alternates modes. Mode-select hub art 
 7. Sound/music pass with toggle; rights check before launch
 8. iPad layouts + Magic Keyboard typing verification
 
+## Platform — native Swift (Kelly, Dec 27, 2026)
+Purl goes native Swift, like Toy Workshop. The current web build and Capacitor wrappers are the playable reference and content source (levels, messages, art wiring), not the shipping codebase. Build the iOS app in Swift/SwiftUI with native StoreKit 2; Android web app, then Android app, after iOS per studio order. Kelvin's Dec 27 TestFlight build proves the wrapper path only — do not invest further in Capacitor.
+
 ## Before restructuring
 Folder ownership is not yet agreed for Purl (who owns which folders among Kelly, Claude, Alfred). Settle that with Kelly before moving things around. Kelvin packaged internal TestFlight 1.0 build 1 on Dec 27; App Store uploads remain Kelvin's word. Nothing is submitted, priced, or published.
 

@@ -6,6 +6,10 @@ Written Dec 27, 2026 by Drizzle. Kelly's decision that day: Purl is game 3 in th
 
 Cosy handmade word puzzle. Purl, a pink yarn-ball cat, is the mascot in every world. Stitched fabric, embroidery hoops, quilt patches, buttons, spools and yarn everywhere; chunky tactile tiles with dashed stitching; warm cream cards over knitted teal. Calm and tactile — distinct from Toy Workshop's chunky toy playfulness and Unfold's serene paper craft.
 
+## Platform — native Swift (Kelly, Dec 27, 2026)
+
+Purl goes native Swift/SwiftUI like Toy Workshop, native StoreKit 2. Web build + Capacitor wrappers are reference/content source only; Kelvin's Dec 27 TestFlight build proves the wrapper path, no further Capacitor investment. Android web app, then Android app, after iOS.
+
 ## Two modes — two doors, same house (Kelly, Dec 27, 2026)
 
 Regular mode and secret-message cryptogram mode are distinct rooms in one house: a mode-select hub with two big stitched cards (Worlds / Secret Messages) so both modes are visible from day one. Regular keeps the bright board, yarn and world path, rosette as its celebration. Cryptogram leans into envelope, embroidery hoop and deeper teal, phrase stitching in letter by letter, hang-it-up ceremony as its celebration. Shared underneath: buttons, shop, hints/checks, achievements, progress, Purl's home (both modes decorate it). Daily alternates modes. Never split currency or progress between modes; never bury secret messages behind Home.
