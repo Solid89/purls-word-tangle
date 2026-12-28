@@ -4,7 +4,7 @@ Written Dec 27, 2026 by Drizzle. Kelly's decision that day: Purl is game 3 in th
 
 ## Direction
 
-Cosy handmade word puzzle. Purl, a pink yarn-ball cat, is the mascot in every world. Stitched fabric, embroidery hoops, quilt patches, buttons, spools and yarn everywhere; chunky tactile tiles with dashed stitching; warm cream cards over knitted teal. Calm and tactile — distinct from Toy Workshop's chunky toy playfulness and Unfold's serene paper craft.
+Cozy handmade word puzzle. Purl, a pink yarn-ball cat, is the mascot in every world. Stitched fabric, embroidery hoops, quilt patches, buttons, spools and yarn everywhere; chunky tactile tiles with dashed stitching; warm cream cards over knitted teal. Calm and tactile — distinct from Toy Workshop's chunky toy playfulness and Unfold's serene paper craft.
 
 ## Platform — native Swift (Kelly, Dec 27, 2026)
 
@@ -49,7 +49,7 @@ Kelly decided Dec 27, 2026. Kelvin agreed the Toy Workshop/Unfold set Dec 26; Pu
 - No ads, ever. Native StoreKit 2 only. Ratings incentive: reward feedback/opening, never 5 stars.
 - Free scope stated in the first listing lines: all worlds free.
 - Platform: iOS first, then Android web app, then Android app. Loading/title page (loading art exists).
-- Technical v1, same as the other games: iOS 18.0 floor, universal iPhone+iPad (portrait iPhone, both iPad), Apple crash reports (no Sentry), English-only strings externalized, accessibility basics incl. colorblind-safe letter joins (yarn color is never the only signal), 100% offline (daily local-seeded), local notifications only, internal TestFlight until submission, local-first saves + iCloud Key-Value (no Game Center), privacy-friendly analytics (4 purchase events, no ATT).
+- Technical v1, same as the other games: iOS 18.0 floor, universal iPhone+iPad (portrait iPhone, both iPad), Apple crash reports (no Sentry), English-only strings externalized, accessibility basics incl. colorblind-safe letter joins (yarn color is never the only signal), 100% offline (daily local-seeded), local notifications only, internal TestFlight until submission, local-first saves + iCloud Key-Value (no Game Center), no custom analytics — App Store Connect aggregate stats only, studio-wide (Kelly, Dec 28, 2026), no ATT.
 - Achievements pay ONE payout each: buttons, a hint/check, or a collectible. Popup shows reward; claim state on Achievements screen. List approved by Kelly Dec 27, 2026 (17): First Stitch (finish level 1, 50 buttons); Bonus First (first rosette, 1 hint); Rosette Collector (10 rosettes, 150 buttons); Rosette Royalty (50 rosettes, teddy collectible); Secret Keeper (first message hung, 100 buttons); Full Wall (10 messages in a world, spool collectible); Every Message (all 70, trophy collectible); Woolly Hollow Done (finish world 1, 200 buttons); Seven Worlds (finish every world, castle collectible); Star Stitcher (100 stars, 2 checks); Perfect Quilt (every star, 500 buttons); Three Days Running (3-day streak, 1 check); A Week of Purl (7-day streak, 150 buttons); Home Sweet Home (first decoration, 50 buttons); Decorator (own 8 decorations, sunflower collectible); No Help Needed (10 levels no hints, 2 hints); Winter Week (finish a seasonal event, snowman collectible). Collectible payouts use existing repo art. Long-term goals added by Kelly Dec 27, 2026 (12 more, 29 total, shown in their own section below the main set): Hundred Rosettes (100 rosettes, 500 buttons); Every Rosette (rosette on every level, golden collectible); Perfect World (every star+rosette in one world, 300 buttons); Perfect Everything (all 7 worlds, rocket collectible); Thirty Days Running (30-day streak, 5 hints); A Hundred Dailies (100 daily puzzles, 500 buttons); A Year of Seasons (4 seasonal events, gramophone collectible); Button Jar (earn 10,000 buttons lifetime, 500 buttons); Big Spender (spend 5,000 decorating, gumball collectible); Full House (own every decoration, 500 buttons); Collector (every collectible, UFO collectible); Unaided (50 levels no hints, 5 checks).
 - Launch staggered: Toy Workshop first, Unfold 4–8 weeks later, Purl third.
 
@@ -73,6 +73,12 @@ Kelly decided Dec 27, 2026. Kelvin agreed the Toy Workshop/Unfold set Dec 26; Pu
 Batch 1 (6 zips): achievements mockup + 17-badge sheet, store mockup + asset sheet, 4 popups (achievement unlocked, purchase success, out of hints, pause/settings), cosmetic packs (12 seasonal home decorations, 8 Purl outfits), 6 App Store images, 6 iPad layouts.
 Batch 2, two-doors follow-up (6 zips): mode-select hub mockup + both door assets, secret-message envelope intro storyboard + envelope/hoop assets, icon-key tutorial storyboard, hang-it-up ceremony storyboard + 7 world hoop frames, 12 long-term badges (completing all 29), cryptogram gameplay App Store image. Badge sheets and hub mockup visually verified Dec 27: 12/12 long-term badges, hub is literally two stitched doors with Purl between them.
 
+## Sound — parked (Kelly, Dec 28, 2026)
+Music is not working in the app (repo has lofi.mp3/lofi2.mp3); sound effects are fine for now. Sound/music direction decision deferred until audio is fixed in the Swift build. Rights check on the lofi tracks still gates launch.
+
+## Post-launch free drops (Kelly, Dec 28, 2026)
+New world (20 levels, new material) + 10 secret messages every 6 weeks, all free; seasonal events (5 levels: Spring Stitch, Summer Fair, Autumn Harvest, Winter Week) between drops. Each drop adds one collectible set and may pair a cosmetic pack; cosmetics remain the only paid layer. Bank first two drops before launch.
+
 ## Known gaps
 
 - No achievements, real-money store, or purchase popups yet (checked in repo/screenshots Dec 27).
@@ -81,7 +87,7 @@ Batch 2, two-doors follow-up (6 zips): mode-select hub mockup + both door assets
 
 ## Build order
 
-Store + bundles → achievements → popups/settings → animation/feel pass → sound/music → screenshots/listing → TestFlight via Kelvin.
+Native Swift/SwiftUI port first (Kelly, Dec 28, 2026 — web/Capacitor is reference/content only; do not build store or achievements on the retiring web build) → store + bundles → achievements → popups/settings → animation/feel pass → sound/music → screenshots/listing → TestFlight via Kelvin.
 
 ## Reporting
 
