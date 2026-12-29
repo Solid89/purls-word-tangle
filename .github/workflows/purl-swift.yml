@@ -20,6 +20,14 @@ jobs:
         env:
           PURL_SHOTS: ${{ runner.temp }}/purl-shots
         run: swift test --filter PurlUITests
+      - name: Print screens into the log (small JPEGs, for review without downloads)
+        if: always()
+        run: |
+          for f in "${{ runner.temp }}"/purl-shots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out /tmp/shot.jpg >/dev/null
+            echo "PURLSHOT-BEGIN $(basename "$f")"; base64 -i /tmp/shot.jpg; echo "PURLSHOT-END"
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
