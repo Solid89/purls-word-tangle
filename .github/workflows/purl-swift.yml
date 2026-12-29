@@ -17,4 +17,4 @@ jobs:
         run: swift test
       - name: Build for iOS simulator
         working-directory: source
-        run: xcodebuild build -scheme PurlCore -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation
+        run: xcodebuild build -scheme PurlCore -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
