@@ -59,11 +59,15 @@ public extension Profile {
 
     /// Finish today's daily puzzle (`day` is the day number). One more day in a row, and gifts on milestones.
     @discardableResult
-    mutating func finishDaily(day n: Int, puzzle p: PuzzleState) -> DailyAward {
+    mutating func finishDaily(day n: Int, puzzle p: PuzzleState) -> DailyAward { finishDaily(day: n, early: p.early) }
+
+    /// The daily's payout itself: `early` counts bonus letters typed early (a Secret Messages daily has none).
+    @discardableResult
+    mutating func finishDaily(day n: Int, early: Int) -> DailyAward {
         let save = lastDaily == n - 2 && spare > 0 && streak > 0
         let newStreak = (lastDaily == n - 1 || save) ? streak + 1 : 1
         let gifts = Pay.streakGifts.filter { newStreak >= $0.days && !owned.contains($0.collectible) }.map(\.collectible)
-        let earn = Pay.daily + p.early * Pay.earlyBonusLetter
+        let earn = Pay.daily + early * Pay.earlyBonusLetter
         spare = newStreak % 7 == 0 ? 1 : (save ? 0 : spare)
         if save { savedDays = Array((savedDays.suffix(20)) + [n - 1]) }
         solvedDays = Array(solvedDays.suffix(20) + [n])

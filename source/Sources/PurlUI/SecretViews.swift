@@ -20,18 +20,28 @@ final class SecretModel {
     var outKind: PlayModel.Kind = .hint
     var outOf = false
     var award: (stars: Int, buttons: Int)?
+    var dailyAward: DailyAward?
     let index: Int
+    let daily: MessageDailyPlan?
     private let app: AppModel
 
     init?(app: AppModel, index: Int) {
         guard app.profile.canRead(message: index) else { return nil }
-        self.app = app; self.index = index
+        self.app = app; self.index = index; daily = nil
         puzzle = SecretPuzzle(Content.shared.messages[index])
     }
 
+    /// Today's Secret Messages daily: a message already read, with a fresh key.
+    init?(app: AppModel, daily plan: MessageDailyPlan) {
+        guard !plan.isDone(app.profile) else { return nil }
+        self.app = app; index = plan.source; daily = plan
+        puzzle = plan.puzzle()
+    }
+
     private func settle() {
-        guard puzzle.state.won, award == nil else { return }
-        app.update { award = $0.finishMessage(index, puzzle: puzzle) }
+        guard puzzle.state.won, award == nil, dailyAward == nil else { return }
+        if let daily { app.update { dailyAward = $0.finishMessageDaily(daily, puzzle: puzzle) } }
+        else { app.update { award = $0.finishMessage(index, puzzle: puzzle) } }
     }
     func type(_ ch: Character) { puzzle.put(ch); settle() }
     func select(_ c: Character) { puzzle.select(c) }
@@ -102,6 +112,12 @@ struct SecretScreen: View {
     @State private var model: SecretModel?
     let index: Int
     init(app: AppModel, index: Int) { self.index = index; _model = State(initialValue: SecretModel(app: app, index: index)) }
+    /// Today's Secret Messages daily.
+    init(daily app: AppModel) {
+        index = -1
+        let plan = MessageDailyPlan(day: DayClock.dayNumber(), profile: app.profile)
+        _model = State(initialValue: plan.flatMap { SecretModel(app: app, daily: $0) })
+    }
 
     var body: some View {
         ZStack {
@@ -207,8 +223,9 @@ struct SecretBody: View {
                 VStack(spacing: 14) {
                     Text(S.msgDone).font(.system(.title, design: .rounded, weight: .heavy))
                     Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(.title3, design: .serif)).multilineTextAlignment(.center)
-                    HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in Image(systemName: i < (model.award?.stars ?? model.puzzle.shone) ? "star.fill" : "star").font(.system(size: 28)).foregroundStyle(Theme.gold) } }
-                        .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone))
+                    if let d = model.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
+                    else { HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in Image(systemName: i < (model.award?.stars ?? model.puzzle.shone) ? "star.fill" : "star").font(.system(size: 28)).foregroundStyle(Theme.gold) } }
+                        .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone)) }
                     if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
                     Button(S.toPath) { app.back() }.buttonStyle(.borderedProminent)
                 }

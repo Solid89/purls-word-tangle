@@ -48,4 +48,5 @@ enum S {
     static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + t("streak.days", "days") }
     static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
     static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
+    static var dailySecretHint: String { t("daily.secretHint", "A message you've read, with a brand-new key") }
 }

@@ -81,3 +81,70 @@ final class SecretTests: XCTestCase {
         XCTAssertEqual(p.shone, 1)
     }
 }
+
+final class MessageDailyTests: XCTestCase {
+    func profileWithRead(_ n: Int) -> Profile { var p = Profile(); p.prog[0] = 10; for i in 0..<n { p.messages[i] = 3 }; return p }
+
+    func testModeAlternates() {
+        XCTAssertEqual(DailyMode.of(day: 20000), .worlds); XCTAssertEqual(DailyMode.of(day: 20001), .messages)
+    }
+
+    func testNoReadMessageMeansNoMessageDaily() {
+        XCTAssertNil(MessageDailyPlan(day: 20001, profile: Profile()))
+        XCTAssertNil(MessageDailyPlan(day: 20000, profile: profileWithRead(5)))   // an even day is a Worlds day
+        XCTAssertNotNil(MessageDailyPlan(day: 20001, profile: profileWithRead(1)))
+    }
+
+    func testOnlyReadMessagesAreUsedAndKeyChangesWithDay() {
+        let p = profileWithRead(4)
+        var seen = Set<Int>(); var keys = Set<String>()
+        for d in stride(from: 20001, to: 20041, by: 2) {
+            let plan = MessageDailyPlan(day: d, profile: p)!
+            XCTAssertLessThan(plan.source, 4); seen.insert(plan.source)
+            let m = plan.message()
+            XCTAssertEqual(m.rows, Content.shared.messages[plan.source].rows)
+            keys.insert(m.symbols.sorted { $0.key < $1.key }.map { "\($0.key)\($0.value)" }.joined())
+        }
+        XCTAssertEqual(seen.count, 4); XCTAssertGreaterThan(keys.count, 10)
+    }
+
+    func testRekeyedKeyIsOneIconPerLetterAndDeterministic() {
+        let p = profileWithRead(70)
+        for d in stride(from: 20001, to: 20141, by: 2) {
+            let plan = MessageDailyPlan(day: d, profile: p)!
+            let m = plan.message(), again = plan.message()
+            XCTAssertEqual(m, again)
+            let letters = m.symbols.filter { $0.key.first!.isLetter }
+            XCTAssertEqual(Set(letters.values).count, letters.count, "two letters share an icon on day \(d)")
+        }
+    }
+
+    func testEveryRekeyedMessageSolvesAndPaysOnce() {
+        var p = profileWithRead(70)
+        for i in 0..<70 {
+            var q = profileWithRead(70); q.messages[i] = 3
+            _ = q
+        }
+        for d in stride(from: 20001, to: 20001 + 2 * 70, by: 2) {
+            let plan = MessageDailyPlan(day: d, profile: p)!
+            var pz = plan.puzzle(); var n = 0
+            while !pz.state.won && n < 500 {
+                n += 1
+                if pz.put(pz.m.real(pz.state.sel)) == .refused {
+                    guard let next = pz.open().first(where: { pz.state.val[$0] != pz.m.real($0) }) else { break }
+                    pz.select(next)
+                }
+            }
+            XCTAssertTrue(pz.state.won, "daily \(d) source \(plan.source)")
+        }
+        let plan = MessageDailyPlan(day: 20001, profile: p)!
+        var pz = plan.puzzle(); var n = 0
+        while !pz.state.won && n < 500 { n += 1; if !pz.hint() { break } }
+        XCTAssertTrue(pz.state.won)
+        let before = p.messages
+        let a = p.finishMessageDaily(plan, puzzle: pz)
+        XCTAssertEqual(a?.buttons, 50); XCTAssertEqual(p.streak, 1); XCTAssertEqual(p.lastDaily, 20001)
+        XCTAssertEqual(p.messages, before)                       // the story message's own state is untouched
+        XCTAssertNil(p.finishMessageDaily(plan, puzzle: pz))     // pays once
+    }
+}

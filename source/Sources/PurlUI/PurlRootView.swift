@@ -17,6 +17,7 @@ public struct PurlRootView: View {
                     case .messages: MessagesView()
                     case .daily: DailyView()
                     case .dailyPlay: PuzzleScreen(daily: model)
+                    case .dailySecret: SecretScreen(daily: model)
                     case .secret(let i): SecretScreen(app: model, index: i)
                     case .world(let w): LevelPathView(world: w)
                     case .play(let w, let l): PuzzleScreen(app: model, world: w, level: l)

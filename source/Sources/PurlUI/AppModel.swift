@@ -8,7 +8,8 @@ public enum Route: Hashable {
     case worlds, messages, map, home, daily, settings
     case world(Int)              // a world's level path
     case play(Int, Int)          // world, level
-    case dailyPlay               // today's daily puzzle
+    case dailyPlay               // today's Worlds daily puzzle
+    case dailySecret             // today's Secret Messages daily
     case secret(Int)             // a secret message
 }
 
