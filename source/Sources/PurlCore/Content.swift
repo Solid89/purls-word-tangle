@@ -104,6 +104,7 @@ public struct Economy: Codable, Sendable {
     public var starsNeeded: [Int]
     public var finds: [Int]
     public var seasons: [Season]
+    public var dailyLadder: [[JSONValue]]
 }
 
 public enum ContentError: Error { case missing(String), bad(String) }
