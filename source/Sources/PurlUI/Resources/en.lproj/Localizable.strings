@@ -33,3 +33,15 @@
 "needStars" = "Needs";
 "stars" = "stars";
 "play.pairs" = "Pick a pair of candies";
+"msg.title" = "Secret Messages";
+"msg.closed" = "Finish 5 levels in Woolly Hollow and a corner of the quilt comes loose.";
+"msg.wait" = "Read every message in the world before this one.";
+"msg.tap" = "Tap a symbol, then a letter. Every square with that symbol changes.";
+"msg.done" = "Message read";
+"daily.title" = "Daily puzzle";
+"daily.done" = "Done for today. Come back tomorrow!";
+"daily.play" = "Play today's puzzle";
+"streak.pre" = "Streak:";
+"streak.days" = "days";
+"buttons.lower" = "buttons";
+"daily.away" = "Borrowed words from a world you haven't opened yet";

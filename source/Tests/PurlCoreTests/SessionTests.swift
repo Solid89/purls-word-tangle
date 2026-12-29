@@ -51,3 +51,39 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(w.keyboardLetters().count, 26)
     }
 }
+
+final class DailyTests: XCTestCase {
+    func testWeekdayWorldAndLending() {
+        var p = Profile()
+        let monday = (0..<7).first { DayClock.world(forDay: 20000 + $0) == 0 }! + 20000
+        XCTAssertEqual(DailyPlan(day: monday, profile: p).playedIn, 0)
+        let sat = (0..<7).first { DayClock.world(forDay: 20000 + $0) == 5 }! + 20000
+        let plan = DailyPlan(day: sat, profile: p)
+        XCTAssertEqual(plan.ownerWorld, 5); XCTAssertEqual(plan.playedIn, 0); XCTAssertTrue(plan.away)
+        p.prog = [10, 10, 10, 10, 10, 10, 0]
+        XCTAssertFalse(DailyPlan(day: sat, profile: p).away)
+    }
+
+    func testEveryDailySlotBuilds() {
+        let p = Profile()
+        for d in 20000..<20084 { _ = DailyPlan(day: d, profile: p).puzzle() }
+    }
+
+    func testDailyPaysOnceAndStreaks() {
+        var p = Profile()
+        let plan = DailyPlan(day: 20001, profile: p)
+        var s = LevelSession(daily: plan, profile: p)!
+        var n = 0
+        while !s.isWon && n < 200 {
+            n += 1
+            guard let c = s.puzzle.firstWrong(from: s.puzzle.state.sel.w) else { break }
+            s.tap(c, profile: &p); s.type(s.model.letter(c), profile: &p)
+        }
+        XCTAssertTrue(s.isWon)
+        XCTAssertEqual(p.lastDaily, 20001); XCTAssertEqual(p.streak, 1)
+        XCTAssertGreaterThanOrEqual(p.buttons, 50)
+        let b = p.buttons
+        s.type("Z", profile: &p); XCTAssertEqual(p.buttons, b)
+        XCTAssertNil(LevelSession(daily: plan, profile: p))     // done today
+    }
+}

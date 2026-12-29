@@ -37,4 +37,15 @@ enum S {
     static func finishToOpen(_ n: Int, _ world: String) -> String { t("open.pre", "Finish") + " \(n) " + t("open.mid", "levels in") + " " + world + " " + t("open.post", "to open") }
     static func needStars(_ n: Int) -> String { t("needStars", "Needs") + " \(n) " + t("stars", "stars") }
     static var pairs: String { t("play.pairs", "Pick a pair of candies") }
+    static var secretTitle: String { t("msg.title", "Secret Messages") }
+    static var quiltClosed: String { t("msg.closed", "Finish 5 levels in Woolly Hollow and a corner of the quilt comes loose.") }
+    static var msgWorldWait: String { t("msg.wait", "Read every message in the world before this one.") }
+    static var msgTap: String { t("msg.tap", "Tap a symbol, then a letter. Every square with that symbol changes.") }
+    static var msgDone: String { t("msg.done", "Message read") }
+    static var dailyTitle: String { t("daily.title", "Daily puzzle") }
+    static var dailyDone: String { t("daily.done", "Done for today. Come back tomorrow!") }
+    static var dailyPlay: String { t("daily.play", "Play today's puzzle") }
+    static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + t("streak.days", "days") }
+    static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
+    static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
 }

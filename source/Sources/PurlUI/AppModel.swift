@@ -8,6 +8,8 @@ public enum Route: Hashable {
     case worlds, messages, map, home, daily, settings
     case world(Int)              // a world's level path
     case play(Int, Int)          // world, level
+    case dailyPlay               // today's daily puzzle
+    case secret(Int)             // a secret message
 }
 
 /// The app's state: the saved profile and the navigation path. Saves after every change.

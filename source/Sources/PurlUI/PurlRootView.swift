@@ -14,12 +14,14 @@ public struct PurlRootView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .worlds: WorldsView()
+                    case .messages: MessagesView()
+                    case .daily: DailyView()
+                    case .dailyPlay: PuzzleScreen(daily: model)
+                    case .secret(let i): SecretScreen(app: model, index: i)
                     case .world(let w): LevelPathView(world: w)
                     case .play(let w, let l): PuzzleScreen(app: model, world: w, level: l)
-                    case .messages: PlaceholderScreen(title: S.messages)
                     case .map: PlaceholderScreen(title: S.map)
                     case .home: PlaceholderScreen(title: S.home)
-                    case .daily: PlaceholderScreen(title: S.daily)
                     case .settings: PlaceholderScreen(title: S.settings)
                     }
                 }

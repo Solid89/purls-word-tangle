@@ -121,3 +121,45 @@ public enum DayClock {
         return "\(c.year!)-\(c.month!)-\(c.day!)"
     }
 }
+
+// MARK: secret messages (the back of the quilt)
+
+public extension Pay {
+    static let message = 40
+    static let messageClean = 15
+}
+
+public extension Profile {
+    static let turnAt = 5          // the quilt's corner comes loose after this many levels in Woolly Hollow
+
+    /// Whether the back of the quilt can be read yet.
+    var isQuiltTurned: Bool { prog[0] >= Self.turnAt }
+
+    /// How many worlds' messages can be read: each waits for the one before it and for its own first five levels.
+    var messageWorldsOpen: Int {
+        var n = 1
+        while n < Self.worlds, prog[n] >= Self.turnAt, messages[(n * 10 - 10)..<(n * 10)].allSatisfy({ $0 > 0 }) { n += 1 }
+        return n
+    }
+
+    /// The message a player may read next in a world (the first one not yet read).
+    func nextMessage(world w: Int) -> Int? { (w * 10..<(w * 10 + 10)).first { messages[$0] == 0 } }
+
+    /// A message can be opened if it is read already (to read again) or is the next one in an open world.
+    func canRead(message i: Int) -> Bool {
+        guard isQuiltTurned, i >= 0, i < Self.messageCount else { return false }
+        let w = i / 10
+        guard w < messageWorldsOpen else { return false }
+        return messages[i] > 0 || nextMessage(world: w) == i
+    }
+
+    /// Record a finished message and pay once. Reading a message again never pays.
+    @discardableResult
+    mutating func finishMessage(_ i: Int, puzzle: SecretPuzzle) -> (stars: Int, buttons: Int)? {
+        guard i >= 0, i < Self.messageCount, messages[i] == 0, puzzle.state.won else { return nil }
+        let clean = puzzle.state.used == 0 && !puzzle.state.slip
+        let earn = Pay.message + (clean ? Pay.messageClean : 0)
+        messages[i] = puzzle.shone; buttons += earn
+        return (puzzle.shone, earn)
+    }
+}

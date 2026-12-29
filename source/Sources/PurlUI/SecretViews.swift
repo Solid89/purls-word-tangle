@@ -1,0 +1,237 @@
+#if canImport(SwiftUI)
+import SwiftUI
+import Observation
+import PurlCore
+
+/// Stand-in icons until the real art arrives (the asset catalog name is `key-<name>`; the code falls back to these).
+enum KeyIcon {
+    static let symbols: [String: String] = [
+        "flower": "camera.macro", "button": "circle.circle.fill", "bell": "bell.fill", "fish": "fish.fill", "cloud": "cloud.fill",
+        "sun": "sun.max.fill", "key": "key.fill", "mushroom": "umbrella.fill", "bird": "bird.fill", "spool": "scribble.variable",
+        "diamond": "diamond.fill", "house": "house.fill", "leaf": "leaf.fill", "drop": "drop.fill", "clover": "suit.club.fill",
+        "flake": "snowflake", "heart": "heart.fill", "moon": "moon.fill", "cherry": "seal.fill",
+    ]
+    static func system(_ name: String) -> String { symbols[name] ?? "questionmark.circle.fill" }
+}
+
+@Observable
+final class SecretModel {
+    var puzzle: SecretPuzzle
+    var outKind: PlayModel.Kind = .hint
+    var outOf = false
+    var award: (stars: Int, buttons: Int)?
+    let index: Int
+    private let app: AppModel
+
+    init?(app: AppModel, index: Int) {
+        guard app.profile.canRead(message: index) else { return nil }
+        self.app = app; self.index = index
+        puzzle = SecretPuzzle(Content.shared.messages[index])
+    }
+
+    private func settle() {
+        guard puzzle.state.won, award == nil else { return }
+        app.update { award = $0.finishMessage(index, puzzle: puzzle) }
+    }
+    func type(_ ch: Character) { puzzle.put(ch); settle() }
+    func select(_ c: Character) { puzzle.select(c) }
+    func erase() { puzzle.erase() }
+    func undo() { puzzle.undo() }
+    func hint() {
+        guard !puzzle.state.won else { return }
+        var spent = false
+        app.update { spent = $0.useHint() }
+        if !spent { outKind = .hint; outOf = true; return }
+        puzzle.hint(); settle()
+    }
+    func check() {
+        guard !puzzle.state.won else { return }
+        var spent = false
+        app.update { spent = $0.useCheck() }
+        if !spent { outKind = .check; outOf = true; return }
+        puzzle.check()
+    }
+}
+
+/// The back of the quilt: ten embroidery hoops per world. Locked ones stay visible, with the reason.
+struct MessagesView: View {
+    @Environment(AppModel.self) private var app
+    private let content = Content.shared
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+
+    var body: some View {
+        ZStack {
+            Theme.deepTeal.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if !app.profile.isQuiltTurned {
+                        StitchedCard { Text(S.quiltClosed).font(.system(.headline, design: .rounded)).foregroundStyle(Theme.ink) }
+                    }
+                    ForEach(content.worlds, id: \.index) { w in
+                        Text(w.name).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
+                        LazyVGrid(columns: columns, spacing: 12) { ForEach(w.index * 10..<(w.index * 10 + 10), id: \.self) { hoop($0) } }
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .navigationTitle(S.secretTitle)
+    }
+
+    func hoop(_ i: Int) -> some View {
+        let can = app.profile.canRead(message: i), read = app.profile.messages[i] > 0
+        return Button { if can { app.go(.secret(i)) } } label: {
+            ZStack {
+                Circle().fill(can ? Theme.cream : Theme.teal)
+                Circle().inset(by: 5).stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                VStack(spacing: 2) {
+                    Image(systemName: read ? "checkmark.seal.fill" : (can ? "envelope.fill" : "lock.fill")).font(.title2)
+                    Text("\(i % 10 + 1)").font(.system(.headline, design: .rounded, weight: .heavy))
+                }
+                .foregroundStyle(can ? Theme.ink : Theme.cream)
+            }
+            .aspectRatio(1, contentMode: .fit)
+        }
+        .buttonStyle(SquashStyle()).disabled(!can)
+        .accessibilityLabel("Message \(i % 10 + 1), " + (read ? "read, \(S.starsOf(app.profile.messages[i]))" : (can ? "to read" : S.locked)))
+    }
+}
+
+struct SecretScreen: View {
+    @Environment(AppModel.self) private var app
+    @State private var model: SecretModel?
+    let index: Int
+    init(app: AppModel, index: Int) { self.index = index; _model = State(initialValue: SecretModel(app: app, index: index)) }
+
+    var body: some View {
+        ZStack {
+            Theme.deepTeal.ignoresSafeArea()
+            if let model { SecretBody(model: model) }
+            else { StitchedCard { VStack(spacing: 12) { Text(S.locked).font(.title2.bold()); Button(S.back) { app.back() }.buttonStyle(.borderedProminent) }.foregroundStyle(Theme.ink) } }
+        }
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+}
+
+struct SecretBody: View {
+    @Environment(AppModel.self) private var app
+    let model: SecretModel
+
+    var body: some View {
+        let p = model.puzzle
+        VStack(spacing: 8) {
+            HStack {
+                Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
+                    .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
+                Text(p.m.message.title).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
+                Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill").font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70)
+            }
+            .foregroundStyle(Theme.cream)
+            ScrollView { phrase(p).padding(.vertical, 8) }
+            Text(p.state.message ?? S.msgTap).font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream).multilineTextAlignment(.center).frame(minHeight: 34)
+            if !p.state.won { SecretKeyboard(model: model); actions }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 6)
+        .overlay { if p.state.won { win } }
+        .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.ok) {} } message: { Text(S.outBody) }
+    }
+
+    /// The phrase: each word is a run of symbols with a letter box under it; words wrap like text.
+    func phrase(_ p: SecretPuzzle) -> some View {
+        let shut = p.shut(), on = p.locked()
+        var k = 0
+        let rows: [[[(Int, Cell)]]] = p.m.message.rows.indices.map { r in
+            var words: [[(Int, Cell)]] = [], cur: [(Int, Cell)] = [], lastWord = -1
+            while k < p.m.cells.count, p.m.cells[k].row == r {
+                let c = p.m.cells[k]
+                if c.word != lastWord, !cur.isEmpty { words.append(cur); cur = [] }
+                cur.append((k, c)); lastWord = c.word; k += 1
+            }
+            if !cur.isEmpty { words.append(cur) }
+            return words
+        }
+        return VStack(spacing: 14) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, words in
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(Array(words.enumerated()), id: \.offset) { _, w in
+                        HStack(spacing: 3) { ForEach(w, id: \.0) { k, c in square(c.c, shut: shut.contains(k), on: on, p: p) } }
+                    }
+                }
+            }
+        }
+    }
+
+    func square(_ c: Character, shut: Bool, on: Set<Character>, p: SecretPuzzle) -> some View {
+        let sel = p.state.sel == c && !p.state.won && !shut
+        let bad = p.state.bad.contains(c), done = on.contains(c)
+        let val = p.value(c)
+        return Button { model.select(c) } label: {
+            VStack(spacing: 2) {
+                Image(systemName: shut ? "gift.fill" : KeyIcon.system(p.m.icon(c) ?? "")).font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.cream)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6).fill(done ? Theme.gold.opacity(0.9) : Theme.cream)
+                    if sel { RoundedRectangle(cornerRadius: 6).stroke(Theme.stitch, lineWidth: 3) }
+                    if let val, !shut { Text(String(val)).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink) }
+                    if bad { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: 9, y: -10) }
+                    if done { Image(systemName: "lock.fill").font(.system(size: 7)).foregroundStyle(Theme.ink.opacity(0.55)).offset(x: 9, y: 11) }
+                }
+                .frame(width: 26, height: 30)
+            }
+        }
+        .buttonStyle(SquashStyle())
+        .accessibilityLabel("\(p.m.icon(c) ?? "symbol"), " + (shut ? "wrapped" : (val.map { String($0) } ?? "empty")) + (done ? ", set" : ""))
+    }
+
+    var actions: some View {
+        HStack(spacing: 10) {
+            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints) { model.hint() }
+            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks) { model.check() }
+            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil) { model.undo() }
+            ActionButton(title: S.erase, symbol: "delete.left.fill", badge: nil) { model.erase() }
+        }
+    }
+
+    var win: some View {
+        ZStack {
+            Color.black.opacity(0.45).ignoresSafeArea()
+            StitchedCard(radius: 28) {
+                VStack(spacing: 14) {
+                    Text(S.msgDone).font(.system(.title, design: .rounded, weight: .heavy))
+                    Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(.title3, design: .serif)).multilineTextAlignment(.center)
+                    HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in Image(systemName: i < (model.award?.stars ?? model.puzzle.shone) ? "star.fill" : "star").font(.system(size: 28)).foregroundStyle(Theme.gold) } }
+                        .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone))
+                    if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
+                    Button(S.toPath) { app.back() }.buttonStyle(.borderedProminent)
+                }
+                .foregroundStyle(Theme.ink)
+            }
+            .padding(32)
+        }
+    }
+}
+
+struct SecretKeyboard: View {
+    let model: SecretModel
+    private let rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
+    var body: some View {
+        let on = model.puzzle.locked()
+        VStack(spacing: 6) {
+            ForEach(rows, id: \.self) { row in
+                HStack(spacing: 4) {
+                    ForEach(Array(row), id: \.self) { ch in
+                        let off = on.contains(ch) && model.puzzle.m.worn.isEmpty
+                        Button { model.type(ch) } label: {
+                            Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity, minHeight: 42)
+                                .background(RoundedRectangle(cornerRadius: 9).fill(off ? Theme.teal : Theme.cream))
+                                .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
+                        }
+                        .buttonStyle(SquashStyle()).accessibilityLabel(String(ch) + (off ? ", already placed" : ""))
+                    }
+                }
+            }
+        }
+    }
+}
+#endif

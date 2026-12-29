@@ -40,6 +40,12 @@ struct PuzzleScreen: View {
         _play = State(initialValue: PlayModel(app: app, world: world, level: level))
     }
 
+    /// Today's daily puzzle.
+    init(daily app: AppModel) {
+        world = 0; level = -1
+        _play = State(initialValue: PlayModel(app: app, daily: DailyPlan(day: DayClock.dayNumber(), profile: app.profile)))
+    }
+
     var body: some View {
         ZStack {
             Theme.teal.ignoresSafeArea()
@@ -271,16 +277,18 @@ struct WinCard: View {
 
     var body: some View {
         let a = play.session.award
+        let stars = play.session.puzzle.state.stars
         ZStack {
             Color.black.opacity(0.45).ignoresSafeArea()
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
                     Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
                     HStack(spacing: 6) {
-                        ForEach(0..<3, id: \.self) { i in Image(systemName: i < (a?.stars ?? 0) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold) }
+                        ForEach(0..<3, id: \.self) { i in Image(systemName: i < (a?.stars ?? stars) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold) }
                     }
-                    .accessibilityLabel(S.starsOf(min(a?.stars ?? 0, 3)))
+                    .accessibilityLabel(S.starsOf(min(a?.stars ?? stars, 3)))
                     if let a { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
+                    if let d = play.session.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
                     if let next = play.session.nextLevel(profile: app.profile) {
                         Button(S.next) { app.back(); app.go(.play(world, next)) }.buttonStyle(.borderedProminent)
                     }

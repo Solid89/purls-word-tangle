@@ -17,6 +17,11 @@ final class PlayModel {
         self.app = app; session = s
     }
 
+    init?(app: AppModel, daily plan: DailyPlan) {
+        guard let s = LevelSession(daily: plan, profile: app.profile) else { return nil }
+        self.app = app; session = s
+    }
+
     var puzzle: Puzzle { session.puzzle }
     var model: PuzzleModel { session.model }
 

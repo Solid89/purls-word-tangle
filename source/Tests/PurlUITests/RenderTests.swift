@@ -39,6 +39,19 @@ final class RenderTests: XCTestCase {
         }
     }
 
+    func testMessagesDailyAndSecretRender() throws {
+        let a = AppModel(store: nil)
+        a.update { $0.prog = [12, 8, 0, 0, 0, 0, 0]; $0.messages[0] = 4; $0.messages[1] = 2 }
+        let size = CGSize(width: 393, height: 852)
+        try render("messages", NavigationStack { MessagesView() }.environment(a), size: size)
+        try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
+        for (name, i) in [("secret-0", 2), ("secret-lines", 12)] {
+            let b = AppModel(store: nil)
+            b.update { $0.prog = [12, 12, 12, 12, 12, 12, 12]; for k in 0..<i { $0.messages[k] = 3 } }
+            try render(name, NavigationStack { SecretScreen(app: b, index: i) }.environment(b), size: size)
+        }
+    }
+
     func testModelSavesAndNavigates() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("purl-ui-\(UUID().uuidString)")
         let store = ProfileStore(folder: dir)
