@@ -138,27 +138,34 @@ struct SecretBody: View {
         .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.ok) {} } message: { Text(S.outBody) }
     }
 
-    /// The phrase: each word is a run of symbols with a letter box under it; words wrap like text.
-    func phrase(_ p: SecretPuzzle) -> some View {
-        let shut = p.shut(), on = p.locked()
-        var k = 0
-        let rows: [[[(Int, Cell)]]] = p.m.message.rows.indices.map { r in
-            var words: [[(Int, Cell)]] = [], cur: [(Int, Cell)] = [], lastWord = -1
-            while k < p.m.cells.count, p.m.cells[k].row == r {
-                let c = p.m.cells[k]
-                if c.word != lastWord, !cur.isEmpty { words.append(cur); cur = [] }
-                cur.append((k, c)); lastWord = c.word; k += 1
-            }
-            if !cur.isEmpty { words.append(cur) }
-            return words
+    /// Cell numbers grouped into rows, then words, so words stay together when the phrase wraps.
+    func wordRows(_ p: SecretPuzzle) -> [[[Int]]] {
+        var out: [[[Int]]] = Array(repeating: [], count: p.m.message.rows.count)
+        for (k, c) in p.m.cells.enumerated() {
+            if let last = out[c.row].last, let prev = last.last, p.m.cells[prev].word == c.word {
+                out[c.row][out[c.row].count - 1].append(k)
+            } else { out[c.row].append([k]) }
         }
+        return out
+    }
+
+    func phrase(_ p: SecretPuzzle) -> some View {
+        let shut = p.shut(), on = p.locked(), rows = wordRows(p)
         return VStack(spacing: 14) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, words in
+            ForEach(0..<rows.count, id: \.self) { r in
                 HStack(alignment: .top, spacing: 14) {
-                    ForEach(Array(words.enumerated()), id: \.offset) { _, w in
-                        HStack(spacing: 3) { ForEach(w, id: \.0) { k, c in square(c.c, shut: shut.contains(k), on: on, p: p) } }
+                    ForEach(0..<rows[r].count, id: \.self) { w in
+                        wordView(rows[r][w], p: p, shut: shut, on: on)
                     }
                 }
+            }
+        }
+    }
+
+    func wordView(_ ks: [Int], p: SecretPuzzle, shut: Set<Int>, on: Set<Character>) -> some View {
+        HStack(spacing: 3) {
+            ForEach(ks, id: \.self) { k in
+                square(p.m.cells[k].c, shut: shut.contains(k), on: on, p: p)
             }
         }
     }
