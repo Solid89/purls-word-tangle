@@ -15,6 +15,18 @@ jobs:
       - name: Test (macOS)
         working-directory: source
         run: swift test
+      - name: Render screens (macOS) to PNG
+        working-directory: source
+        env:
+          PURL_SHOTS: ${{ runner.temp }}/purl-shots
+        run: swift test --filter PurlUITests
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: purl-screens
+          path: ${{ runner.temp }}/purl-shots
+          if-no-files-found: ignore
       - name: Build for iOS simulator
         working-directory: source
-        run: xcodebuild build -scheme PurlCore -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+        run: xcodebuild build -scheme PurlUI -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO

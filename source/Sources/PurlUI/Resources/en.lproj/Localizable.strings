@@ -1,0 +1,13 @@
+/* English strings for Purl's Word Tangle. Every visible word lives here (none baked into art). */
+"title" = "Purl's Word Tangle";
+"hub.worlds" = "Worlds";
+"hub.messages" = "Secret Messages";
+"hub.map" = "Map";
+"hub.home" = "Home";
+"hub.daily" = "Daily";
+"hub.settings" = "Settings";
+"nav.back" = "Back";
+"soon" = "Coming soon";
+"buttons" = "Buttons";
+"hub.worlds.blurb" = "Join the yarn, find the word";
+"hub.messages.blurb" = "Crack the icon key";

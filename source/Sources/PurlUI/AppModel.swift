@@ -1,0 +1,44 @@
+#if canImport(SwiftUI)
+import SwiftUI
+import Observation
+import PurlCore
+
+/// Where the player can go. Every route has a way back; no screen is a dead end.
+public enum Route: Hashable {
+    case worlds, messages, map, home, daily, settings
+}
+
+/// The app's state: the saved profile and the navigation path. Saves after every change.
+@Observable
+public final class AppModel {
+    public var profile: Profile
+    public var path: [Route] = []
+    private let store: ProfileStore?
+
+    public init(store: ProfileStore?) {
+        self.store = store
+        var p = store?.load() ?? Profile()
+        p.newDay(date: DayClock.dateString())
+        profile = p
+        persist()
+    }
+
+    /// Change the profile and save it.
+    public func update(_ change: (inout Profile) -> Void) {
+        change(&profile)
+        persist()
+    }
+
+    private func persist() { store?.save(profile) }
+
+    public func go(_ r: Route) { path.append(r) }
+    public func back() { if !path.isEmpty { path.removeLast() } }
+    public func home() { path.removeAll() }
+
+    /// The standard save folder for the app.
+    public static func defaultStore() -> ProfileStore? {
+        guard let base = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+        return ProfileStore(folder: base.appendingPathComponent("Purl", isDirectory: true))
+    }
+}
+#endif
