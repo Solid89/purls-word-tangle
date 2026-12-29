@@ -27,8 +27,8 @@ jobs:
           for f in "${{ runner.temp }}"/purl-shots/*.png; do
             [ -f "$f" ] || continue
             out="${{ runner.temp }}/$(basename "$f" .png).jpg"
-            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out "$out" || cp "$f" "$out"
-            echo "PURLSHOT-BEGIN $(basename "$f")"; base64 < "$out" | tr -d '\n'; echo; echo "PURLSHOT-END"
+            sips -s format jpeg -s formatOptions 55 -Z 700 "$f" --out "$out" || cp "$f" "$out"
+            echo "PURLSHOT-BEGIN $(basename "$f")"; base64 < "$out" | tr -d '\n' | fold -w 180; echo; echo "PURLSHOT-END"
           done
       - name: Upload screenshots
         if: always()
