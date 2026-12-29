@@ -1,0 +1,1470 @@
+{
+ "eva": [
+  {
+   "title": "Sleigh ride",
+   "hint": "Things you see in the snow",
+   "words": [
+    "HUSKY",
+    "TRACKS",
+    "FROST",
+    "MITTENS"
+   ],
+   "bonus": "SCARF",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Under the tree",
+   "hint": "Winter presents",
+   "words": [
+    "DOLL",
+    "CANDLE",
+    "PAINTS",
+    "GUITAR"
+   ],
+   "bonus": "TRAIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Warm the cockles",
+   "hint": "Winter treats",
+   "words": [
+    "ROAST",
+    "TURKEY",
+    "NUTMEG",
+    "PUDDING"
+   ],
+   "bonus": "SOUP",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Let it glow",
+   "hint": "Lights in winter",
+   "words": [
+    "MOON",
+    "BEACON",
+    "LANTERN",
+    "SPARKLE"
+   ],
+   "bonus": "STAR",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Snug as a bug",
+   "hint": "Things that keep you warm",
+   "words": [
+    "FIRE",
+    "THERMAL",
+    "GLOVES",
+    "SOCKS",
+    "SUN"
+   ],
+   "bonus": "SCARF",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ]
+  }
+ ],
+ "evb": [
+  {
+   "title": "Sweet nothings",
+   "hint": "Things people call each other",
+   "words": [
+    "LOVE",
+    "FLOWER",
+    "DARLING",
+    "SUGAR"
+   ],
+   "bonus": "ANGEL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Heart to heart",
+   "hint": "Things friends share",
+   "words": [
+    "PIZZA",
+    "GOSSIP",
+    "POPCORN",
+    "LUNCH"
+   ],
+   "bonus": "HUGS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Date night",
+   "hint": "Things on a date",
+   "words": [
+    "MOVIE",
+    "FLOWERS",
+    "SUNSET",
+    "DANCE"
+   ],
+   "bonus": "MUSIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Be mine",
+   "hint": "Things that come in pairs",
+   "words": [
+    "BOOKEND",
+    "EARRING",
+    "WINGS",
+    "LUNGS"
+   ],
+   "bonus": "EARS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 6
+    }
+   ]
+  },
+  {
+   "title": "Love is blind",
+   "hint": "Things people love",
+   "words": [
+    "SLEEP",
+    "MOVIES",
+    "SUMMER",
+    "GARDENS",
+    "BEACH"
+   ],
+   "bonus": "MUSIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  }
+ ],
+ "evc": [
+  {
+   "title": "Spring in your step",
+   "hint": "Things that bounce",
+   "words": [
+    "CHECK",
+    "CURLS",
+    "SIGNAL",
+    "BALL"
+   ],
+   "bonus": "HARE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "No bunny else",
+   "hint": "Animals in spring",
+   "words": [
+    "BUNNY",
+    "LADYBUG",
+    "PIGLET",
+    "OTTER"
+   ],
+   "bonus": "ROBIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Egg hunt",
+   "hint": "Things that are hidden",
+   "words": [
+    "TUNNEL",
+    "SNIPER",
+    "COOKIES",
+    "MESSAGE"
+   ],
+   "bonus": "CLUE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "April showers",
+   "hint": "Things on a rainy day",
+   "words": [
+    "CLOUD",
+    "BOOK",
+    "RAINBOW",
+    "BOOTS"
+   ],
+   "bonus": "COAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Fresh start",
+   "hint": "Things you spring clean",
+   "words": [
+    "CAR",
+    "CURTAIN",
+    "CARPET",
+    "CLOSET",
+    "SHELF"
+   ],
+   "bonus": "PATIO",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ]
+  }
+ ],
+ "evd": [
+  {
+   "title": "Life's a beach",
+   "hint": "Things at the seaside",
+   "words": [
+    "LOTION",
+    "SHORTS",
+    "WAVES",
+    "SPADE"
+   ],
+   "bonus": "TOWEL",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Fun in the sun",
+   "hint": "Things you do in summer",
+   "words": [
+    "TRAVEL",
+    "CYCLE",
+    "PICNIC",
+    "SWIM"
+   ],
+   "bonus": "CAMP",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Chill pill",
+   "hint": "Things that cool you down",
+   "words": [
+    "CURTAIN",
+    "WATER",
+    "SHADE",
+    "HOSE"
+   ],
+   "bonus": "CONE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Pack it in",
+   "hint": "Things in a suitcase",
+   "words": [
+    "CHARGER",
+    "BRUSH",
+    "SHORTS",
+    "LOTION"
+   ],
+   "bonus": "SHIRT",
+   "given": [
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Hot stuff coming",
+   "hint": "Things on a barbecue",
+   "words": [
+    "FLAMES",
+    "STEAK",
+    "KEBAB",
+    "BURGER",
+    "CORN"
+   ],
+   "bonus": "TONGS",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  }
+ ],
+ "eve": [
+  {
+   "title": "Fright night",
+   "hint": "Spooky things",
+   "words": [
+    "COFFIN",
+    "GOBLIN",
+    "MONSTER",
+    "SHADOW"
+   ],
+   "bonus": "GHOST",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Trick or treat",
+   "hint": "Things on a doorstep",
+   "words": [
+    "MILK",
+    "PUMPKIN",
+    "PIRATE",
+    "WITCH"
+   ],
+   "bonus": "PLANT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Which witch",
+   "hint": "Things a witch has",
+   "words": [
+    "SPELL",
+    "SPIDER",
+    "CURSE",
+    "RAVEN"
+   ],
+   "bonus": "CAPE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Bare bones",
+   "hint": "Things with bones",
+   "words": [
+    "SKULL",
+    "FOSSIL",
+    "CORSET",
+    "BROTH"
+   ],
+   "bonus": "FISH",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Creature comforts",
+   "hint": "Monsters and creatures",
+   "words": [
+    "SPHINX",
+    "GIANT",
+    "MERMAID",
+    "ZOMBIE",
+    "MUMMY"
+   ],
+   "bonus": "OGRE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ]
+  }
+ ],
+ "evf": [
+  {
+   "title": "Fall for it",
+   "hint": "Things that fall",
+   "words": [
+    "PRICES",
+    "SKATER",
+    "ANGELS",
+    "SNOW"
+   ],
+   "bonus": "RAIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Harvest moon",
+   "hint": "Things you harvest",
+   "words": [
+    "SQUASH",
+    "CARROTS",
+    "APPLES",
+    "BEANS"
+   ],
+   "bonus": "CORN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Pie in the sky",
+   "hint": "Things in a pie",
+   "words": [
+    "APPLE",
+    "LEMON",
+    "BERRIES",
+    "CRUST"
+   ],
+   "bonus": "PECAN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Thanks a bunch",
+   "hint": "Things to be thankful for",
+   "words": [
+    "HOME",
+    "PEACE",
+    "NATURE",
+    "FRIENDS"
+   ],
+   "bonus": "MUSIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Rake it in",
+   "hint": "Things in autumn",
+   "words": [
+    "BONFIRE",
+    "CONKERS",
+    "HARVEST",
+    "APPLES",
+    "GEESE"
+   ],
+   "bonus": "ACORN",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  }
+ ],
+ "wkd": [
+  {
+   "title": "The big tangle",
+   "hint": "Things in a kitchen",
+   "words": [
+    "WHISK",
+    "KNIFE",
+    "FRIDGE",
+    "TIMER",
+    "CUTLERY",
+    "TEAPOT"
+   ],
+   "bonus": "PLATE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Saturday night",
+   "hint": "Things at a show",
+   "words": [
+    "USHER",
+    "DRUMS",
+    "SCRIPT",
+    "ACTOR",
+    "BALCONY",
+    "CLOWN"
+   ],
+   "bonus": "MUSIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Long weekend",
+   "hint": "Things in a city",
+   "words": [
+    "PARK",
+    "BAKERY",
+    "SQUARE",
+    "CINEMA",
+    "OFFICE",
+    "HOTEL"
+   ],
+   "bonus": "SIREN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Wild at heart",
+   "hint": "Animals on safari",
+   "words": [
+    "PYTHON",
+    "OSTRICH",
+    "STORK",
+    "MEERKAT",
+    "ZEBRA",
+    "GAZELLE"
+   ],
+   "bonus": "LION",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Under the sea",
+   "hint": "Things in the ocean",
+   "words": [
+    "SQUID",
+    "SHRIMP",
+    "MARLIN",
+    "CORAL",
+    "CRAB",
+    "WRECK"
+   ],
+   "bonus": "SHARK",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Good sports",
+   "hint": "Sports",
+   "words": [
+    "POLO",
+    "BOXING",
+    "ROWING",
+    "SURFING",
+    "DARTS",
+    "ARCHERY"
+   ],
+   "bonus": "GOLF",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Strike a chord",
+   "hint": "Musical instruments",
+   "words": [
+    "FLUTE",
+    "FIDDLE",
+    "VIOLIN",
+    "PIANO",
+    "BANJO",
+    "MARACAS"
+   ],
+   "bonus": "DRUM",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Eat your greens",
+   "hint": "Vegetables",
+   "words": [
+    "LEEK",
+    "OLIVE",
+    "ONION",
+    "SPINACH",
+    "RADISH",
+    "SQUASH"
+   ],
+   "bonus": "PEAS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 6
+    }
+   ]
+  },
+  {
+   "title": "Bon voyage",
+   "hint": "Things at an airport",
+   "words": [
+    "PILOT",
+    "SHOPS",
+    "SNACKS",
+    "RUNWAY",
+    "RADAR",
+    "BADGE"
+   ],
+   "bonus": "PLANE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Back to class",
+   "hint": "Things at school",
+   "words": [
+    "LUNCH",
+    "SCIENCE",
+    "EXAMS",
+    "DESK",
+    "BOOKS",
+    "SPORTS"
+   ],
+   "bonus": "CHALK",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Breakfast in bed",
+   "hint": "Lazy morning things",
+   "words": [
+    "JUICE",
+    "CUDDLE",
+    "COFFEE",
+    "CARTOON",
+    "TRAY",
+    "BATH"
+   ],
+   "bonus": "ROBE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Whatever the weather",
+   "hint": "Weather",
+   "words": [
+    "WINDY",
+    "SUNNY",
+    "TYPHOON",
+    "HEAT",
+    "GALE",
+    "BREEZE"
+   ],
+   "bonus": "RAIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Taste the world",
+   "hint": "Food from around the world",
+   "words": [
+    "SUSHI",
+    "GOULASH",
+    "WAFFLE",
+    "TAMALE",
+    "RAMEN",
+    "CREPE"
+   ],
+   "bonus": "TACO",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Dress to impress",
+   "hint": "Clothes",
+   "words": [
+    "HOODIE",
+    "GLOVES",
+    "BLOUSE",
+    "SWEATER",
+    "SCARF",
+    "PAJAMAS"
+   ],
+   "bonus": "SHIRT",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ]
+  }
+ ]
+}

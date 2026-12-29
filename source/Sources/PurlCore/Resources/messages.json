@@ -1,0 +1,3267 @@
+[
+ {
+  "index": 0,
+  "world": 0,
+  "title": "Who did it?",
+  "rows": [
+   "WHO PULLED",
+   "THE FIRST",
+   "THREAD"
+  ],
+  "display": [
+   "Who pulled",
+   "the first",
+   "thread?"
+  ],
+  "symbols": {
+   "A": "flower",
+   "D": "button",
+   "E": "bell",
+   "F": "fish",
+   "H": "cloud",
+   "I": "sun",
+   "L": "key",
+   "O": "mushroom",
+   "P": "bird",
+   "R": "spool",
+   "S": "diamond",
+   "T": "house",
+   "U": "leaf",
+   "W": "drop"
+  },
+  "given": "HTDLW",
+  "pays": [
+   "spool",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 1,
+  "world": 0,
+  "title": "Last night",
+  "rows": [
+   "SOMEBODY",
+   "WAS HERE",
+   "LAST NIGHT"
+  ],
+  "display": [
+   "Somebody",
+   "was here",
+   "last night."
+  ],
+  "symbols": {
+   "A": "house",
+   "B": "drop",
+   "D": "clover",
+   "E": "key",
+   "G": "mushroom",
+   "H": "flake",
+   "I": "bird",
+   "L": "spool",
+   "M": "bell",
+   "N": "leaf",
+   "O": "flower",
+   "R": "moon",
+   "S": "cloud",
+   "T": "fish",
+   "W": "heart",
+   "Y": "sun"
+  },
+  "given": "SAHY",
+  "pays": [
+   "moon",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 2,
+  "world": 0,
+  "title": "Crumbs",
+  "rows": [
+   "THEY LEFT",
+   "A TRAIL OF",
+   "CRUMBS"
+  ],
+  "display": [
+   "They left",
+   "a trail of",
+   "crumbs."
+  ],
+  "symbols": {
+   "A": "cloud",
+   "B": "clover",
+   "C": "mushroom",
+   "E": "sun",
+   "F": "button",
+   "H": "leaf",
+   "I": "key",
+   "L": "moon",
+   "M": "spool",
+   "O": "bird",
+   "R": "flake",
+   "S": "diamond",
+   "T": "fish",
+   "U": "house",
+   "Y": "flower"
+  },
+  "given": "TAFY",
+  "pays": [
+   "cherry",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 3,
+  "world": 0,
+  "title": "Mitten",
+  "rows": [
+   "MY BEST",
+   "RED MITTEN",
+   "IS GONE"
+  ],
+  "display": [
+   "My best",
+   "red mitten",
+   "is gone."
+  ],
+  "symbols": {
+   "B": "drop",
+   "D": "fish",
+   "E": "button",
+   "G": "spool",
+   "I": "diamond",
+   "M": "bird",
+   "N": "bell",
+   "O": "mushroom",
+   "R": "cloud",
+   "S": "leaf",
+   "T": "clover",
+   "Y": "flower"
+  },
+  "given": "TIMY",
+  "pays": [
+   "heart",
+   "flake"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 4,
+  "world": 0,
+  "title": "Little bows",
+  "rows": [
+   "EVERY KNOT",
+   "WAS TIED",
+   "WITH A",
+   "TINY BOW"
+  ],
+  "display": [
+   "Every knot",
+   "was tied",
+   "with a",
+   "tiny bow."
+  ],
+  "symbols": {
+   "A": "button",
+   "B": "bird",
+   "D": "mushroom",
+   "E": "flake",
+   "H": "bell",
+   "I": "clover",
+   "K": "fish",
+   "N": "sun",
+   "O": "key",
+   "R": "leaf",
+   "S": "drop",
+   "T": "house",
+   "V": "heart",
+   "W": "flower",
+   "Y": "cloud"
+  },
+  "given": "TIWV",
+  "pays": [
+   "flower",
+   "clover"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 5,
+  "world": 0,
+  "title": "Footprints",
+  "rows": [
+   "SMALL",
+   "FOOTPRINTS",
+   "LEAD DOWN",
+   "TO THE",
+   "TREES"
+  ],
+  "display": [
+   "Small footprints",
+   "lead down",
+   "to the trees."
+  ],
+  "symbols": {
+   "A": "flower",
+   "D": "moon",
+   "E": "flake",
+   "F": "mushroom",
+   "H": "button",
+   "I": "heart",
+   "L": "spool",
+   "M": "house",
+   "N": "drop",
+   "O": "key",
+   "P": "cherry",
+   "R": "diamond",
+   "S": "sun",
+   "T": "cloud",
+   "W": "bell"
+  },
+  "given": "TOLW",
+  "pays": [
+   "mushroom",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 6,
+  "world": 0,
+  "title": "Sawdust",
+  "rows": [
+   "I FOUND",
+   "SAWDUST ON",
+   "MY WARM",
+   "BLANKET"
+  ],
+  "display": [
+   "I found",
+   "sawdust on",
+   "my warm",
+   "blanket."
+  ],
+  "symbols": {
+   "A": "bird",
+   "B": "sun",
+   "D": "drop",
+   "E": "heart",
+   "F": "cherry",
+   "I": "leaf",
+   "K": "diamond",
+   "L": "key",
+   "M": "flake",
+   "N": "fish",
+   "O": "moon",
+   "R": "house",
+   "S": "button",
+   "T": "flower",
+   "U": "spool",
+   "W": "mushroom",
+   "Y": "cloud"
+  },
+  "given": "ANY",
+  "pays": [
+   "sun",
+   "flower"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 7,
+  "world": 0,
+  "title": "No saw here",
+  "rows": [
+   "NOBODY IN",
+   "THE HOLLOW",
+   "OWNS A SAW"
+  ],
+  "display": [
+   "Nobody in",
+   "the Hollow",
+   "owns a saw."
+  ],
+  "symbols": {
+   "A": "spool",
+   "B": "flake",
+   "D": "cloud",
+   "E": "button",
+   "H": "cherry",
+   "I": "drop",
+   "L": "bell",
+   "N": "heart",
+   "O": "clover",
+   "S": "bird",
+   "T": "house",
+   "W": "flower",
+   "Y": "leaf"
+  },
+  "given": "ONY",
+  "pays": [
+   "house",
+   "bell"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 8,
+  "world": 0,
+  "title": "I know it",
+  "rows": [
+   "THE BOWS",
+   "ARE TIED",
+   "THE WAY",
+   "CHIP TIES",
+   "THEM"
+  ],
+  "display": [
+   "The bows are",
+   "tied the way",
+   "Chip ties them."
+  ],
+  "symbols": {
+   "A": "cherry",
+   "B": "drop",
+   "C": "clover",
+   "D": "leaf",
+   "E": "cloud",
+   "H": "flower",
+   "I": "house",
+   "M": "key",
+   "O": "spool",
+   "P": "fish",
+   "R": "heart",
+   "S": "diamond",
+   "T": "button",
+   "W": "bird",
+   "Y": "bell"
+  },
+  "given": "THY",
+  "pays": [
+   "bird",
+   "key"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 9,
+  "world": 0,
+  "title": "Ask Chip",
+  "rows": [
+   "TOMORROW",
+   "I WILL ASK",
+   "CHIP WHAT",
+   "HAPPENED"
+  ],
+  "display": [
+   "Tomorrow I",
+   "will ask Chip",
+   "what happened."
+  ],
+  "symbols": {
+   "A": "bird",
+   "C": "diamond",
+   "D": "flake",
+   "E": "fish",
+   "H": "mushroom",
+   "I": "sun",
+   "K": "button",
+   "L": "house",
+   "M": "leaf",
+   "N": "heart",
+   "O": "key",
+   "P": "cloud",
+   "R": "cherry",
+   "S": "spool",
+   "T": "moon",
+   "W": "drop"
+  },
+  "given": "AHS",
+  "pays": [
+   "fish",
+   "drop"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 10,
+  "world": 1,
+  "title": "Not me",
+  "rows": [
+   "IT WAS NOT",
+   "ME BUT I",
+   "DID H1AR",
+   "A NOI2E"
+  ],
+  "display": [
+   "It was not me",
+   "but I did hear",
+   "a noise."
+  ],
+  "symbols": {
+   "1": "leaf",
+   "2": "button",
+   "A": "flake",
+   "B": "heart",
+   "D": "house",
+   "E": "leaf",
+   "H": "key",
+   "I": "diamond",
+   "M": "flower",
+   "N": "moon",
+   "O": "spool",
+   "R": "cherry",
+   "S": "button",
+   "T": "clover",
+   "U": "mushroom",
+   "W": "bird"
+  },
+  "given": "IATW",
+  "pays": [
+   "bell",
+   "cloud"
+  ],
+  "extra": {
+   "r": {
+    "1": "E",
+    "2": "S"
+   },
+   "x": 5,
+   "y": {}
+  }
+ },
+ {
+  "index": 11,
+  "world": 1,
+  "title": "Red yarn",
+  "rows": [
+   "I FOUN1",
+   "RED Y2RN",
+   "ON MY SAW"
+  ],
+  "display": [
+   "I found",
+   "red yarn",
+   "on my saw."
+  ],
+  "symbols": {
+   "1": "sun",
+   "2": "flower",
+   "A": "flower",
+   "D": "sun",
+   "E": "moon",
+   "F": "leaf",
+   "I": "mushroom",
+   "M": "flake",
+   "N": "bird",
+   "O": "drop",
+   "R": "house",
+   "S": "spool",
+   "U": "bell",
+   "W": "heart",
+   "Y": "button"
+  },
+  "given": "NADW",
+  "pays": [
+   "spool",
+   "button"
+  ],
+  "extra": {
+   "r": {
+    "1": "D",
+    "2": "A"
+   },
+   "x": 5,
+   "y": {}
+  }
+ },
+ {
+  "index": 12,
+  "world": 1,
+  "title": "My bows",
+  "rows": [
+   "I T1ACH",
+   "MY BOWS TO",
+   "ALL OF MY",
+   "FRIEND2"
+  ],
+  "display": [
+   "I teach",
+   "my bows to all",
+   "of my friends."
+  ],
+  "symbols": {
+   "1": "spool",
+   "2": "cloud",
+   "A": "sun",
+   "B": "leaf",
+   "C": "drop",
+   "D": "key",
+   "E": "spool",
+   "F": "mushroom",
+   "H": "moon",
+   "I": "button",
+   "L": "bell",
+   "M": "bird",
+   "N": "diamond",
+   "O": "clover",
+   "R": "heart",
+   "S": "cloud",
+   "T": "fish",
+   "W": "flake",
+   "Y": "cherry"
+  },
+  "given": "OAFW",
+  "pays": [
+   "flower",
+   "heart"
+  ],
+  "extra": {
+   "r": {
+    "1": "E",
+    "2": "S"
+   },
+   "x": 6,
+   "y": {}
+  }
+ },
+ {
+  "index": 13,
+  "world": 1,
+  "title": "My ladder",
+  "rows": [
+   "SO1EONE",
+   "BORR2WED",
+   "MY LITTL3",
+   "LADDER"
+  ],
+  "display": [
+   "Someone",
+   "borrowed my",
+   "little ladder."
+  ],
+  "symbols": {
+   "1": "cloud",
+   "2": "cherry",
+   "3": "leaf",
+   "A": "drop",
+   "B": "sun",
+   "D": "key",
+   "E": "leaf",
+   "I": "flake",
+   "L": "spool",
+   "M": "cloud",
+   "N": "bird",
+   "O": "cherry",
+   "R": "bell",
+   "S": "moon",
+   "T": "diamond",
+   "W": "fish",
+   "Y": "button"
+  },
+  "given": "ODLY",
+  "pays": [
+   "bird",
+   "clover"
+  ],
+  "extra": {
+   "r": {
+    "1": "M",
+    "2": "O",
+    "3": "E"
+   },
+   "x": 8,
+   "y": {}
+  }
+ },
+ {
+  "index": 14,
+  "world": 1,
+  "title": "Wet boots",
+  "rows": [
+   "THE DOCK",
+   "WAS WET",
+   "W1TH 2INY",
+   "BOOT M3RKS"
+  ],
+  "display": [
+   "The dock was",
+   "wet with tiny",
+   "boot marks."
+  ],
+  "symbols": {
+   "1": "flower",
+   "2": "diamond",
+   "3": "cherry",
+   "A": "cherry",
+   "B": "bird",
+   "C": "bell",
+   "D": "heart",
+   "E": "mushroom",
+   "H": "spool",
+   "I": "flower",
+   "K": "cloud",
+   "M": "clover",
+   "N": "fish",
+   "O": "key",
+   "R": "moon",
+   "S": "drop",
+   "T": "diamond",
+   "W": "sun",
+   "Y": "button"
+  },
+  "given": "TOWY",
+  "pays": [
+   "drop",
+   "leaf"
+  ],
+  "extra": {
+   "r": {
+    "1": "I",
+    "2": "T",
+    "3": "A"
+   },
+   "x": 6,
+   "y": {}
+  }
+ },
+ {
+  "index": 15,
+  "world": 1,
+  "title": "A boat",
+  "rows": [
+   "A 1MALL",
+   "BOAT LEFT",
+   "BE2ORE",
+   "SUNRIS3"
+  ],
+  "display": [
+   "A small",
+   "boat left",
+   "before sunrise."
+  ],
+  "symbols": {
+   "1": "flake",
+   "2": "fish",
+   "3": "heart",
+   "A": "button",
+   "B": "leaf",
+   "E": "heart",
+   "F": "fish",
+   "I": "flower",
+   "L": "bell",
+   "M": "sun",
+   "N": "cherry",
+   "O": "house",
+   "R": "clover",
+   "S": "flake",
+   "T": "drop",
+   "U": "cloud"
+  },
+  "given": "ALSU",
+  "pays": [
+   "fish",
+   "sun"
+  ],
+  "extra": {
+   "r": {
+    "1": "S",
+    "2": "F",
+    "3": "E"
+   },
+   "x": 6,
+   "y": {}
+  }
+ },
+ {
+  "index": 16,
+  "world": 1,
+  "title": "Sticky rope",
+  "rows": [
+   "THE ROPE",
+   "WAS ST1CKY",
+   "LIK2 S3RUP"
+  ],
+  "display": [
+   "The rope",
+   "was sticky",
+   "like syrup."
+  ],
+  "symbols": {
+   "1": "house",
+   "2": "key",
+   "3": "cloud",
+   "A": "heart",
+   "C": "drop",
+   "E": "key",
+   "H": "moon",
+   "I": "house",
+   "K": "flake",
+   "L": "clover",
+   "O": "fish",
+   "P": "mushroom",
+   "R": "flower",
+   "S": "cherry",
+   "T": "sun",
+   "U": "bell",
+   "W": "leaf",
+   "Y": "cloud"
+  },
+  "given": "SIKW",
+  "pays": [
+   "cherry",
+   "drop"
+  ],
+  "extra": {
+   "r": {
+    "1": "I",
+    "2": "E",
+    "3": "Y"
+   },
+   "x": 6,
+   "y": {}
+  }
+ },
+ {
+  "index": 17,
+  "world": 1,
+  "title": "Pink sugar",
+  "rows": [
+   "PINK SUGA1",
+   "ON EVER2",
+   "3TEP OF MY",
+   "LADD4R"
+  ],
+  "display": [
+   "Pink sugar",
+   "on every step",
+   "of my ladder."
+  ],
+  "symbols": {
+   "1": "diamond",
+   "2": "mushroom",
+   "3": "drop",
+   "4": "spool",
+   "A": "flake",
+   "D": "bird",
+   "E": "spool",
+   "F": "bell",
+   "G": "key",
+   "I": "cherry",
+   "K": "heart",
+   "L": "button",
+   "M": "clover",
+   "N": "leaf",
+   "O": "fish",
+   "P": "house",
+   "R": "diamond",
+   "S": "drop",
+   "T": "cloud",
+   "U": "sun",
+   "V": "moon",
+   "Y": "mushroom"
+  },
+  "given": "RADV",
+  "pays": [
+   "diamond",
+   "flower"
+  ],
+  "extra": {
+   "r": {
+    "1": "R",
+    "2": "Y",
+    "3": "S",
+    "4": "E"
+   },
+   "x": 4,
+   "y": {}
+  }
+ },
+ {
+  "index": 18,
+  "world": 1,
+  "title": "A note",
+  "rows": [
+   "IT LEF1 A",
+   "NOT2 TH3T",
+   "SAID S4RRY",
+   "CHIP"
+  ],
+  "display": [
+   "It left a",
+   "note that said",
+   "sorry Chip."
+  ],
+  "symbols": {
+   "1": "button",
+   "2": "flower",
+   "3": "flake",
+   "4": "house",
+   "A": "flake",
+   "C": "bird",
+   "D": "moon",
+   "E": "flower",
+   "F": "spool",
+   "H": "clover",
+   "I": "leaf",
+   "L": "heart",
+   "N": "key",
+   "O": "house",
+   "P": "fish",
+   "R": "bell",
+   "S": "sun",
+   "T": "button",
+   "Y": "cherry"
+  },
+  "given": "TAIY",
+  "pays": [
+   "key",
+   "heart"
+  ],
+  "extra": {
+   "r": {
+    "1": "T",
+    "2": "E",
+    "3": "A",
+    "4": "O"
+   },
+   "x": 6,
+   "y": {}
+  }
+ },
+ {
+  "index": 19,
+  "world": 1,
+  "title": "Ask Bonbon",
+  "rows": [
+   "FOL1OW THE",
+   "SUG2R AND",
+   "ASK BON3ON",
+   "WHO SAI4ED"
+  ],
+  "display": [
+   "Follow the",
+   "sugar and ask",
+   "Bonbon who",
+   "sailed."
+  ],
+  "symbols": {
+   "1": "moon",
+   "2": "key",
+   "3": "house",
+   "4": "moon",
+   "A": "key",
+   "B": "house",
+   "D": "cloud",
+   "E": "flake",
+   "F": "clover",
+   "G": "spool",
+   "H": "button",
+   "I": "diamond",
+   "K": "cherry",
+   "L": "moon",
+   "N": "drop",
+   "O": "mushroom",
+   "R": "bird",
+   "S": "leaf",
+   "T": "fish",
+   "U": "bell",
+   "W": "flower"
+  },
+  "given": "OALU",
+  "pays": [
+   "moon",
+   "cherry"
+  ],
+  "extra": {
+   "r": {
+    "1": "L",
+    "2": "A",
+    "3": "B",
+    "4": "L"
+   },
+   "x": 7,
+   "y": {}
+  }
+ },
+ {
+  "index": 20,
+  "world": 2,
+  "title": "Hello Purl",
+  "rows": [
+   "HELLO PURL",
+   "I SAW THE",
+   "BOAT COME"
+  ],
+  "display": [
+   "Hello Purl!",
+   "I saw the",
+   "boat come."
+  ],
+  "symbols": {
+   "A": "fish",
+   "B": "moon",
+   "C": "sun",
+   "E": "leaf",
+   "H": "button",
+   "I": "bird",
+   "L": "spool",
+   "M": "bell",
+   "O": "clover",
+   "P": "flower",
+   "R": "cherry",
+   "S": "key",
+   "T": "cloud",
+   "U": "drop",
+   "W": "diamond"
+  },
+  "given": "LOAW",
+  "pays": [
+   "fish",
+   "heart"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    0,
+    6,
+    8,
+    13,
+    23
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 21,
+  "world": 2,
+  "title": "One mitten",
+  "rows": [
+   "A VISITOR",
+   "IN ONE RED",
+   "MITTEN"
+  ],
+  "display": [
+   "A visitor",
+   "in one",
+   "red mitten."
+  ],
+  "symbols": {
+   "A": "moon",
+   "D": "button",
+   "E": "cherry",
+   "I": "bird",
+   "M": "sun",
+   "N": "mushroom",
+   "O": "leaf",
+   "R": "flower",
+   "S": "flake",
+   "T": "diamond",
+   "V": "clover"
+  },
+  "given": "INTV",
+  "pays": [
+   "heart",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    7,
+    11,
+    13,
+    21
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 22,
+  "world": 2,
+  "title": "No name",
+  "rows": [
+   "THEY KEPT",
+   "THEIR NAME",
+   "A SECRET"
+  ],
+  "display": [
+   "They kept",
+   "their name",
+   "a secret."
+  ],
+  "symbols": {
+   "A": "house",
+   "C": "bird",
+   "E": "bell",
+   "H": "flower",
+   "I": "diamond",
+   "K": "mushroom",
+   "M": "cloud",
+   "N": "button",
+   "P": "drop",
+   "R": "clover",
+   "S": "leaf",
+   "T": "heart",
+   "Y": "key"
+  },
+  "given": "TAHY",
+  "pays": [
+   "key",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    3,
+    7,
+    11,
+    12,
+    18,
+    20
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 23,
+  "world": 2,
+  "title": "Hungry",
+  "rows": [
+   "THEY TOOK",
+   "NINE PINK",
+   "CUPCAKES"
+  ],
+  "display": [
+   "They took",
+   "nine pink",
+   "cupcakes."
+  ],
+  "symbols": {
+   "A": "key",
+   "C": "spool",
+   "E": "sun",
+   "H": "cherry",
+   "I": "flake",
+   "K": "flower",
+   "N": "clover",
+   "O": "diamond",
+   "P": "button",
+   "S": "cloud",
+   "T": "leaf",
+   "U": "mushroom",
+   "Y": "fish"
+  },
+  "given": "KNCY",
+  "pays": [
+   "cherry",
+   "flower"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    0,
+    1,
+    5,
+    7,
+    8,
+    12,
+    16
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 24,
+  "world": 2,
+  "title": "Good guest",
+  "rows": [
+   "THEN THEY",
+   "WASHED ALL",
+   "THE DISHES"
+  ],
+  "display": [
+   "Then they",
+   "washed all",
+   "the dishes."
+  ],
+  "symbols": {
+   "A": "flake",
+   "D": "cherry",
+   "E": "leaf",
+   "H": "cloud",
+   "I": "bell",
+   "L": "heart",
+   "N": "house",
+   "S": "fish",
+   "T": "clover",
+   "W": "bird",
+   "Y": "key"
+  },
+  "given": "HSTY",
+  "pays": [
+   "drop",
+   "bell"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    3,
+    7,
+    8,
+    13,
+    14,
+    20,
+    25
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 25,
+  "world": 2,
+  "title": "Top shelf",
+  "rows": [
+   "THE LADDER",
+   "REACHED MY",
+   "TOP SHELF"
+  ],
+  "display": [
+   "The ladder",
+   "reached my",
+   "top shelf."
+  ],
+  "symbols": {
+   "A": "key",
+   "C": "mushroom",
+   "D": "fish",
+   "E": "diamond",
+   "F": "drop",
+   "H": "sun",
+   "L": "bell",
+   "M": "moon",
+   "O": "bird",
+   "P": "leaf",
+   "R": "flake",
+   "S": "clover",
+   "T": "cloud",
+   "Y": "heart"
+  },
+  "given": "DHAY",
+  "pays": [
+   "house",
+   "diamond"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    1,
+    8,
+    9,
+    11,
+    13,
+    20,
+    22,
+    24
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 26,
+  "world": 2,
+  "title": "Empty jar",
+  "rows": [
+   "THEN ASKED",
+   "FOR A JAR",
+   "TO CATCH",
+   "LIGHT"
+  ],
+  "display": [
+   "Then asked",
+   "for a jar",
+   "to catch light."
+  ],
+  "symbols": {
+   "A": "moon",
+   "C": "sun",
+   "D": "clover",
+   "E": "flower",
+   "F": "key",
+   "G": "flake",
+   "H": "spool",
+   "I": "cherry",
+   "J": "house",
+   "K": "heart",
+   "L": "bird",
+   "N": "button",
+   "O": "drop",
+   "R": "fish",
+   "S": "leaf",
+   "T": "mushroom"
+  },
+  "given": "ATHS",
+  "pays": [
+   "sun",
+   "moon"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    3,
+    7,
+    8,
+    11,
+    14,
+    22,
+    24
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 27,
+  "world": 2,
+  "title": "Sugar map",
+  "rows": [
+   "THEY DREW",
+   "A MAP IN",
+   "THE SUGAR"
+  ],
+  "display": [
+   "They drew",
+   "a map in",
+   "the sugar."
+  ],
+  "symbols": {
+   "A": "house",
+   "D": "bird",
+   "E": "heart",
+   "G": "clover",
+   "H": "moon",
+   "I": "cloud",
+   "M": "key",
+   "N": "diamond",
+   "P": "drop",
+   "R": "flower",
+   "S": "cherry",
+   "T": "spool",
+   "U": "sun",
+   "W": "button",
+   "Y": "flake"
+  },
+  "given": "AHRY",
+  "pays": [
+   "leaf",
+   "clover"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    1,
+    3,
+    5,
+    7,
+    10,
+    15,
+    17,
+    18
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 28,
+  "world": 2,
+  "title": "Green hill",
+  "rows": [
+   "THE MAP",
+   "SHOWED A",
+   "GREEN HILL",
+   "AND A GATE"
+  ],
+  "display": [
+   "The map showed",
+   "a green hill",
+   "and a gate."
+  ],
+  "symbols": {
+   "A": "mushroom",
+   "D": "drop",
+   "E": "cloud",
+   "G": "heart",
+   "H": "clover",
+   "I": "moon",
+   "L": "flake",
+   "M": "house",
+   "N": "spool",
+   "O": "sun",
+   "P": "diamond",
+   "R": "cherry",
+   "S": "flower",
+   "T": "key",
+   "W": "button"
+  },
+  "given": "AHDW",
+  "pays": [
+   "clover",
+   "house"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    4,
+    7,
+    9,
+    11,
+    14,
+    16,
+    22,
+    27,
+    29
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 29,
+  "world": 2,
+  "title": "Ask Fern",
+  "rows": [
+   "GO TO THE",
+   "GARDEN AND",
+   "ASK FERN",
+   "ABOUT IT"
+  ],
+  "display": [
+   "Go to the",
+   "garden and ask",
+   "Fern about it."
+  ],
+  "symbols": {
+   "A": "flake",
+   "B": "button",
+   "D": "spool",
+   "E": "house",
+   "F": "key",
+   "G": "fish",
+   "H": "diamond",
+   "I": "bell",
+   "K": "sun",
+   "N": "cherry",
+   "O": "flower",
+   "R": "leaf",
+   "S": "heart",
+   "T": "clover",
+   "U": "moon"
+  },
+  "given": "ATNU",
+  "pays": [
+   "flower",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [
+    4,
+    8,
+    10,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "y": {}
+  }
+ },
+ {
+  "index": 30,
+  "world": 3,
+  "title": "Good day",
+  "rows": [
+   "GOOD DAY",
+   "PURL I WAS",
+   "PLANTING",
+   "BEANS"
+  ],
+  "display": [
+   "Good day, Purl!",
+   "I was planting",
+   "beans."
+  ],
+  "symbols": {
+   "A": "key",
+   "B": "bird",
+   "D": "diamond",
+   "E": "heart",
+   "G": "moon",
+   "I": "cloud",
+   "L": "button",
+   "N": "flake",
+   "O": "leaf",
+   "P": "sun",
+   "R": "fish",
+   "S": "house",
+   "T": "cherry",
+   "U": "mushroom",
+   "W": "bell",
+   "Y": "drop"
+  },
+  "given": "ANDY",
+  "pays": [
+   "leaf",
+   "clover"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 31,
+  "world": 3,
+  "title": "The gate",
+  "rows": [
+   "SOMEONE",
+   "LEFT THE",
+   "GATE OPEN",
+   "LAST NIGHT"
+  ],
+  "display": [
+   "Someone left",
+   "the gate open",
+   "last night."
+  ],
+  "symbols": {
+   "A": "cloud",
+   "E": "spool",
+   "F": "house",
+   "G": "fish",
+   "H": "heart",
+   "I": "leaf",
+   "L": "drop",
+   "M": "key",
+   "N": "flower",
+   "O": "cherry",
+   "P": "flake",
+   "S": "moon",
+   "T": "sun"
+  },
+  "given": "TNOP",
+  "pays": [
+   "key",
+   "moon"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 32,
+  "world": 3,
+  "title": "Light feet",
+  "rows": [
+   "NOT ONE",
+   "FLOWER WAS",
+   "STEPPED ON",
+   "AT ALL"
+  ],
+  "display": [
+   "Not one flower",
+   "was stepped on",
+   "at all."
+  ],
+  "symbols": {
+   "A": "fish",
+   "D": "sun",
+   "E": "key",
+   "F": "leaf",
+   "L": "spool",
+   "N": "moon",
+   "O": "house",
+   "P": "heart",
+   "R": "button",
+   "S": "diamond",
+   "T": "cloud",
+   "W": "clover"
+  },
+  "given": "OALR",
+  "pays": [
+   "flower",
+   "mushroom"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 33,
+  "world": 3,
+  "title": "Fireflies",
+  "rows": [
+   "THE JAR IS",
+   "NOW FULL",
+   "OF TINY",
+   "FIREFLIES"
+  ],
+  "display": [
+   "The jar is now",
+   "full of tiny",
+   "fireflies."
+  ],
+  "symbols": {
+   "A": "bell",
+   "E": "cherry",
+   "F": "house",
+   "H": "button",
+   "I": "flower",
+   "J": "fish",
+   "L": "sun",
+   "N": "flake",
+   "O": "cloud",
+   "R": "leaf",
+   "S": "bird",
+   "T": "drop",
+   "U": "key",
+   "W": "spool",
+   "Y": "diamond"
+  },
+  "given": "FILY",
+  "pays": [
+   "sun",
+   "moon"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 34,
+  "world": 3,
+  "title": "Red loop",
+  "rows": [
+   "RED YARN",
+   "HUNG FROM",
+   "THE APPLE",
+   "TREE"
+  ],
+  "display": [
+   "Red yarn",
+   "hung from the",
+   "apple tree."
+  ],
+  "symbols": {
+   "A": "sun",
+   "D": "clover",
+   "E": "moon",
+   "F": "flower",
+   "G": "cherry",
+   "H": "spool",
+   "L": "diamond",
+   "M": "flake",
+   "N": "leaf",
+   "O": "house",
+   "P": "fish",
+   "R": "heart",
+   "T": "bell",
+   "U": "bird",
+   "Y": "drop"
+  },
+  "given": "RAHY",
+  "pays": [
+   "spool",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 35,
+  "world": 3,
+  "title": "Good knot",
+  "rows": [
+   "IT HELD UP",
+   "A BROKEN",
+   "BRANCH",
+   "VERY WELL"
+  ],
+  "display": [
+   "It held up",
+   "a broken branch",
+   "very well."
+  ],
+  "symbols": {
+   "A": "fish",
+   "B": "spool",
+   "C": "key",
+   "D": "cherry",
+   "E": "house",
+   "H": "mushroom",
+   "I": "leaf",
+   "K": "diamond",
+   "L": "heart",
+   "N": "clover",
+   "O": "drop",
+   "P": "flake",
+   "R": "cloud",
+   "T": "sun",
+   "U": "flower",
+   "V": "button",
+   "W": "moon",
+   "Y": "bell"
+  },
+  "given": "LRAY",
+  "pays": [
+   "bird",
+   "cherry"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 36,
+  "world": 3,
+  "title": "Odd thief",
+  "rows": [
+   "A THIEF",
+   "WHO MENDS",
+   "THINGS IS",
+   "VERY ODD"
+  ],
+  "display": [
+   "A thief who",
+   "mends things",
+   "is very odd."
+  ],
+  "symbols": {
+   "A": "clover",
+   "D": "flake",
+   "E": "fish",
+   "F": "bell",
+   "G": "heart",
+   "H": "sun",
+   "I": "diamond",
+   "M": "mushroom",
+   "N": "drop",
+   "O": "key",
+   "R": "moon",
+   "S": "leaf",
+   "T": "flower",
+   "V": "cloud",
+   "W": "spool",
+   "Y": "bird"
+  },
+  "given": "DHIY",
+  "pays": [
+   "button",
+   "spool"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 37,
+  "world": 3,
+  "title": "How high",
+  "rows": [
+   "THEY ASKED",
+   "HOW HIGH A",
+   "BEAN PLANT",
+   "CAN GROW"
+  ],
+  "display": [
+   "They asked how",
+   "high a bean plant",
+   "can grow."
+  ],
+  "symbols": {
+   "A": "moon",
+   "B": "cloud",
+   "C": "drop",
+   "D": "bird",
+   "E": "bell",
+   "G": "clover",
+   "H": "spool",
+   "I": "cherry",
+   "K": "button",
+   "L": "diamond",
+   "N": "flower",
+   "O": "leaf",
+   "P": "sun",
+   "R": "mushroom",
+   "S": "heart",
+   "T": "flake",
+   "W": "house",
+   "Y": "fish"
+  },
+  "given": "AHNY",
+  "pays": [
+   "clover",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 38,
+  "world": 3,
+  "title": "Not enough",
+  "rows": [
+   "NOT HIGH",
+   "ENOUGH",
+   "THEY SAID",
+   "AND SIGHED"
+  ],
+  "display": [
+   "“Not high",
+   "enough,” they",
+   "said and sighed."
+  ],
+  "symbols": {
+   "A": "house",
+   "D": "bell",
+   "E": "flake",
+   "G": "key",
+   "H": "clover",
+   "I": "button",
+   "N": "cherry",
+   "O": "drop",
+   "S": "diamond",
+   "T": "spool",
+   "U": "fish",
+   "Y": "bird"
+  },
+  "given": "HDGY",
+  "pays": [
+   "cloud",
+   "drop"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 39,
+  "world": 3,
+  "title": "Ask Flurry",
+  "rows": [
+   "THEY WENT",
+   "UP THE ICE",
+   "SO GO AND",
+   "ASK FLURRY"
+  ],
+  "display": [
+   "They went up",
+   "the ice, so go",
+   "and ask Flurry."
+  ],
+  "symbols": {
+   "A": "diamond",
+   "C": "fish",
+   "D": "drop",
+   "E": "heart",
+   "F": "bell",
+   "G": "flake",
+   "H": "mushroom",
+   "I": "cloud",
+   "K": "flower",
+   "L": "spool",
+   "N": "house",
+   "O": "moon",
+   "P": "leaf",
+   "R": "button",
+   "S": "bird",
+   "T": "cherry",
+   "U": "clover",
+   "W": "key",
+   "Y": "sun"
+  },
+  "given": "TAHW",
+  "pays": [
+   "flake",
+   "diamond"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 40,
+  "world": 4,
+  "title": "Brrr",
+  "rows": [
+   "HELLO FROM",
+   "THE COLD",
+   "SIDE PURL"
+  ],
+  "display": [
+   "Hello from",
+   "the cold side,",
+   "Purl!"
+  ],
+  "symbols": {
+   "C": "heart",
+   "D": "bird",
+   "E": "moon",
+   "F": "cherry",
+   "H": "flake",
+   "I": "button",
+   "L": "spool",
+   "M": "drop",
+   "O": "mushroom",
+   "P": "clover",
+   "R": "leaf",
+   "S": "sun",
+   "T": "diamond",
+   "U": "flower"
+  },
+  "given": "LODHU",
+  "pays": [
+   "flake",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 41,
+  "world": 4,
+  "title": "One hand",
+  "rows": [
+   "ONE HAND",
+   "WAS WARM",
+   "ONE HAND",
+   "WAS NOT"
+  ],
+  "display": [
+   "One hand",
+   "was warm.",
+   "One hand",
+   "was not."
+  ],
+  "symbols": {
+   "A": "button",
+   "D": "bell",
+   "E": "sun",
+   "H": "flower",
+   "M": "key",
+   "N": "drop",
+   "O": "leaf",
+   "R": "cloud",
+   "S": "fish",
+   "T": "moon",
+   "W": "spool"
+  },
+  "given": "ANOT",
+  "pays": [
+   "heart",
+   "flake"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 42,
+  "world": 4,
+  "title": "Hot cocoa",
+  "rows": [
+   "WE DRANK",
+   "HOT COCOA",
+   "BY MY FIRE"
+  ],
+  "display": [
+   "We drank",
+   "hot cocoa",
+   "by my fire."
+  ],
+  "symbols": {
+   "A": "spool",
+   "B": "cherry",
+   "C": "bell",
+   "D": "mushroom",
+   "E": "leaf",
+   "F": "flower",
+   "H": "bird",
+   "I": "button",
+   "K": "key",
+   "M": "sun",
+   "N": "moon",
+   "O": "drop",
+   "R": "heart",
+   "T": "diamond",
+   "W": "cloud",
+   "Y": "fish"
+  },
+  "given": "OACW",
+  "pays": [
+   "mushroom",
+   "sun"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 43,
+  "world": 4,
+  "title": "A worry",
+  "rows": [
+   "THEY WERE",
+   "WORRIED",
+   "ABOUT THE",
+   "SKY"
+  ],
+  "display": [
+   "They were",
+   "worried about",
+   "the sky."
+  ],
+  "symbols": {
+   "A": "diamond",
+   "B": "bell",
+   "D": "flake",
+   "E": "fish",
+   "H": "cloud",
+   "I": "key",
+   "K": "clover",
+   "O": "heart",
+   "R": "flower",
+   "S": "leaf",
+   "T": "cherry",
+   "U": "mushroom",
+   "W": "moon",
+   "Y": "drop"
+  },
+  "given": "RTHU",
+  "pays": [
+   "cloud",
+   "drop"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 44,
+  "world": 4,
+  "title": "A hole",
+  "rows": [
+   "THERE IS A",
+   "HOLE IN",
+   "THE NIGHT",
+   "THEY SAID"
+  ],
+  "display": [
+   "“There is a hole",
+   "in the night,”",
+   "they said."
+  ],
+  "symbols": {
+   "A": "spool",
+   "D": "drop",
+   "E": "leaf",
+   "G": "bell",
+   "H": "mushroom",
+   "I": "cloud",
+   "L": "house",
+   "N": "flower",
+   "O": "fish",
+   "R": "clover",
+   "S": "sun",
+   "T": "heart",
+   "Y": "button"
+  },
+  "given": "HITY",
+  "pays": [
+   "moon",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 45,
+  "world": 4,
+  "title": "Falling",
+  "rows": [
+   "STARS KEEP",
+   "FALLING",
+   "OUT OF IT"
+  ],
+  "display": [
+   "“Stars keep",
+   "falling",
+   "out of it.”"
+  ],
+  "symbols": {
+   "A": "house",
+   "E": "heart",
+   "F": "spool",
+   "G": "leaf",
+   "I": "fish",
+   "K": "bird",
+   "L": "button",
+   "N": "key",
+   "O": "clover",
+   "P": "bell",
+   "R": "diamond",
+   "S": "flower",
+   "T": "sun",
+   "U": "cloud"
+  },
+  "given": "TAFU",
+  "pays": [
+   "diamond",
+   "flake"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 46,
+  "world": 4,
+  "title": "I counted",
+  "rows": [
+   "I COUNTED",
+   "AND SIX",
+   "STARS WERE",
+   "GONE"
+  ],
+  "display": [
+   "I counted,",
+   "and six stars",
+   "were gone."
+  ],
+  "symbols": {
+   "A": "fish",
+   "C": "leaf",
+   "D": "drop",
+   "E": "diamond",
+   "G": "cherry",
+   "I": "bird",
+   "N": "clover",
+   "O": "sun",
+   "R": "mushroom",
+   "S": "flower",
+   "T": "house",
+   "U": "cloud",
+   "W": "key",
+   "X": "heart"
+  },
+  "given": "NSAW",
+  "pays": [
+   "moon",
+   "diamond"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 47,
+  "world": 4,
+  "title": "Snow patch",
+  "rows": [
+   "MY SNOW",
+   "COULD NOT",
+   "PATCH THE",
+   "SKY"
+  ],
+  "display": [
+   "My snow",
+   "could not patch",
+   "the sky."
+  ],
+  "symbols": {
+   "A": "flower",
+   "C": "diamond",
+   "D": "bird",
+   "E": "flake",
+   "H": "button",
+   "K": "moon",
+   "L": "cloud",
+   "M": "cherry",
+   "N": "bell",
+   "O": "leaf",
+   "P": "clover",
+   "S": "sun",
+   "T": "heart",
+   "U": "fish",
+   "W": "house",
+   "Y": "mushroom"
+  },
+  "given": "OTCW",
+  "pays": [
+   "flake",
+   "drop"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 48,
+  "world": 4,
+  "title": "Higher",
+  "rows": [
+   "THEY NEED",
+   "TO GO MUCH",
+   "HIGHER",
+   "THAN THIS"
+  ],
+  "display": [
+   "They need to",
+   "go much higher",
+   "than this."
+  ],
+  "symbols": {
+   "A": "sun",
+   "C": "heart",
+   "D": "cherry",
+   "E": "spool",
+   "G": "leaf",
+   "H": "mushroom",
+   "I": "house",
+   "M": "diamond",
+   "N": "key",
+   "O": "fish",
+   "R": "bird",
+   "S": "clover",
+   "T": "button",
+   "U": "cloud",
+   "Y": "flower"
+  },
+  "given": "HTGY",
+  "pays": [
+   "bird",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 49,
+  "world": 4,
+  "title": "Ask Tock",
+  "rows": [
+   "TOCK MAKES",
+   "MACHINES",
+   "THAT FLY",
+   "ASK TOCK"
+  ],
+  "display": [
+   "Tock makes",
+   "machines",
+   "that fly.",
+   "Ask Tock."
+  ],
+  "symbols": {
+   "A": "spool",
+   "C": "clover",
+   "E": "cloud",
+   "F": "cherry",
+   "H": "button",
+   "I": "sun",
+   "K": "key",
+   "L": "bell",
+   "M": "bird",
+   "N": "flower",
+   "O": "heart",
+   "S": "house",
+   "T": "diamond",
+   "Y": "mushroom"
+  },
+  "given": "AKTY",
+  "pays": [
+   "bell",
+   "bird"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 50,
+  "world": 5,
+  "title": "On time",
+  "rows": [
+   "YOU ARE",
+   "RIGHT ON",
+   "TIME PURL"
+  ],
+  "display": [
+   "You are",
+   "right on time,",
+   "Purl."
+  ],
+  "symbols": {
+   "A": "diamond",
+   "E": "flake",
+   "G": "bird",
+   "H": "heart",
+   "I": "button",
+   "L": "house",
+   "M": "spool",
+   "N": "sun",
+   "O": "fish",
+   "P": "flower",
+   "R": "bell",
+   "T": "moon",
+   "U": "cloud",
+   "Y": "drop"
+  },
+  "given": "RYOI",
+  "pays": [
+   "bell",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "T": "G",
+    "G": "T",
+    "M": "A",
+    "A": "M",
+    "L": "N",
+    "N": "L",
+    "P": "E",
+    "E": "P",
+    "O": "R",
+    "R": "O",
+    "H": "U",
+    "U": "H",
+    "Y": "I",
+    "I": "Y"
+   }
+  }
+ },
+ {
+  "index": 51,
+  "world": 5,
+  "title": "Going up",
+  "rows": [
+   "THEY ASKED",
+   "FOR A VERY",
+   "TALL LIFT"
+  ],
+  "display": [
+   "They asked",
+   "for a very",
+   "tall lift."
+  ],
+  "symbols": {
+   "A": "leaf",
+   "D": "fish",
+   "E": "key",
+   "F": "moon",
+   "H": "clover",
+   "I": "diamond",
+   "K": "button",
+   "L": "spool",
+   "O": "bell",
+   "R": "flower",
+   "S": "house",
+   "T": "bird",
+   "V": "sun",
+   "Y": "cherry"
+  },
+  "given": "AVTH",
+  "pays": [
+   "cloud",
+   "house"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "V": "H",
+    "H": "V",
+    "T": "A",
+    "A": "T",
+    "O": "D",
+    "D": "O",
+    "S": "E",
+    "E": "S",
+    "F": "R",
+    "R": "F",
+    "Y": "I",
+    "I": "Y",
+    "K": "L",
+    "L": "K"
+   }
+  }
+ },
+ {
+  "index": 52,
+  "world": 5,
+  "title": "Well paid",
+  "rows": [
+   "THEY PAID",
+   "WITH NINE",
+   "CUPCAKES"
+  ],
+  "display": [
+   "They paid",
+   "with nine",
+   "cupcakes."
+  ],
+  "symbols": {
+   "A": "spool",
+   "C": "button",
+   "D": "flower",
+   "E": "fish",
+   "H": "diamond",
+   "I": "clover",
+   "K": "sun",
+   "N": "leaf",
+   "P": "house",
+   "S": "bird",
+   "T": "key",
+   "U": "moon",
+   "W": "cloud",
+   "Y": "drop"
+  },
+  "given": "IUWS",
+  "pays": [
+   "cherry",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "P": "T",
+    "T": "P",
+    "D": "A",
+    "A": "D",
+    "E": "Y",
+    "Y": "E",
+    "U": "S",
+    "S": "U",
+    "K": "C",
+    "C": "K",
+    "N": "H",
+    "H": "N",
+    "I": "W",
+    "W": "I"
+   }
+  }
+ },
+ {
+  "index": 53,
+  "world": 5,
+  "title": "Good copy",
+  "rows": [
+   "I COPIED",
+   "CHIPS OLD",
+   "LADDER IN",
+   "BRASS"
+  ],
+  "display": [
+   "I copied Chip’s",
+   "old ladder",
+   "in brass."
+  ],
+  "symbols": {
+   "A": "key",
+   "B": "cherry",
+   "C": "moon",
+   "D": "clover",
+   "E": "house",
+   "H": "cloud",
+   "I": "bell",
+   "L": "flake",
+   "N": "drop",
+   "O": "diamond",
+   "P": "spool",
+   "R": "mushroom",
+   "S": "button"
+  },
+  "given": "DNCL",
+  "pays": [
+   "key",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "H": "P",
+    "P": "H",
+    "L": "N",
+    "N": "L",
+    "O": "S",
+    "S": "O",
+    "E": "B",
+    "B": "E",
+    "I": "A",
+    "A": "I",
+    "C": "D",
+    "D": "C",
+    "R": "G",
+    "G": "R"
+   }
+  }
+ },
+ {
+  "index": 54,
+  "world": 5,
+  "title": "Late night",
+  "rows": [
+   "WE WORKED",
+   "UNTIL THE",
+   "CLOCK SAID",
+   "FOUR"
+  ],
+  "display": [
+   "We worked",
+   "until the clock",
+   "said four."
+  ],
+  "symbols": {
+   "A": "cloud",
+   "C": "leaf",
+   "D": "key",
+   "E": "flake",
+   "F": "diamond",
+   "H": "moon",
+   "I": "bird",
+   "K": "fish",
+   "L": "heart",
+   "N": "bell",
+   "O": "clover",
+   "R": "house",
+   "S": "flower",
+   "T": "mushroom",
+   "U": "cherry",
+   "W": "drop"
+  },
+  "given": "OSLR",
+  "pays": [
+   "moon",
+   "bell"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "N": "W",
+    "W": "N",
+    "K": "F",
+    "F": "K",
+    "L": "O",
+    "O": "L",
+    "S": "R",
+    "R": "S",
+    "D": "T",
+    "T": "D",
+    "H": "I",
+    "I": "H",
+    "C": "U",
+    "U": "C",
+    "E": "A",
+    "A": "E"
+   }
+  }
+ },
+ {
+  "index": 55,
+  "world": 5,
+  "title": "Big needle",
+  "rows": [
+   "THEN I",
+   "MADE ONE",
+   "BIG SILVER",
+   "NEEDLE"
+  ],
+  "display": [
+   "Then I made",
+   "one big silver",
+   "needle."
+  ],
+  "symbols": {
+   "A": "clover",
+   "B": "spool",
+   "D": "sun",
+   "E": "diamond",
+   "G": "mushroom",
+   "H": "bell",
+   "I": "moon",
+   "L": "fish",
+   "M": "leaf",
+   "N": "button",
+   "O": "cloud",
+   "R": "flower",
+   "S": "cherry",
+   "T": "heart",
+   "V": "house"
+  },
+  "given": "IVNL",
+  "pays": [
+   "key",
+   "drop"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "E": "O",
+    "O": "E",
+    "R": "H",
+    "H": "R",
+    "B": "M",
+    "M": "B",
+    "N": "I",
+    "I": "N",
+    "G": "A",
+    "A": "G",
+    "S": "T",
+    "T": "S",
+    "V": "L",
+    "L": "V",
+    "D": "U",
+    "U": "D"
+   }
+  }
+ },
+ {
+  "index": 56,
+  "world": 5,
+  "title": "What next",
+  "rows": [
+   "A NEEDLE",
+   "WANTS A",
+   "VERY GOOD",
+   "THREAD"
+  ],
+  "display": [
+   "A needle",
+   "wants a very",
+   "good thread."
+  ],
+  "symbols": {
+   "A": "flower",
+   "D": "mushroom",
+   "E": "cherry",
+   "G": "spool",
+   "H": "sun",
+   "L": "drop",
+   "N": "button",
+   "O": "bell",
+   "R": "flake",
+   "S": "fish",
+   "T": "moon",
+   "V": "cloud",
+   "W": "house",
+   "Y": "heart"
+  },
+  "given": "AYNR",
+  "pays": [
+   "spool",
+   "diamond"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "D": "L",
+    "L": "D",
+    "E": "T",
+    "T": "E",
+    "Y": "R",
+    "R": "Y",
+    "G": "H",
+    "H": "G",
+    "S": "V",
+    "V": "S",
+    "A": "N",
+    "N": "A",
+    "O": "W",
+    "W": "O"
+   }
+  }
+ },
+ {
+  "index": 57,
+  "world": 5,
+  "title": "The best",
+  "rows": [
+   "THE BEST",
+   "THREAD IS",
+   "IN YOUR",
+   "QUILT PURL"
+  ],
+  "display": [
+   "The best thread",
+   "is in your",
+   "quilt, Purl."
+  ],
+  "symbols": {
+   "A": "drop",
+   "B": "bell",
+   "D": "bird",
+   "E": "key",
+   "H": "flake",
+   "I": "sun",
+   "L": "heart",
+   "N": "house",
+   "O": "cloud",
+   "P": "diamond",
+   "Q": "clover",
+   "R": "fish",
+   "S": "mushroom",
+   "T": "spool",
+   "U": "flower",
+   "Y": "cherry"
+  },
+  "given": "TYBN",
+  "pays": [
+   "spool",
+   "heart"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "B": "T",
+    "T": "B",
+    "H": "Q",
+    "Q": "H",
+    "O": "E",
+    "E": "O",
+    "L": "U",
+    "U": "L",
+    "Y": "N",
+    "N": "Y",
+    "A": "S",
+    "S": "A",
+    "I": "P",
+    "P": "I",
+    "R": "D",
+    "D": "R"
+   }
+  }
+ },
+ {
+  "index": 58,
+  "world": 5,
+  "title": "Sleepyhead",
+  "rows": [
+   "THEY MEANT",
+   "TO ASK YOU",
+   "BUT YOU",
+   "SLEPT"
+  ],
+  "display": [
+   "They meant",
+   "to ask you, but",
+   "you slept."
+  ],
+  "symbols": {
+   "A": "moon",
+   "B": "fish",
+   "E": "leaf",
+   "H": "house",
+   "K": "diamond",
+   "L": "mushroom",
+   "M": "spool",
+   "N": "flake",
+   "O": "flower",
+   "P": "sun",
+   "S": "drop",
+   "T": "clover",
+   "U": "button",
+   "Y": "bird"
+  },
+  "given": "TPYH",
+  "pays": [
+   "moon",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "A": "K",
+    "K": "A",
+    "B": "U",
+    "U": "B",
+    "P": "H",
+    "H": "P",
+    "O": "L",
+    "L": "O",
+    "M": "E",
+    "E": "M",
+    "N": "S",
+    "S": "N",
+    "T": "Y",
+    "Y": "T"
+   }
+  }
+ },
+ {
+  "index": 59,
+  "world": 5,
+  "title": "Ask Nova",
+  "rows": [
+   "RIDE THE",
+   "LIFT UP TO",
+   "THE MOON",
+   "AND NOVA"
+  ],
+  "display": [
+   "Ride the lift",
+   "up to the moon",
+   "and Nova."
+  ],
+  "symbols": {
+   "A": "button",
+   "D": "spool",
+   "E": "heart",
+   "F": "cloud",
+   "H": "key",
+   "I": "flower",
+   "L": "flake",
+   "M": "house",
+   "N": "fish",
+   "O": "drop",
+   "P": "moon",
+   "R": "diamond",
+   "T": "mushroom",
+   "U": "bell",
+   "V": "clover"
+  },
+  "given": "TVFP",
+  "pays": [
+   "moon",
+   "bird"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {
+    "D": "H",
+    "H": "D",
+    "U": "I",
+    "I": "U",
+    "L": "N",
+    "N": "L",
+    "A": "R",
+    "R": "A",
+    "P": "V",
+    "V": "P",
+    "M": "E",
+    "E": "M",
+    "T": "F",
+    "F": "T",
+    "O": "K",
+    "K": "O"
+   }
+  }
+ },
+ {
+  "index": 60,
+  "world": 6,
+  "title": "It was me",
+  "rows": [
+   "IT WAS ME",
+   "PURL I AM",
+   "SO SORRY"
+  ],
+  "display": [
+   "It was me, Purl.",
+   "I am so sorry."
+  ],
+  "symbols": {
+   "A": "leaf",
+   "E": "spool",
+   "I": "mushroom",
+   "L": "cloud",
+   "M": "flower",
+   "O": "bird",
+   "P": "heart",
+   "R": "house",
+   "S": "bell",
+   "T": "flake",
+   "U": "moon",
+   "W": "drop",
+   "Y": "button"
+  },
+  "given": "RSAY",
+  "pays": [
+   "drop",
+   "heart"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 61,
+  "world": 6,
+  "title": "The tear",
+  "rows": [
+   "THE SKY",
+   "TORE ON A",
+   "SHOOTING",
+   "STAR"
+  ],
+  "display": [
+   "The sky tore",
+   "on a shooting",
+   "star."
+  ],
+  "symbols": {
+   "A": "key",
+   "E": "cloud",
+   "G": "spool",
+   "H": "moon",
+   "I": "fish",
+   "K": "flake",
+   "N": "sun",
+   "O": "house",
+   "R": "bird",
+   "S": "drop",
+   "T": "leaf",
+   "Y": "clover"
+  },
+  "given": "OTSY",
+  "pays": [
+   "moon",
+   "diamond"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 62,
+  "world": 6,
+  "title": "Lights out",
+  "rows": [
+   "ONE BY ONE",
+   "THE LIGHTS",
+   "FELL OUT"
+  ],
+  "display": [
+   "One by one",
+   "the lights",
+   "fell out."
+  ],
+  "symbols": {
+   "B": "drop",
+   "E": "bell",
+   "F": "flake",
+   "G": "mushroom",
+   "H": "diamond",
+   "I": "cherry",
+   "L": "key",
+   "N": "moon",
+   "O": "cloud",
+   "S": "sun",
+   "T": "house",
+   "U": "spool",
+   "Y": "button"
+  },
+  "given": "LOTY",
+  "pays": [
+   "moon",
+   "cloud"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 63,
+  "world": 6,
+  "title": "Your thread",
+  "rows": [
+   "ONLY YOUR",
+   "THREAD WAS",
+   "STRONG",
+   "ENOUGH"
+  ],
+  "display": [
+   "Only your",
+   "thread was",
+   "strong enough."
+  ],
+  "symbols": {
+   "A": "key",
+   "D": "moon",
+   "E": "cherry",
+   "G": "flower",
+   "H": "spool",
+   "L": "heart",
+   "N": "mushroom",
+   "O": "leaf",
+   "R": "button",
+   "S": "fish",
+   "T": "sun",
+   "U": "drop",
+   "W": "clover",
+   "Y": "flake"
+  },
+  "given": "ONRW",
+  "pays": [
+   "spool",
+   "heart"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 64,
+  "world": 6,
+  "title": "Your mitten",
+  "rows": [
+   "YOUR WARM",
+   "MITTEN",
+   "KEPT ME",
+   "BRAVE"
+  ],
+  "display": [
+   "Your warm",
+   "mitten kept",
+   "me brave."
+  ],
+  "symbols": {
+   "A": "flake",
+   "B": "heart",
+   "E": "clover",
+   "I": "sun",
+   "K": "drop",
+   "M": "bird",
+   "N": "fish",
+   "O": "bell",
+   "P": "moon",
+   "R": "spool",
+   "T": "leaf",
+   "U": "key",
+   "V": "cloud",
+   "W": "diamond",
+   "Y": "button"
+  },
+  "given": "MRTY",
+  "pays": [
+   "heart",
+   "flower"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 65,
+  "world": 6,
+  "title": "By firefly",
+  "rows": [
+   "FIREFLIES",
+   "LIT THE",
+   "WAY WHILE",
+   "I SEWED"
+  ],
+  "display": [
+   "Fireflies",
+   "lit the way",
+   "while I sewed."
+  ],
+  "symbols": {
+   "A": "cherry",
+   "D": "moon",
+   "E": "cloud",
+   "F": "diamond",
+   "H": "mushroom",
+   "I": "spool",
+   "L": "clover",
+   "R": "drop",
+   "S": "heart",
+   "T": "button",
+   "W": "flower",
+   "Y": "key"
+  },
+  "given": "ILWY",
+  "pays": [
+   "sun",
+   "leaf"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 66,
+  "world": 6,
+  "title": "Stitches",
+  "rows": [
+   "IT TOOK ME",
+   "A HUNDRED",
+   "SMALL",
+   "STITCHES"
+  ],
+  "display": [
+   "It took me",
+   "a hundred",
+   "small stitches."
+  ],
+  "symbols": {
+   "A": "drop",
+   "C": "sun",
+   "D": "bell",
+   "E": "flower",
+   "H": "diamond",
+   "I": "house",
+   "K": "button",
+   "L": "spool",
+   "M": "flake",
+   "N": "heart",
+   "O": "clover",
+   "R": "moon",
+   "S": "cloud",
+   "T": "key",
+   "U": "mushroom"
+  },
+  "given": "TSAU",
+  "pays": [
+   "spool",
+   "button"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 67,
+  "world": 6,
+  "title": "All back",
+  "rows": [
+   "NOW EVERY",
+   "STAR IS",
+   "BACK HOME"
+  ],
+  "display": [
+   "Now every",
+   "star is",
+   "back home."
+  ],
+  "symbols": {
+   "A": "house",
+   "B": "bird",
+   "C": "cloud",
+   "E": "leaf",
+   "H": "flake",
+   "I": "flower",
+   "K": "cherry",
+   "M": "bell",
+   "N": "sun",
+   "O": "mushroom",
+   "R": "button",
+   "S": "spool",
+   "T": "key",
+   "V": "clover",
+   "W": "moon",
+   "Y": "diamond"
+  },
+  "given": "AORY",
+  "pays": [
+   "moon",
+   "house"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 68,
+  "world": 6,
+  "title": "A present",
+  "rows": [
+   "I SEWED",
+   "YOUR NAME",
+   "INTO THE",
+   "MOON"
+  ],
+  "display": [
+   "I sewed",
+   "your name",
+   "into the moon."
+  ],
+  "symbols": {
+   "A": "bell",
+   "D": "spool",
+   "E": "bird",
+   "H": "button",
+   "I": "leaf",
+   "M": "drop",
+   "N": "fish",
+   "O": "house",
+   "R": "key",
+   "S": "diamond",
+   "T": "heart",
+   "U": "cherry",
+   "W": "flower",
+   "Y": "sun"
+  },
+  "given": "ONIY",
+  "pays": [
+   "moon",
+   "spool"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ },
+ {
+  "index": 69,
+  "world": 6,
+  "title": "Look up",
+  "rows": [
+   "LOOK UP",
+   "TONIGHT",
+   "IT SAYS",
+   "THANK YOU"
+  ],
+  "display": [
+   "Look up tonight.",
+   "It says",
+   "“Thank you.”"
+  ],
+  "symbols": {
+   "A": "house",
+   "G": "diamond",
+   "H": "moon",
+   "I": "clover",
+   "K": "key",
+   "L": "leaf",
+   "N": "mushroom",
+   "O": "bell",
+   "P": "heart",
+   "S": "cherry",
+   "T": "fish",
+   "U": "flower",
+   "Y": "cloud"
+  },
+  "given": "OTAP",
+  "pays": [
+   "heart",
+   "moon"
+  ],
+  "extra": {
+   "r": {},
+   "x": [],
+   "y": {}
+  }
+ }
+]
