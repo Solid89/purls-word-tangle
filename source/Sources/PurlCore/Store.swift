@@ -52,6 +52,7 @@ public struct PurchaseResult: Equatable, Sendable {
     public var delivered: Bool             // false when this transaction was already delivered
     public var buttons = 0, hints = 0, checks = 0
     public var entitlements: [String] = []   // newly unlocked cosmetics and badges
+    public init(delivered: Bool) { self.delivered = delivered }
 }
 
 public extension Profile {

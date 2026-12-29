@@ -25,7 +25,7 @@ public final class StoreManager {
     @MainActor public func start() {
         if listener == nil {
             listener = Task { [weak self] in
-                for await update in Transaction.updates { await self?.handle(update) }
+                for await update in StoreKit.Transaction.updates { await self?.handle(update) }
             }
         }
         Task { await load() }
@@ -57,7 +57,7 @@ public final class StoreManager {
         } catch { notice = S.storeFailed }
     }
 
-    @MainActor func handle(_ v: VerificationResult<Transaction>) async {
+    @MainActor func handle(_ v: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let t) = v else { notice = S.storeUnverified; return }
         var result = PurchaseResult(delivered: false)
         app?.update { result = $0.deliver(product: t.productID, transaction: String(t.id)) }
@@ -70,7 +70,7 @@ public final class StoreManager {
         busy = true; defer { busy = false }
         do { try await AppStore.sync() } catch { notice = S.storeFailed; return }
         var fresh: [String] = []
-        for await v in Transaction.currentEntitlements {
+        for await v in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = v { app?.update { fresh += $0.restore(product: t.productID) } }
         }
         notice = fresh.isEmpty ? S.storeRestoredNothing : S.storeRestored
