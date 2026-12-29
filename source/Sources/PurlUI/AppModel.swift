@@ -12,6 +12,7 @@ public enum Route: Hashable {
     case dailySecret             // today's Secret Messages daily
     case secret(Int)             // a secret message
     case store                   // the real-money store
+    case achievements
 }
 
 /// The app's state: the saved profile and the navigation path. Saves after every change.

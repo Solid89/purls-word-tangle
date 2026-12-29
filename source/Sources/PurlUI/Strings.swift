@@ -71,4 +71,14 @@ enum S {
     static var buttonsWord: String { t("word.buttons", "buttons") }
     static var hintsWord: String { t("word.hints", "hints") }
     static var checksWord: String { t("word.checks", "checks") }
+    static var achievements: String { t("ach.title", "Awards") }
+    static var achMain: String { t("ach.main", "Achievements") }
+    static var achLong: String { t("ach.long", "Long-term goals") }
+    static var achClaim: String { t("ach.claim", "Claim") }
+    static var achClaimed: String { t("ach.claimed", "Claimed") }
+    static var achReady: String { t("ach.ready", "Ready to claim") }
+    static var achReward: String { t("ach.reward", "Reward:") }
+    static var achAlready: String { t("ach.already", "you already had it, so here are buttons instead") }
+    static var hintOne: String { t("word.hint", "hint") }
+    static var checkOne: String { t("word.check", "check") }
 }

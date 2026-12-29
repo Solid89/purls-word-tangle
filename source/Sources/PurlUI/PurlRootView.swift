@@ -27,6 +27,7 @@ public struct PurlRootView: View {
                         #else
                         PlaceholderScreen(title: S.store)
                         #endif
+                    case .achievements: AchievementsView()
                     case .map: PlaceholderScreen(title: S.map)
                     case .home: PlaceholderScreen(title: S.home)
                     case .settings: PlaceholderScreen(title: S.settings)

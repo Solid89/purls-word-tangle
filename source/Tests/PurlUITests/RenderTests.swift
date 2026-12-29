@@ -47,6 +47,8 @@ final class RenderTests: XCTestCase {
         #if canImport(StoreKit)
         try render("store", NavigationStack { StoreView() }.environment(a), size: size)
         #endif
+        a.update { $0.rate[0][0] = 3; $0.prog[0] = 12; $0.rosette[0][0] = true }
+        try render("achievements", NavigationStack { AchievementsView() }.environment(a), size: CGSize(width: 393, height: 1500))
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
         for (name, i) in [("secret-0", 2), ("secret-lines", 12)] {
             let b = AppModel(store: nil)

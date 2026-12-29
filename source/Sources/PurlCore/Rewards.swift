@@ -53,7 +53,8 @@ public extension Profile {
         rate[w][lv] = max(rate[w][lv], shone)
         if rosetted { rosette[w][lv] = true }
         if let got { owned.append(got) }
-        buttons += earn
+        buttons += earn; noteEarned(earn)
+        if first && p.used == 0 { var s = stats; s.unaided += 1; stats = s }
         return LevelAward(buttons: earn, stars: shone, first: first, collectible: got, rosette: rosetted, finishedWorld: first && lv == 19)
     }
 
@@ -72,7 +73,8 @@ public extension Profile {
         if save { savedDays = Array((savedDays.suffix(20)) + [n - 1]) }
         solvedDays = Array(solvedDays.suffix(20) + [n])
         streak = newStreak; best = max(best, newStreak); lastDaily = n
-        owned += gifts; buttons += earn
+        owned += gifts; buttons += earn; noteEarned(earn)
+        var st = stats; st.dailies += 1; stats = st
         return DailyAward(buttons: earn, streak: newStreak, collectibles: gifts, usedSpare: save)
     }
 
@@ -84,7 +86,7 @@ public extension Profile {
         let got = (done > 4 && !owned.contains(c)) ? c : nil
         if let got { owned.append(got) }
         let earn = Pay.eventLevel + p.early * Pay.earlyBonusLetter
-        buttons += earn
+        buttons += earn; noteEarned(earn)
         return EventAward(buttons: earn, collectible: got, done: done)
     }
 
@@ -99,12 +101,12 @@ public extension Profile {
         guard !ladderClaimed else { return nil }
         ladderClaimed = true; ladderOn = date
         switch Self.ladder[ladderDay - 1] {
-        case .buttons(let n): buttons += n; return .buttons(n)
+        case .buttons(let n): buttons += n; noteEarned(n); return .buttons(n)
         case .hints(let n): hints += n; return .hints(n)
         case .checks(let n): checks += n; return .checks(n)
         case .collectible, .fullHome:
             if let c = (shopIds + Array(0..<14)).first(where: { !owned.contains($0) }) { owned.append(c); return .collectible(c) }
-            buttons += 100; return .fullHome(buttons: 100)
+            buttons += 100; noteEarned(100); return .fullHome(buttons: 100)
         }
     }
 }
@@ -163,7 +165,7 @@ public extension Profile {
         guard i >= 0, i < Self.messageCount, messages[i] == 0, puzzle.state.won else { return nil }
         let clean = puzzle.state.used == 0 && !puzzle.state.slip
         let earn = Pay.message + (clean ? Pay.messageClean : 0)
-        messages[i] = puzzle.shone; buttons += earn
+        messages[i] = puzzle.shone; buttons += earn; noteEarned(earn)
         return (puzzle.shone, earn)
     }
 }

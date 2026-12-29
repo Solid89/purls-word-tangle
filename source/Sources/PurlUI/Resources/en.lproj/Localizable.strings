@@ -68,3 +68,13 @@
 "word.buttons" = "buttons";
 "word.hints" = "hints";
 "word.checks" = "checks";
+"ach.title" = "Awards";
+"ach.main" = "Achievements";
+"ach.long" = "Long-term goals";
+"ach.claim" = "Claim";
+"ach.claimed" = "Claimed";
+"ach.ready" = "Ready to claim";
+"ach.reward" = "Reward:";
+"ach.already" = "you already had it, so here are buttons instead";
+"word.hint" = "hint";
+"word.check" = "check";

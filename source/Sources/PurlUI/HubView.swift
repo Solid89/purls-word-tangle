@@ -42,6 +42,8 @@ struct HubView: View {
             BarButton(title: S.home, symbol: "house.fill") { app.go(.home) }
             BarButton(title: S.daily, symbol: "calendar") { app.go(.daily) }
             BarButton(title: S.store, symbol: "bag.fill") { app.go(.store) }
+            BarButton(title: S.achievements, symbol: "rosette") { app.go(.achievements) }
+                .overlay(alignment: .topTrailing) { ClaimBadge(count: app.profile.claimable.count) }
         }
     }
 }
