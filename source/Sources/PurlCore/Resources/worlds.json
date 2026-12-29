@@ -1,0 +1,44 @@
+[
+ {
+  "id": "wool",
+  "name": "Woolly Hollow",
+  "mate": "Purl",
+  "index": 0
+ },
+ {
+  "id": "wood",
+  "name": "Timber Bay",
+  "mate": "Chip",
+  "index": 1
+ },
+ {
+  "id": "candy",
+  "name": "Sugar Cliffs",
+  "mate": "Bonbon",
+  "index": 2
+ },
+ {
+  "id": "clay",
+  "name": "Clay Garden",
+  "mate": "Fern",
+  "index": 3
+ },
+ {
+  "id": "ice",
+  "name": "Glimmer Glacier",
+  "mate": "Flurry",
+  "index": 4
+ },
+ {
+  "id": "brass",
+  "name": "The Brassworks",
+  "mate": "Tock",
+  "index": 5
+ },
+ {
+  "id": "moon",
+  "name": "Moonrock Mile",
+  "mate": "Nova",
+  "index": 6
+ }
+]
