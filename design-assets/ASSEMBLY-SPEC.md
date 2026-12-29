@@ -21,7 +21,7 @@ Regular mode and secret-message cryptogram mode are distinct rooms in one house:
 - Star squares spell the bonus word at the bottom; solving it first wins a rosette and extra buttons.
 - Secret messages: icon-key cryptograms ("Who pulled the first thread?") that hang in embroidery hoops in Purl's home, 10 per world.
 - Buttons are the soft currency, earned from levels/messages/daily, spent decorating Purl's home in her shop.
-- 7 worlds on a quilt world map (Woolly Hollow first, 20 levels), winding level path with collectible silhouettes, daily streak + 7-day bonus ladder, limited-time events (Winter Week), hints / checks / undo, how-to-play.
+- 7 worlds on a quilt world map (Woolly Hollow first, 22 levels: 20 main + 2 star-unlock bonus, Kelly Dec 29, 2026), winding level path with collectible silhouettes, daily streak + 7-day bonus ladder, limited-time events (Winter Week), hints / checks / undo, how-to-play.
 
 ## Hard rules
 
@@ -77,12 +77,12 @@ Batch 2, two-doors follow-up (6 zips): mode-select hub mockup + both door assets
 Music is not working in the app (repo has lofi.mp3/lofi2.mp3); sound effects are fine for now. Sound/music direction decision deferred until audio is fixed in the Swift build. Rights check on the lofi tracks still gates launch.
 
 ## Post-launch free drops (Kelly, Dec 28, 2026)
-New world (20 levels, new material) + 10 secret messages every 6 weeks, all free; seasonal events (5 levels: Spring Stitch, Summer Fair, Autumn Harvest, Winter Week) between drops. Each drop adds one collectible set and may pair a cosmetic pack; cosmetics remain the only paid layer. Bank first two drops before launch.
+New world (22 levels: 20 main + 2 star-unlock, new material) + 10 secret messages every 6 weeks, all free; seasonal events (5 levels: Spring Stitch, Summer Fair, Autumn Harvest, Winter Week) between drops. Each drop adds one collectible set and may pair a cosmetic pack; cosmetics remain the only paid layer. Bank first two drops before launch.
 
 ## Known gaps
 
 - No achievements, real-money store, or purchase popups yet (checked in repo/screenshots Dec 27).
-- Content depth: 7 worlds x 20 levels + 10 messages each is finite; plan scheduled level/message drops after launch, all free.
+- Content depth: 7 worlds x 22 levels + 10 messages each is finite; plan scheduled level/message drops after launch, all free.
 - Rights/LICENSE open, as with both other games.
 
 ## Build order
