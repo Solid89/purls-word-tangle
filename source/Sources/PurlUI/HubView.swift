@@ -41,6 +41,7 @@ struct HubView: View {
             BarButton(title: S.map, symbol: "map.fill") { app.go(.map) }
             BarButton(title: S.home, symbol: "house.fill") { app.go(.home) }
             BarButton(title: S.daily, symbol: "calendar") { app.go(.daily) }
+            BarButton(title: S.store, symbol: "bag.fill") { app.go(.store) }
         }
     }
 }

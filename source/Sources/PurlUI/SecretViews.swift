@@ -151,7 +151,7 @@ struct SecretBody: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
         .overlay { if p.state.won { win } }
-        .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.ok) {} } message: { Text(S.outBody) }
+        .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.getMore) { app.go(.store) }; Button(S.ok, role: .cancel) {} } message: { Text(S.outBody) }
     }
 
     /// Cell numbers grouped into rows, then words, so words stay together when the phrase wraps.

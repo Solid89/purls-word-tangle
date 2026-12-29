@@ -11,6 +11,7 @@ public enum Route: Hashable {
     case dailyPlay               // today's Worlds daily puzzle
     case dailySecret             // today's Secret Messages daily
     case secret(Int)             // a secret message
+    case store                   // the real-money store
 }
 
 /// The app's state: the saved profile and the navigation path. Saves after every change.
@@ -19,6 +20,10 @@ public final class AppModel {
     public var profile: Profile
     public var path: [Route] = []
     private let store: ProfileStore?
+    #if canImport(StoreKit)
+    /// StoreKit 2 wiring; made on first use.
+    @ObservationIgnored public lazy var shop = StoreManager(app: self)
+    #endif
 
     public init(store: ProfileStore?) {
         self.store = store

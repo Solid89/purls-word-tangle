@@ -31,6 +31,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public var ladderOn = ""                     // date the bonus was claimed
     public var today = ""                        // last date the daily top-up ran
     public var settings = Settings()
+    public var store: StoreRecord?               // purchases (nil until the first one, so older saves still load)
 
     public struct Settings: Codable, Equatable, Sendable {
         public var music = true
@@ -108,6 +109,13 @@ public struct Profile: Codable, Equatable, Sendable {
         for i in 0..<Self.messageCount where i < messages.count { s.messages[i] = int(messages[i], 0, 4) }
         s.ladderDay = int(ladderDay, 1, 7); s.ladderClaimed = ladderClaimed; s.ladderOn = ladderOn; s.today = today
         s.settings = settings
+        if let r = store {
+            var rec = StoreRecord()
+            let known = Set(StoreCatalog.all.flatMap(\.entitlements))
+            rec.entitlements = r.entitlements.filter { known.contains($0) }
+            rec.handled = Array(r.handled.suffix(200))
+            s.store = rec
+        }
         return s
     }
 }

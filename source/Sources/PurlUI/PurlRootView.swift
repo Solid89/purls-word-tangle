@@ -21,6 +21,12 @@ public struct PurlRootView: View {
                     case .secret(let i): SecretScreen(app: model, index: i)
                     case .world(let w): LevelPathView(world: w)
                     case .play(let w, let l): PuzzleScreen(app: model, world: w, level: l)
+                    case .store:
+                        #if canImport(StoreKit)
+                        StoreView()
+                        #else
+                        PlaceholderScreen(title: S.store)
+                        #endif
                     case .map: PlaceholderScreen(title: S.map)
                     case .home: PlaceholderScreen(title: S.home)
                     case .settings: PlaceholderScreen(title: S.settings)

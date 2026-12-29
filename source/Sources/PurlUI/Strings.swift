@@ -49,4 +49,26 @@ enum S {
     static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
     static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
     static var dailySecretHint: String { t("daily.secretHint", "A message you've read, with a brand-new key") }
+    static var store: String { t("store.title", "Store") }
+    static var storeButtons: String { t("store.buttons", "Buttons") }
+    static var storeHelp: String { t("store.help", "Hints and checks") }
+    static var storeBundles: String { t("store.bundles", "Bundles") }
+    static var storeCosmetics: String { t("store.cosmetics", "Cozy extras") }
+    static var storeFree: String { t("store.free", "Every world, level, message and daily puzzle is free. Everything here is optional.") }
+    static var storeUnavailable: String { t("store.unavailable", "The store isn't available right now. Your game is not affected.") }
+    static var storeTerms: String { t("store.terms", "One-time purchases through the App Store. No subscriptions, no ads. Buttons, hints and checks arrive when you buy them; Restore brings back bundles and cozy extras.") }
+    static var storeThanks: String { t("store.thanks", "Thank you!") }
+    static var storeOwned: String { t("store.owned", "Owned") }
+    static var storeBuy: String { t("store.buy", "Buy") }
+    static var storeUnlocked: String { t("store.unlocked", "unlocked") }
+    static var storePending: String { t("store.pending", "Waiting for approval. It will arrive when it's approved.") }
+    static var storeFailed: String { t("store.failed", "That didn't go through. Nothing was charged.") }
+    static var storeUnverified: String { t("store.unverified", "Apple couldn't confirm that purchase. Nothing was added.") }
+    static var storeRestored: String { t("store.restored", "Your cozy extras are back.") }
+    static var storeRestoredNothing: String { t("store.restoredNothing", "Nothing new to restore.") }
+    static var restore: String { t("store.restore", "Restore Purchases") }
+    static var getMore: String { t("store.getMore", "Get more") }
+    static var buttonsWord: String { t("word.buttons", "buttons") }
+    static var hintsWord: String { t("word.hints", "hints") }
+    static var checksWord: String { t("word.checks", "checks") }
 }
