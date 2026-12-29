@@ -23,7 +23,9 @@ struct HubView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
+        #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
+        #endif
     }
 
     var titlePlaque: some View {
