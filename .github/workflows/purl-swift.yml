@@ -23,10 +23,12 @@ jobs:
       - name: Print screens into the log (small JPEGs, for review without downloads)
         if: always()
         run: |
+          ls -la "${{ runner.temp }}/purl-shots" || true
           for f in "${{ runner.temp }}"/purl-shots/*.png; do
             [ -f "$f" ] || continue
-            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out /tmp/shot.jpg >/dev/null
-            echo "PURLSHOT-BEGIN $(basename "$f")"; base64 -i /tmp/shot.jpg; echo "PURLSHOT-END"
+            out="${{ runner.temp }}/$(basename "$f" .png).jpg"
+            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out "$out" || cp "$f" "$out"
+            echo "PURLSHOT-BEGIN $(basename "$f")"; base64 < "$out" | tr -d '\n'; echo; echo "PURLSHOT-END"
           done
       - name: Upload screenshots
         if: always()
