@@ -6,6 +6,8 @@ import PurlCore
 /// Where the player can go. Every route has a way back; no screen is a dead end.
 public enum Route: Hashable {
     case worlds, messages, map, home, daily, settings
+    case world(Int)              // a world's level path
+    case play(Int, Int)          // world, level
 }
 
 /// The app's state: the saved profile and the navigation path. Saves after every change.

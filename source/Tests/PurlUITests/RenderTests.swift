@@ -27,6 +27,18 @@ final class RenderTests: XCTestCase {
         try render("hub-ipad", PurlRootView(model: app), size: CGSize(width: 820, height: 1180))
     }
 
+    func testWorldsPathAndPuzzleRender() throws {
+        let app = AppModel(store: nil)
+        app.update { $0.prog = [12, 3, 0, 0, 0, 0, 0] }
+        try render("worlds", NavigationStack { WorldsView() }.environment(app), size: CGSize(width: 393, height: 852))
+        try render("path", NavigationStack { LevelPathView(world: 0) }.environment(app), size: CGSize(width: 393, height: 852))
+        for (name, w, lv) in [("puzzle-wool", 0, 3), ("puzzle-clay", 3, 2), ("puzzle-ice", 4, 4), ("puzzle-brass", 5, 4), ("puzzle-moon", 6, 0), ("puzzle-candy", 2, 3)] {
+            let a = AppModel(store: nil)
+            a.update { $0.prog = [20, 20, 20, 20, 20, 20, 20] }
+            try render(name, NavigationStack { PuzzleScreen(app: a, world: w, level: lv) }.environment(a), size: CGSize(width: 393, height: 852))
+        }
+    }
+
     func testModelSavesAndNavigates() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("purl-ui-\(UUID().uuidString)")
         let store = ProfileStore(folder: dir)

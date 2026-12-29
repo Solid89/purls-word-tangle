@@ -13,7 +13,9 @@ public struct PurlRootView: View {
             HubView()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .worlds: PlaceholderScreen(title: S.worlds)
+                    case .worlds: WorldsView()
+                    case .world(let w): LevelPathView(world: w)
+                    case .play(let w, let l): PuzzleScreen(app: model, world: w, level: l)
                     case .messages: PlaceholderScreen(title: S.messages)
                     case .map: PlaceholderScreen(title: S.map)
                     case .home: PlaceholderScreen(title: S.home)

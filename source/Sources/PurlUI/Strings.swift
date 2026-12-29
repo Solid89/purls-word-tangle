@@ -18,4 +18,23 @@ enum S {
     static var buttons: String { t("buttons", "Buttons") }
     static var worldsBlurb: String { t("hub.worlds.blurb", "Join the yarn, find the word") }
     static var messagesBlurb: String { t("hub.messages.blurb", "Crack the icon key") }
+    static var hint: String { t("play.hint", "Hint") }
+    static var check: String { t("play.check", "Check") }
+    static var undo: String { t("play.undo", "Undo") }
+    static var erase: String { t("play.erase", "Erase") }
+    static var bonusWord: String { t("play.bonus", "Bonus word") }
+    static var outOfHints: String { t("play.outHints", "Out of hints") }
+    static var outOfChecks: String { t("play.outChecks", "Out of checks") }
+    static var outBody: String { t("play.outBody", "Hints and checks top up to three every day, and you earn them as you play.") }
+    static var ok: String { t("ok", "OK") }
+    static var levelDone: String { t("play.done", "Level complete") }
+    static var next: String { t("play.next", "Next level") }
+    static var toPath: String { t("play.toPath", "Back to levels") }
+    static var locked: String { t("locked", "Locked") }
+    static func level(_ n: Int) -> String { t("level", "Level") + " \(n)" }
+    static func earned(_ n: Int) -> String { "+\(n) " + t("buttons.lower", "buttons") }
+    static func starsOf(_ n: Int) -> String { "\(n) " + t("stars", "stars") }
+    static func finishToOpen(_ n: Int, _ world: String) -> String { t("open.pre", "Finish") + " \(n) " + t("open.mid", "levels in") + " " + world + " " + t("open.post", "to open") }
+    static func needStars(_ n: Int) -> String { t("needStars", "Needs") + " \(n) " + t("stars", "stars") }
+    static var pairs: String { t("play.pairs", "Pick a pair of candies") }
 }

@@ -1,0 +1,295 @@
+#if canImport(SwiftUI)
+import SwiftUI
+import PurlCore
+
+/// Where each tile sits. One place for the maths, so the yarn and the tiles always line up.
+struct BoardLayout {
+    let width: CGFloat
+    let rows: [Int]               // letters per row, bonus row last
+    var tile: CGFloat { min(52, (width - 8) / CGFloat((rows.max() ?? 5)) - 6) }
+    var gap: CGFloat { 6 }
+    var rowGap: CGFloat { max(16, tile * 0.55) }     // room for the yarn between rows
+    var bonusGap: CGFloat { 22 }
+    func y(_ w: Int) -> CGFloat { tile / 2 + CGFloat(w) * (tile + rowGap) + (w == rows.count - 1 ? bonusGap : 0) }
+    func x(_ w: Int, _ i: Int) -> CGFloat {
+        let n = CGFloat(rows[w]); let total = n * tile + (n - 1) * gap
+        return (width - total) / 2 + tile / 2 + CGFloat(i) * (tile + gap)
+    }
+    var height: CGFloat { y(rows.count - 1) + tile / 2 }
+}
+
+/// Yarn colours: colour plus a stitch pattern, so a joined thread is never told apart by colour alone.
+enum Yarn {
+    static let colours: [Color] = [
+        Color(red: 0.90, green: 0.33, blue: 0.27), Color(red: 0.16, green: 0.56, blue: 0.58), Color(red: 0.60, green: 0.36, blue: 0.77),
+        Color(red: 0.89, green: 0.64, blue: 0.24), Color(red: 0.25, green: 0.49, blue: 0.77),
+    ]
+    static let dashes: [[CGFloat]] = [[], [10, 5], [2, 6], [14, 4, 2, 4], []]
+    static func colour(_ hue: Int) -> Color { colours[hue % colours.count] }
+    static func dash(_ hue: Int) -> [CGFloat] { dashes[hue % dashes.count] }
+}
+
+struct PuzzleScreen: View {
+    @Environment(AppModel.self) private var app
+    let world: Int, level: Int
+    @State private var play: PlayModel?
+
+    /// The session is made once, here, so it keeps its state while the screen redraws.
+    init(app: AppModel, world: Int, level: Int) {
+        self.world = world; self.level = level
+        _play = State(initialValue: PlayModel(app: app, world: world, level: level))
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.teal.ignoresSafeArea()
+            if let play {
+                PuzzleBody(play: play, world: world, level: level)
+            } else {
+                // a locked or unknown level never leaves a dead end
+                StitchedCard { VStack(spacing: 12) { Text(S.locked).font(.title2.bold()); Button(S.back) { app.back() }.buttonStyle(.borderedProminent) }.foregroundStyle(Theme.ink) }
+            }
+        }
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+}
+
+struct PuzzleBody: View {
+    @Environment(AppModel.self) private var app
+    let play: PlayModel
+    let world: Int, level: Int
+
+    var body: some View {
+        let lv = play.model.level
+        VStack(spacing: 8) {
+            topBar(lv)
+            GeometryReader { geo in
+                let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count))
+                ScrollView(.vertical, showsIndicators: false) {
+                    Board(play: play, layout: layout)
+                        .frame(width: geo.size.width, height: layout.height)
+                        .padding(.vertical, 6)
+                }
+            }
+            message
+            if !play.session.isWon { pairsTray; Keyboard(play: play); actions }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 6)
+        .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
+        .alert(play.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { play.outOf != nil }, set: { if !$0 { play.outOf = nil } })) {
+            Button(S.ok) { play.outOf = nil }
+        } message: { Text(S.outBody) }
+    }
+
+    func topBar(_ lv: Level) -> some View {
+        HStack {
+            Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
+                .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
+            VStack(spacing: 0) {
+                Text(lv.title).font(.system(.title3, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(lv.hint).font(.system(.footnote, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+            Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill")
+                .font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70).accessibilityLabel("\(S.buttons) \(app.profile.buttons)")
+        }
+        .foregroundStyle(Theme.cream)
+    }
+
+    var message: some View {
+        Text(play.puzzle.state.message?.text ?? " ")
+            .font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream)
+            .frame(height: 20).accessibilityLabel(play.puzzle.state.message?.text ?? "")
+    }
+
+    /// Sugar Cliffs: candies come in pairs that go into two stuck squares.
+    @ViewBuilder var pairsTray: some View {
+        let sel = play.puzzle.state.sel
+        if play.model.mate[sel.w * 10 + sel.i] != nil {
+            HStack(spacing: 8) {
+                ForEach(Array(play.puzzle.sweets().enumerated()), id: \.offset) { _, s in
+                    let used = play.puzzle.lock(s.cell.w, s.cell.i) && play.puzzle.lock(s.cell.w, s.cell.i + 1)
+                    Button { play.stick(s.pair) } label: {
+                        Text(s.pair).font(.system(.headline, design: .rounded, weight: .heavy)).padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Capsule().fill(used ? Theme.deepTeal : Theme.cream)).foregroundStyle(used ? Theme.cream.opacity(0.5) : Theme.ink)
+                    }.buttonStyle(SquashStyle()).disabled(used)
+                }
+            }
+        }
+    }
+
+    var actions: some View {
+        HStack(spacing: 10) {
+            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints) { play.hint() }
+            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks) { play.check() }
+            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil) { play.undo() }
+            ActionButton(title: S.erase, symbol: "delete.left.fill", badge: nil) { play.erase() }
+        }
+    }
+}
+
+struct ActionButton: View {
+    let title: String, symbol: String, badge: Int?, action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Image(systemName: symbol).font(.system(size: 22, weight: .bold))
+                Text(title).font(.system(.caption, design: .rounded, weight: .heavy))
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.cream))
+            .overlay(alignment: .topTrailing) {
+                if let badge { Text("\(badge)").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                    .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Theme.stitch)).offset(x: 4, y: -4) }
+            }
+            .foregroundStyle(Theme.ink)
+        }
+        .buttonStyle(SquashStyle()).accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
+    }
+}
+
+/// The board: yarn behind, tiles on top.
+struct Board: View {
+    let play: PlayModel
+    let layout: BoardLayout
+
+    var body: some View {
+        ZStack {
+            Canvas { ctx, _ in drawYarn(&ctx) }
+                .allowsHitTesting(false)
+            ForEach(Array(play.model.rows.enumerated()), id: \.offset) { w, row in
+                ForEach(Array(row.enumerated()), id: \.offset) { i, _ in
+                    TileView(play: play, cell: Cell(w, i), size: layout.tile)
+                        .position(x: layout.x(w, i), y: layout.y(w))
+                }
+            }
+            Label(S.bonusWord, systemImage: "star.fill")
+                .font(.system(.caption, design: .rounded, weight: .heavy)).foregroundStyle(Theme.gold)
+                .position(x: layout.width / 2, y: layout.y(play.model.n) - layout.tile / 2 - 12)
+        }
+    }
+
+    /// Matching letters in neighbouring rows are ALWAYS joined; the line is bolder once its letter is set.
+    func drawYarn(_ ctx: inout GraphicsContext) {
+        let m = play.model, t = layout.tile
+        for k in m.links {
+            let hue = m.hue[m.root(k.w, k.i)] ?? 0
+            let set = play.puzzle.lineIsOut(k)
+            var path = Path()
+            if k.side {
+                let a = CGPoint(x: layout.x(k.w, k.i) + t / 2 - 2, y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j) - t / 2 + 2, y: layout.y(k.w))
+                path.move(to: a); path.addLine(to: b)
+            } else {
+                let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w) + t / 2), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1) - t / 2)
+                let mid = (a.y + b.y) / 2
+                path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: mid), control2: CGPoint(x: b.x, y: mid))
+            }
+            let style = StrokeStyle(lineWidth: set ? 5 : 3, lineCap: .round, dash: Yarn.dash(hue))
+            ctx.stroke(path, with: .color(Yarn.colour(hue).opacity(set ? 1 : 0.55)), style: style)
+        }
+    }
+}
+
+struct TileView: View {
+    let play: PlayModel
+    let cell: Cell
+    let size: CGFloat
+
+    var body: some View {
+        let p = play.puzzle, m = play.model
+        let r = m.root(cell.w, cell.i)
+        let shut = p.shut(cell.w, cell.i) && !p.state.won
+        let cog = m.cog[r]
+        let locked = p.lock(cell.w, cell.i)
+        let selected = !p.state.won && p.state.sel == cell && !locked
+        let bad = p.state.bad.contains(r)
+        let value = shut ? nil : p.value(cell.w, cell.i)
+        let seed = cell.w < m.n && cell.w >= p.grown()
+        Button { play.tap(cell) } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
+                RoundedRectangle(cornerRadius: size * 0.22).inset(by: 3)
+                    .stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                if selected { RoundedRectangle(cornerRadius: size * 0.22).stroke(Theme.ink, lineWidth: 3) }
+                if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
+                else if let value { Text(String(value)).font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink) }
+                if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
+                if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: -size * 0.28, y: -size * 0.28) }
+                if locked && !shut { Image(systemName: "lock.fill").font(.system(size: size * 0.18)).foregroundStyle(Theme.ink.opacity(0.5)).offset(x: size * 0.3, y: size * 0.3) }
+            }
+            .frame(width: size, height: size)
+        }
+        .buttonStyle(SquashStyle())
+        .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
+    }
+
+    func fill(locked: Bool, shut: Bool) -> Color { shut ? Theme.deepTeal : (locked ? Color(red: 0.93, green: 0.84, blue: 0.70) : Theme.cream) }
+
+    func label(shut: Bool, seed: Bool, value: Character?, locked: Bool) -> String {
+        let row = cell.w == play.model.n ? S.bonusWord : "Word \(cell.w + 1)"
+        let state = shut ? (seed ? "still a seed" : "frozen") : (value.map { String($0) } ?? "empty")
+        return "\(row), letter \(cell.i + 1), \(state)" + (locked ? ", set" : "")
+    }
+}
+
+/// On-screen keyboard. Letters with every square solved are struck through; Moonrock Mile offers only floating rocks.
+struct Keyboard: View {
+    let play: PlayModel
+    private let rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
+
+    var body: some View {
+        let offered = Set(play.session.keyboardLetters()), spent = play.puzzle.spentLetters()
+        VStack(spacing: 6) {
+            ForEach(rows, id: \.self) { row in
+                HStack(spacing: 4) {
+                    ForEach(Array(row), id: \.self) { ch in
+                        let off = !offered.contains(ch) || spent.contains(ch)
+                        Button { play.type(ch) } label: {
+                            Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .background(RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream))
+                                .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
+                                .overlay { if spent.contains(ch) { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
+                        }
+                        .buttonStyle(SquashStyle())
+                        .accessibilityLabel(String(ch) + (spent.contains(ch) ? ", all used" : ""))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The level-complete card: solid felt, never a pale wash over the board.
+struct WinCard: View {
+    @Environment(AppModel.self) private var app
+    let play: PlayModel
+    let world: Int, level: Int
+
+    var body: some View {
+        let a = play.session.award
+        ZStack {
+            Color.black.opacity(0.45).ignoresSafeArea()
+            StitchedCard(radius: 28) {
+                VStack(spacing: 14) {
+                    Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
+                    HStack(spacing: 6) {
+                        ForEach(0..<3, id: \.self) { i in Image(systemName: i < (a?.stars ?? 0) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold) }
+                    }
+                    .accessibilityLabel(S.starsOf(min(a?.stars ?? 0, 3)))
+                    if let a { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
+                    if let next = play.session.nextLevel(profile: app.profile) {
+                        Button(S.next) { app.back(); app.go(.play(world, next)) }.buttonStyle(.borderedProminent)
+                    }
+                    Button(S.toPath) { app.back() }.buttonStyle(.bordered)
+                }
+                .foregroundStyle(Theme.ink).padding(.horizontal, 12)
+            }
+            .padding(36)
+        }
+    }
+}
+#endif
