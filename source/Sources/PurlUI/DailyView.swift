@@ -5,6 +5,42 @@ import PurlCore
 /// The daily puzzle: one a day, with a streak. Done days say so plainly (a check mark, not just a colour).
 struct DailyView: View {
     @Environment(AppModel.self) private var app
+    @State private var prize: Profile.LadderPrize?
+
+    /// The 7-day daily bonus: one step a day, claimed with a button. Day 7 is a surprise.
+    var ladder: some View {
+        let p = app.profile
+        return StitchedCard {
+            VStack(spacing: 10) {
+                Text(S.ladderTitle).font(.system(.headline, design: .rounded, weight: .heavy))
+                HStack(spacing: 6) {
+                    ForEach(1...7, id: \.self) { d in
+                        let past = d < p.ladderDay || (d == p.ladderDay && p.ladderClaimed)
+                        VStack(spacing: 2) {
+                            Image(systemName: past ? "checkmark.circle.fill" : (d == 7 ? "gift.fill" : "circle")).font(.title3)
+                            Text("\(d)").font(.system(.caption2, design: .rounded, weight: .bold))
+                        }
+                        .frame(maxWidth: .infinity).opacity(d == p.ladderDay ? 1 : 0.7)
+                        .overlay { if d == p.ladderDay { RoundedRectangle(cornerRadius: 8).stroke(Theme.stitch, lineWidth: 2) } }
+                        .accessibilityElement(children: .combine).accessibilityLabel(S.ladderDay(d) + (past ? ", " + S.achClaimed : ""))
+                    }
+                }
+                if p.ladderClaimed { Text(S.ladderClaimed).font(.system(.subheadline, design: .rounded)) }
+                else { Button(S.ladderClaim) { app.update { prize = $0.claimLadder(date: DayClock.dateString()) } }.buttonStyle(.borderedProminent) }
+            }
+            .frame(maxWidth: .infinity).foregroundStyle(Theme.ink)
+        }
+    }
+
+    func prizeText() -> String {
+        switch prize {
+        case .buttons(let n)?, .fullHome(let n)?: return "+\(n) \(S.buttonsWord)"
+        case .hints(let n)?: return "+\(n) " + (n == 1 ? S.hintOne : S.hintsWord)
+        case .checks(let n)?: return "+\(n) " + (n == 1 ? S.checkOne : S.checksWord)
+        case .collectible(let c)?: return S.foundIt + " " + Content.shared.collectibles[c].name
+        case nil: return ""
+        }
+    }
 
     var body: some View {
         let day = DayClock.dayNumber()
@@ -29,9 +65,11 @@ struct DailyView: View {
                     }
                     .frame(maxWidth: .infinity).foregroundStyle(Theme.ink)
                 }
+                ladder
                 Spacer()
             }
             .padding(20)
+            .alert(S.ladderPopup, isPresented: Binding(get: { prize != nil }, set: { if !$0 { prize = nil } })) { Button(S.ok) { prize = nil } } message: { Text(prizeText()) }
         }
         .navigationTitle(S.dailyTitle)
     }

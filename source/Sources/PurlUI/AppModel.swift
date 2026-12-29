@@ -13,6 +13,8 @@ public enum Route: Hashable {
     case secret(Int)             // a secret message
     case store                   // the real-money store
     case achievements
+    case event                   // the running seasonal event
+    case eventPlay(Int)          // one of its five levels
 }
 
 /// The app's state: the saved profile and the navigation path. Saves after every change.

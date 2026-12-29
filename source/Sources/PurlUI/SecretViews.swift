@@ -143,6 +143,7 @@ struct SecretBody: View {
                     .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
                 Text(p.m.message.title).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
                 Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill").font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70)
+                PauseMenu()
             }
             .foregroundStyle(Theme.cream)
             ScrollView { phrase(p).padding(.vertical, 8) }

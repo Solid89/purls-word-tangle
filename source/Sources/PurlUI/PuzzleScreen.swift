@@ -40,6 +40,12 @@ struct PuzzleScreen: View {
         _play = State(initialValue: PlayModel(app: app, world: world, level: level))
     }
 
+    /// A level of the running seasonal event.
+    init(event app: AppModel, level i: Int) {
+        world = 0; level = -2
+        _play = State(initialValue: Events.current().flatMap { PlayModel(app: app, event: $0, level: i) })
+    }
+
     /// Today's daily puzzle.
     init(daily app: AppModel) {
         world = 0; level = -1
@@ -102,6 +108,7 @@ struct PuzzleBody: View {
             .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill")
                 .font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70).accessibilityLabel("\(S.buttons) \(app.profile.buttons)")
+            PauseMenu()
         }
         .foregroundStyle(Theme.cream)
     }
@@ -289,6 +296,14 @@ struct WinCard: View {
                     }
                     .accessibilityLabel(S.starsOf(min(a?.stars ?? stars, 3)))
                     if let a { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
+                    if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.stitch) }
+                    if let c = a?.collectible { Text(S.foundIt + " " + Content.shared.collectibles[c].name).font(.system(.headline, design: .rounded, weight: .bold)) }
+                    if a?.finishedWorld == true { Text(S.worldDone).font(.system(.headline, design: .rounded, weight: .heavy)) }
+                    if let e = play.session.eventAward {
+                        Text(S.earned(e.buttons)).font(.system(.title3, design: .rounded, weight: .bold))
+                        if let c = e.collectible { Text(S.eventComplete + " " + S.foundIt + " " + Content.shared.collectibles[c].name).font(.system(.headline, design: .rounded, weight: .heavy)).multilineTextAlignment(.center) }
+                        else { Text(S.eventLevels(e.done)).font(.system(.subheadline, design: .rounded)) }
+                    }
                     if let d = play.session.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
                     if let next = play.session.nextLevel(profile: app.profile) {
                         Button(S.next) { app.back(); app.go(.play(world, next)) }.buttonStyle(.borderedProminent)

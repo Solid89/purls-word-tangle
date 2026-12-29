@@ -11,18 +11,24 @@ public struct LevelSession {
     public private(set) var dailyAward: DailyAward?
     /// Set for a daily: the day number. Its payout is the daily's, not a level's.
     public let day: Int?
+    public private(set) var eventAward: EventAward?
+    let event: (plan: EventPlan, index: Int)?
 
     public enum Help: Equatable { case used, needsMore, notAvailable }
 
     /// Nil when the level is locked (its world is closed, the level is ahead of the player, or stars are short).
     public init?(profile: Profile, world: Int, level: Int, content: Content = .shared) {
         guard profile.canPlay(world: world, level: level) else { return nil }
-        self.world = world; self.level = level; self.day = nil
+        self.world = world; self.level = level; self.day = nil; self.event = nil
         puzzle = Puzzle(level: content.level(world: world, index: level), world: content.worlds[world].id)
     }
 
     init(dailyPuzzle: Puzzle, day: Int, world: Int) {
-        self.world = world; self.level = -1; self.day = day; puzzle = dailyPuzzle
+        self.world = world; self.level = -1; self.day = day; self.event = nil; puzzle = dailyPuzzle
+    }
+
+    init(eventPuzzle: Puzzle, plan: EventPlan, index: Int) {
+        world = plan.event.world; level = -2; day = nil; event = (plan, index); puzzle = eventPuzzle
     }
 
     public var isWon: Bool { puzzle.state.won }
@@ -30,8 +36,9 @@ public struct LevelSession {
 
     /// Pay out the first time the puzzle is won, and only then.
     private mutating func settle(_ profile: inout Profile) {
-        guard puzzle.state.won, award == nil, dailyAward == nil else { return }
-        if let day { dailyAward = profile.finishDaily(day: day, puzzle: puzzle.state) }
+        guard puzzle.state.won, award == nil, dailyAward == nil, eventAward == nil else { return }
+        if let event { eventAward = profile.finishEvent(key: event.plan.key, index: event.index, collectible: event.plan.event.prize, puzzle: puzzle.state) }
+        else if let day { dailyAward = profile.finishDaily(day: day, puzzle: puzzle.state) }
         else { award = profile.finishLevel(world: world, level: level, puzzle: puzzle.state) }
     }
 
@@ -73,7 +80,7 @@ public struct LevelSession {
 
     /// Where the player goes after winning: the next level on the path, or the map when the path is done.
     public func nextLevel(profile: Profile) -> Int? {
-        guard day == nil else { return nil }
+        guard day == nil, event == nil else { return nil }
         let n = level + 1
         return profile.canPlay(world: world, level: n) ? n : nil
     }

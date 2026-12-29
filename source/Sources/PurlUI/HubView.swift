@@ -11,6 +11,18 @@ struct HubView: View {
         ZStack {
             Theme.teal.ignoresSafeArea()
             VStack(spacing: 14) {
+                HStack {
+                    if let plan = Events.current() {
+                        Button { app.go(.event) } label: {
+                            Label(plan.event.name, systemImage: "sparkles").font(.system(.subheadline, design: .rounded, weight: .heavy))
+                                .padding(.horizontal, 12).padding(.vertical, 8).background(Capsule().fill(Theme.gold)).foregroundStyle(Theme.ink)
+                        }
+                        .buttonStyle(SquashStyle()).accessibilityLabel(S.eventTitle + ": " + plan.event.name)
+                    }
+                    Spacer()
+                    Button { app.go(.settings) } label: { Image(systemName: "gearshape.fill").font(.title2).frame(width: 44, height: 44).foregroundStyle(Theme.cream) }
+                        .buttonStyle(SquashStyle()).accessibilityLabel(S.settings)
+                }
                 titlePlaque
                 HStack(alignment: .top, spacing: 12) {
                     DoorCard(title: S.worlds, blurb: S.worldsBlurb, art: Art.doorWorlds,

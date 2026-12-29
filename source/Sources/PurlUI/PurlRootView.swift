@@ -28,14 +28,19 @@ public struct PurlRootView: View {
                         PlaceholderScreen(title: S.store)
                         #endif
                     case .achievements: AchievementsView()
+                    case .event: EventView()
+                    case .eventPlay(let i): PuzzleScreen(event: model, level: i)
+                    case .settings: SettingsView()
                     case .map: PlaceholderScreen(title: S.map)
                     case .home: PlaceholderScreen(title: S.home)
-                    case .settings: PlaceholderScreen(title: S.settings)
                     }
                 }
         }
         .environment(model)
         .tint(Theme.stitch)
+        #if canImport(UserNotifications)
+        .task { if model.profile.settings.reminders { Reminders.update(enabled: true) } }
+        #endif
     }
 }
 

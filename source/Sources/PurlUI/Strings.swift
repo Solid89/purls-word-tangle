@@ -81,4 +81,34 @@ enum S {
     static var achAlready: String { t("ach.already", "you already had it, so here are buttons instead") }
     static var hintOne: String { t("word.hint", "hint") }
     static var checkOne: String { t("word.check", "check") }
+    static var sound: String { t("set.sound", "Sound effects") }
+    static var music: String { t("set.music", "Music") }
+    static var reminders: String { t("set.reminders", "Daily reminder") }
+    static var restoreNote: String { t("set.restoreNote", "Brings back bundles and cozy extras you bought before. Buttons, hints and checks are delivered once, when you buy them.") }
+    static var howTitle: String { t("how.title", "How to play") }
+    static var howBody: String { t("how.body", "Fill each row with a word that fits the clue. Where two rows have the same letter side by side, a thread joins them, and one letter fills both. Solve the bonus word first for a rosette. In Secret Messages, every symbol is one letter, the same all the way through.") }
+    static var privacyTitle: String { t("privacy.title", "Privacy") }
+    static var privacyBody: String { t("privacy.body", "Purl works fully offline. There is no account, no ads and no tracking. Your progress stays on your device, with optional iCloud sync between your own devices. Reminders are local notifications only.") }
+    static var purchaseTitle: String { t("purchase.title", "Purchases") }
+    static var purchaseBody: String { t("purchase.body", "Every world, level, message and daily puzzle is free. Purchases are optional, one-time and handled by Apple. There are no subscriptions. Refunds are handled by Apple.") }
+    static var aboutLine: String { t("about.line", "Purl's Word Tangle") }
+    static var pause: String { t("pause", "Pause") }
+    static var resume: String { t("resume", "Resume") }
+    static var leave: String { t("leave", "Leave puzzle") }
+    static var remindTitle: String { t("remind.title", "Purl's waiting") }
+    static var remindBody: String { t("remind.body", "Today's puzzle is ready.") }
+    static var eventTitle: String { t("event.title", "Seasonal event") }
+    static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }
+    static var eventComplete: String { t("event.complete", "Event complete!") }
+    static var eventDays: String { t("event.window", "Runs") }
+    static func eventLevels(_ n: Int) -> String { "\(n) / 5 " + t("event.levels", "levels") }
+    static var rosetteWon: String { t("win.rosette", "Rosette!") }
+    static var foundIt: String { t("win.found", "You found:") }
+    static var worldDone: String { t("win.world", "World finished!") }
+    static var ladderTitle: String { t("ladder.title", "Daily bonus") }
+    static var ladderClaim: String { t("ladder.claim", "Claim today's bonus") }
+    static var ladderClaimed: String { t("ladder.claimed", "Today's bonus is claimed") }
+    static func ladderDay(_ n: Int) -> String { t("ladder.day", "Day") + " \(n)" }
+    static var ladderPopup: String { t("ladder.popup", "Daily bonus") }
+    static var ladderMystery: String { t("ladder.mystery", "A surprise") }
 }

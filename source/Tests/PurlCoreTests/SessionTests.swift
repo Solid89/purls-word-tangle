@@ -87,3 +87,43 @@ final class DailyTests: XCTestCase {
         XCTAssertNil(LevelSession(daily: plan, profile: p))     // done today
     }
 }
+
+final class EventTests: XCTestCase {
+    func date(_ y: Int, _ m: Int, _ d: Int) -> Date { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+    var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+
+    func testWindowsAndNewYearKey() {
+        XCTAssertEqual(Events.current(on: date(2026, 12, 25), calendar: cal)?.key, "a2026")
+        XCTAssertEqual(Events.current(on: date(2027, 1, 1), calendar: cal)?.key, "a2026")      // still the same Winter Week
+        XCTAssertNil(Events.current(on: date(2027, 1, 3), calendar: cal))
+        XCTAssertEqual(Events.current(on: date(2027, 4, 1), calendar: cal)?.event.name, "Spring Stitch")
+        XCTAssertEqual(Events.current(on: date(2027, 7, 10), calendar: cal)?.event.name, "Summer Fair")
+        XCTAssertEqual(Events.current(on: date(2027, 11, 20), calendar: cal)?.event.name, "Autumn Harvest")
+        XCTAssertNil(Events.current(on: date(2027, 2, 12), calendar: cal))                      // Sweetheart is not in v1
+        XCTAssertNil(Events.current(on: date(2027, 10, 30), calendar: cal))                     // nor Spooky
+    }
+
+    func testFiveLevelsInOrderThenPrizeOnce() {
+        var p = Profile()
+        let plan = Events.current(on: date(2026, 12, 25), calendar: cal)!
+        XCTAssertNil(LevelSession(event: plan, level: 1, profile: p))
+        for i in 0..<5 {
+            var s = LevelSession(event: plan, level: i, profile: p)!
+            var n = 0
+            while !s.isWon && n < 300 {
+                n += 1
+                guard let c = s.puzzle.firstWrong(from: s.puzzle.state.sel.w) else { break }
+                s.tap(c, profile: &p); s.type(s.model.letter(c), profile: &p)
+            }
+            XCTAssertTrue(s.isWon, "event level \(i)")
+            XCTAssertEqual(p.events["a2026"], i + 1)
+            XCTAssertEqual(s.eventAward?.collectible != nil, i == 4)
+        }
+        XCTAssertTrue(p.owned.contains(35)); XCTAssertEqual(p.progress(Achievements.find("winter-week")!), 1)
+        XCTAssertNotNil(LevelSession(event: plan, level: 4, profile: p))        // replay stays possible
+    }
+
+    func testEveryEventLevelBuilds() {
+        for e in Events.all { for i in 0..<5 { _ = EventPlan(event: e, year: 2026).level(i).rows } }
+    }
+}
