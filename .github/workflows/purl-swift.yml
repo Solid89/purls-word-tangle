@@ -1,0 +1,20 @@
+# Builds and tests the native Swift package in source/ (PurlCore) on a Mac runner:
+# swift test on macOS, then a compile for the iOS simulator. Runs when source/ changes.
+name: Purl Swift
+on:
+  push:
+    paths: ['source/**', '.github/workflows/purl-swift.yml']
+  workflow_dispatch:
+jobs:
+  swift:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Test (macOS)
+        working-directory: source
+        run: swift test
+      - name: Build for iOS simulator
+        working-directory: source
+        run: xcodebuild build -scheme PurlCore -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation
