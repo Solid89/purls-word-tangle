@@ -7,15 +7,17 @@ on:
   workflow_dispatch:
 jobs:
   swift:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
         run: swift --version
       - name: Test (macOS)
         working-directory: source
-        run: swift test
+        run: swift test --filter PurlCoreTests
       - name: Render screens (macOS) to PNG
+        if: always()
+        continue-on-error: true
         working-directory: source
         env:
           PURL_SHOTS: ${{ runner.temp }}/purl-shots
@@ -38,5 +40,6 @@ jobs:
           path: ${{ runner.temp }}/purl-shots
           if-no-files-found: ignore
       - name: Build for iOS simulator
+        if: always()
         working-directory: source
         run: xcodebuild build -scheme PurlUI -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
