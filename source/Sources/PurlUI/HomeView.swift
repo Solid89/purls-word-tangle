@@ -11,7 +11,7 @@ struct HomeView: View {
     @State private var shopOpen = false
     private let content = Content.shared
     private let per = Profile.spacesPerRoom
-    static let hoopArt = ["hoop-blank"]
+    static let hoopArt = ["hoop-flower", "hoop-heart", "hoop-paw", "hoop-star", "hoop-blank"]
 
     var body: some View {
         ZStack {
@@ -96,22 +96,21 @@ struct HomeView: View {
 
     var floor: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.72, green: 0.48, blue: 0.28))
+            Pic("home-room", stretch: true) { RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.72, green: 0.48, blue: 0.28)) }
             if PicCache.has("purl-rug") {
                 HStack(alignment: .bottom) {
-                    Spacer()
-                    Pic("purl-rug").frame(maxWidth: 260)
-                    Pic("pouf-yellow").frame(width: 84).padding(.leading, 6)
-                    Spacer()
+                    Pic("shelf-unit").frame(width: 78).padding(.trailing, 6)
+                    Pic("purl-rug").frame(maxWidth: 240)
+                    Pic("pouf-yellow").frame(width: 70).padding(.leading, 4)
                 }
-                .padding(.vertical, 8)
+                .padding(.horizontal, 12).padding(.top, 70).padding(.bottom, 12)
             } else {
                 Ellipse().fill(Color(red: 0.60, green: 0.40, blue: 0.70)).frame(height: 70).offset(y: 34)
                 Ellipse().stroke(Theme.cream, style: StrokeStyle(lineWidth: 3, dash: [8, 5])).frame(width: 190, height: 52).offset(y: 34)
                 PurlStandIn().scaleEffect(0.9).offset(y: -6)
             }
         }
-        .frame(height: 190)
+        .frame(height: 230)
         .accessibilityElement(children: .ignore).accessibilityLabel(S.purlAtHome)
     }
 
