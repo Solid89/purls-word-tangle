@@ -81,15 +81,38 @@ struct RoundNav: View {
     }
 }
 
-/// The cream title placard with its leaf sprigs; the words are live text.
+/// The cream title placard with its leaf sprigs; the words are live text. A badge (house, globe) sits on its top edge if given.
 struct TitlePlacard: View {
     let title: String
+    var badge: String? = nil
     var body: some View {
         Text(title).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
             .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 44)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: badge == nil ? 56 : 84, alignment: badge == nil ? .center : .bottom)
+            .padding(.bottom, badge == nil ? 0 : 10)
             .background(Pic("title-placard", stretch: true) { Capsule().fill(Theme.cream) })
+            .overlay(alignment: .top) {
+                if let badge { Pic(badge).frame(width: 64, height: 64).offset(y: -26).accessibilityHidden(true) }
+            }
+            .padding(.top, badge == nil ? 0 : 26)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The red round Home button (a white house on red felt, like the gear). Drawn here until the artwork arrives.
+struct RedHomeButton: View {
+    var size: CGFloat = 44
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle().fill(Color(red: 0.80, green: 0.13, blue: 0.16))
+                Circle().stroke(Theme.cream, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])).padding(4)
+                Image(systemName: "house.fill").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Theme.cream)
+            }
+            .frame(width: size, height: size)
+        }
+        .buttonStyle(SquashStyle()).accessibilityLabel(S.home)
     }
 }
 #endif

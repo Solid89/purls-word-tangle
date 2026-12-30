@@ -23,9 +23,8 @@ struct MapView: View {
             Theme.deepTeal.ignoresSafeArea()
             VStack(spacing: 10) {
                 HStack {
-                    Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
-                        .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-                    TitlePlacard(title: S.worldMap)
+                    RedHomeButton { app.home() }
+                    TitlePlacard(title: S.worldMap, badge: "badge-globe")
                     RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) }
                 }
                 .foregroundStyle(Theme.cream)

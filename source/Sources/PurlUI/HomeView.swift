@@ -57,9 +57,7 @@ struct HomeView: View {
 
     var topBar: some View {
         HStack {
-            Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
-                .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-            TitlePlacard(title: S.homeTitle)
+            TitlePlacard(title: S.homeTitle, badge: "badge-home")
             ButtonsBalance(count: app.profile.buttons)
             RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) }
         }
