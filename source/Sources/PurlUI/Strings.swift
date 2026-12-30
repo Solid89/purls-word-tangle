@@ -124,6 +124,19 @@ enum S {
     static var introOpen: String { t("intro.open", "Open the envelope") }
     static var introHoop: String { t("intro.hoop", "Stitch the message back together") }
     static var introKey: String { t("intro.key", "Every icon stands for a letter") }
+    static var homeTitle: String { t("home.title", "Purl's Home") }
+    static var room: String { t("home.room", "Room") }
+    static var shown: String { t("home.shown", "shown") }
+    static var space: String { t("home.space", "Space") }
+    static var empty: String { t("home.empty", "empty") }
+    static var purlAtHome: String { t("home.purl", "Purl on her rug") }
+    static var trayTitle: String { t("home.tray", "Your collection") }
+    static var trayEmpty: String { t("home.tray.empty", "Finish levels to find collectibles for your shelves.") }
+    static var pickSpace: String { t("home.pick", "Now tap a space on the shelf.") }
+    static var hoopsEmpty: String { t("home.hoops.empty", "Solve a Secret Message and it hangs here.") }
+    static var shopTitle: String { t("home.shop", "Purl's shop") }
+    static var buy: String { t("buy", "Buy") }
+    static var notEnough: String { t("notenough", "not enough buttons") }
     static var hangWall: String { t("hang.wall", "Your wall of hung messages") }
     static var hangCaptions: [String] { [t("hang.0", "Your message is ready"), t("hang.1", "Purl lifts it up"), t("hang.2", "Hang it on the wall"), t("hang.3", "Well stitched!")] }
     static var ufoTitle: String { t("ufo.title", "The UFO has landed!") }

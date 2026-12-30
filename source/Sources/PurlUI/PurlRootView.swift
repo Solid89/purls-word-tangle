@@ -31,8 +31,8 @@ public struct PurlRootView: View {
                     case .event: EventView()
                     case .eventPlay(let i): PuzzleScreen(event: model, level: i)
                     case .settings: SettingsView()
-                    case .map: PlaceholderScreen(title: S.map)
-                    case .home: PlaceholderScreen(title: S.home)
+                    case .map: MapView()
+                    case .home: HomeView()
                     }
                 }
         }

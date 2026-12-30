@@ -1,0 +1,87 @@
+#if canImport(SwiftUI)
+import SwiftUI
+import PurlCore
+
+/// The quilt: seven patches joined by a stitched path with a button at each patch. Locked patches stay visible,
+/// with a padlock and what opens them; shape and text say so, not colour alone.
+struct MapView: View {
+    @Environment(AppModel.self) private var app
+    private let content = Content.shared
+    /// Where each world's patch sits on the quilt (fractions of its width and height), in play order along the path.
+    private let spots: [CGPoint] = [
+        CGPoint(x: 0.22, y: 0.86), CGPoint(x: 0.24, y: 0.58), CGPoint(x: 0.27, y: 0.30),
+        CGPoint(x: 0.60, y: 0.20), CGPoint(x: 0.52, y: 0.50), CGPoint(x: 0.74, y: 0.74), CGPoint(x: 0.78, y: 0.40),
+    ]
+    private let tints: [Color] = [
+        Color(red: 0.90, green: 0.35, blue: 0.30), Color(red: 0.55, green: 0.40, blue: 0.20), Color(red: 0.93, green: 0.45, blue: 0.62),
+        Color(red: 0.55, green: 0.40, blue: 0.75), Color(red: 0.35, green: 0.65, blue: 0.85), Color(red: 0.75, green: 0.55, blue: 0.20), Color(red: 0.35, green: 0.40, blue: 0.65),
+    ]
+
+    var body: some View {
+        ZStack {
+            Theme.deepTeal.ignoresSafeArea()
+            VStack(spacing: 10) {
+                HStack {
+                    Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
+                        .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
+                    Text(S.map).font(.system(.title2, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
+                    Color.clear.frame(width: 44, height: 44)
+                }
+                .foregroundStyle(Theme.cream)
+                GeometryReader { geo in quilt(geo.size) }
+                    .padding(.horizontal, 10).padding(.bottom, 10)
+            }
+            .frame(maxWidth: 820)
+        }
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+
+    func at(_ i: Int, _ s: CGSize) -> CGPoint { CGPoint(x: spots[i].x * s.width, y: spots[i].y * s.height) }
+
+    func quilt(_ s: CGSize) -> some View {
+        let count = min(content.worlds.count, spots.count)
+        let patch = min(s.width * 0.40, s.height * 0.22)
+        return ZStack {
+            RoundedRectangle(cornerRadius: 28).fill(Theme.cream)
+            RoundedRectangle(cornerRadius: 22).stroke(Theme.stitch.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [7, 5])).padding(8)
+            // the stitched path, patch to patch
+            Path { p in
+                for i in 0..<count { i == 0 ? p.move(to: at(0, s)) : p.addLine(to: at(i, s)) }
+            }
+            .stroke(Theme.stitch, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [9, 7]))
+            ForEach(0..<count, id: \.self) { i in
+                if i > 0 { Circle().fill(Theme.gold).frame(width: 20, height: 20).overlay(Circle().stroke(Theme.ink.opacity(0.5), lineWidth: 1.5))
+                    .position(x: (at(i, s).x + at(i - 1, s).x) / 2, y: (at(i, s).y + at(i - 1, s).y) / 2) }
+            }
+            ForEach(0..<count, id: \.self) { i in patchView(i, size: patch).position(at(i, s)) }
+        }
+        .frame(width: s.width, height: s.height)
+    }
+
+    func patchView(_ i: Int, size: CGFloat) -> some View {
+        let w = content.worlds[i], open = app.profile.isOpen(world: i)
+        let here = open && app.profile.prog[i] < 20 && (i == 0 || app.profile.prog[i - 1] >= 10)
+        return Button { if open { app.go(.world(i)) } } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 26).fill(open ? tints[i % tints.count] : Theme.deepTeal)
+                RoundedRectangle(cornerRadius: 20).stroke(Theme.cream.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(6)
+                VStack(spacing: 3) {
+                    Image(systemName: open ? (here ? "arrow.triangle.turn.up.right.circle.fill" : "checkmark.seal.fill") : "lock.fill")
+                        .font(.system(size: size * 0.24, weight: .bold))
+                    Text(w.name).font(.system(.footnote, design: .rounded, weight: .heavy)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(open ? "\(app.profile.prog[i])/20  ·  \(S.starsOf(app.profile.stars(world: i)))" : S.locked)
+                        .font(.system(.caption2, design: .rounded, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .padding(8)
+                .foregroundStyle(Theme.cream)
+            }
+            .frame(width: size, height: size * 0.78)
+        }
+        .buttonStyle(SquashStyle())
+        .disabled(!open)
+        .accessibilityLabel(open ? "\(w.name), \(app.profile.prog[i]) of 20 levels" : "\(w.name), \(S.locked): \(S.finishToOpen(10, content.worlds[max(0, i - 1)].name))")
+    }
+}
+#endif

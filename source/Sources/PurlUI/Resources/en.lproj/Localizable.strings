@@ -128,3 +128,16 @@
 "hang.3" = "Well stitched!";
 "ufo.title" = "The UFO has landed!";
 "ufo.body" = "The last piece of your collection. Every collectible is yours.";
+"home.title" = "Purl's Home";
+"home.room" = "Room";
+"home.shown" = "shown";
+"home.space" = "Space";
+"home.empty" = "empty";
+"home.purl" = "Purl on her rug";
+"home.tray" = "Your collection";
+"home.tray.empty" = "Finish levels to find collectibles for your shelves.";
+"home.pick" = "Now tap a space on the shelf.";
+"home.hoops.empty" = "Solve a Secret Message and it hangs here.";
+"home.shop" = "Purl's shop";
+"buy" = "Buy";
+"notenough" = "not enough buttons";
