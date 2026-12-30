@@ -24,7 +24,7 @@ struct SettingsView: View {
                             toggle(S.sound, "speaker.wave.2.fill", \.sound)
                             toggle(S.music, "music.note", \.music) { _ in app.syncMusic() }
                             #if canImport(UserNotifications)
-                            toggle(S.reminders, "bell.fill", \.reminders) { Reminders.update(enabled: $0) }
+                            toggle(S.reminders, "bell.fill", \.reminders) { Reminders.refresh(enabled: $0, profile: app.profile) }
                             #else
                             toggle(S.reminders, "bell.fill", \.reminders)
                             #endif

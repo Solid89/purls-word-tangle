@@ -1,4 +1,5 @@
 import Foundation
+import PurlCore
 
 /// English-only, externalised strings. Every visible word goes through here so nothing is baked into art
 /// and a Localizable file can replace the defaults later.
@@ -97,6 +98,14 @@ enum S {
     static var leave: String { t("leave", "Leave puzzle") }
     static var remindTitle: String { t("remind.title", "Purl's waiting") }
     static var remindBody: String { t("remind.body", "Today's puzzle is ready.") }
+    /// The friendly wording of one reminder: the streak nudge, or one of six gentle "today's puzzle" lines.
+    static func remindBody(_ item: ReminderItem) -> String {
+        if case .streakAtRisk(let n) = item.kind { return String(format: t("remind.streak", "Your %d-day streak is still safe. Play today's puzzle before bedtime!"), n) }
+        let lines = [t("remind.v0", "Today's puzzle is ready."), t("remind.v1", "Purl found a new tangle for you."),
+                     t("remind.v2", "A little yarn, a little word. Got a minute?"), t("remind.v3", "Purl saved you a cosy spot by the rug."),
+                     t("remind.v4", "Today's puzzle is sitting here, all snug."), t("remind.v5", "Pop in for one quick puzzle?")]
+        return lines[item.variant % lines.count]
+    }
     static var eventTitle: String { t("event.title", "Seasonal event") }
     static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }
     static var eventComplete: String { t("event.complete", "Event complete!") }

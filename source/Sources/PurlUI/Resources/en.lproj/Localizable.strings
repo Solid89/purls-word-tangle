@@ -141,3 +141,10 @@
 "home.shop" = "Purl's shop";
 "buy" = "Buy";
 "notenough" = "not enough buttons";
+"remind.streak" = "Your %d-day streak is still safe. Play today's puzzle before bedtime!";
+"remind.v0" = "Today's puzzle is ready.";
+"remind.v1" = "Purl found a new tangle for you.";
+"remind.v2" = "A little yarn, a little word. Got a minute?";
+"remind.v3" = "Purl saved you a cosy spot by the rug.";
+"remind.v4" = "Today's puzzle is sitting here, all snug.";
+"remind.v5" = "Pop in for one quick puzzle?";

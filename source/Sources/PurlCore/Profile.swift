@@ -37,7 +37,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public struct Settings: Codable, Equatable, Sendable {
         public var music = true
         public var sound = true
-        public var reminders = true
+        public var reminders = false        // opt-in: nothing is asked or scheduled until the player turns it on
         public init() {}
     }
 
