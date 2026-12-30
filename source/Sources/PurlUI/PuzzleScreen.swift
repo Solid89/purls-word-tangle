@@ -213,7 +213,7 @@ struct Board: View {
     var body: some View {
         ZStack {
             ForEach(Array(play.model.links.enumerated()), id: \.offset) { _, k in
-                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k))
+                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k), rope: play.model.n <= 3)
             }
             .allowsHitTesting(false)
             ForEach(Array(play.model.rows.enumerated()), id: \.offset) { w, row in
@@ -253,6 +253,7 @@ struct YarnPath: Shape {
 /// top square to the bottom one. Reduce Motion shows it at once.
 struct YarnThread: View {
     let path: Path, hue: Int, set: Bool
+    var rope = false
     @State private var pulled: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -260,8 +261,12 @@ struct YarnThread: View {
         let colour = Yarn.colour(hue), dash = Yarn.dash(hue)
         ZStack {
             YarnPath(path: path).stroke(colour.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
-            YarnPath(path: path).trim(from: 0, to: pulled ?? (set ? 1 : 0))
-                .stroke(colour, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
+            #if canImport(ImageIO)
+            if rope { RopeStroke(path: path, hue: hue, upTo: pulled ?? (set ? 1 : 0), width: 12) }
+            else { bold(colour, dash) }
+            #else
+            bold(colour, dash)
+            #endif
         }
         .onChange(of: set) { _, now in
             if !now { pulled = nil; return }
@@ -269,6 +274,13 @@ struct YarnThread: View {
             pulled = 0
             withAnimation(.easeOut(duration: 0.4)) { pulled = 1 }
         }
+    }
+}
+
+extension YarnThread {
+    func bold(_ colour: Color, _ dash: [CGFloat]) -> some View {
+        YarnPath(path: path).trim(from: 0, to: pulled ?? (set ? 1 : 0))
+            .stroke(colour, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
     }
 }
 
@@ -351,6 +363,15 @@ struct Keyboard: View {
                         }
                         .buttonStyle(SquashStyle(quiet: false))
                         .accessibilityLabel(String(ch) + (spent.contains(ch) ? ", all used" : ""))
+                    }
+                    if row == rows.last {
+                        Button { play.erase() } label: {
+                            Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold))
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .background(RoundedRectangle(cornerRadius: 9).fill(Theme.gold))
+                                .foregroundStyle(Theme.ink)
+                        }
+                        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
                     }
                 }
             }

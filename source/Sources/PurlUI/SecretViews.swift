@@ -320,6 +320,13 @@ struct SecretKeyboard: View {
                         }
                           .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(String(ch) + (off ? ", already placed" : ""))
                     }
+                    if row == rows.last {
+                        Button { model.erase() } label: {
+                            Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold)).frame(maxWidth: .infinity, minHeight: 42)
+                                .background(RoundedRectangle(cornerRadius: 9).fill(Theme.gold)).foregroundStyle(Theme.ink)
+                        }
+                        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
+                    }
                 }
             }
         }
