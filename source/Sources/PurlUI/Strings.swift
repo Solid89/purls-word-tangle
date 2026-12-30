@@ -128,6 +128,7 @@ enum S {
     static var room: String { t("home.room", "Room") }
     static var shown: String { t("home.shown", "shown") }
     static var space: String { t("home.space", "Space") }
+    static var worldMap: String { t("map.title", "World Map") }
     static var moonCorner: String { t("home.moon", "Moonlight corner") }
     static var empty: String { t("home.empty", "empty") }
     static var purlAtHome: String { t("home.purl", "Purl on her rug") }

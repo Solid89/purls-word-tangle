@@ -66,4 +66,30 @@ struct ButtonsBalance: View {
         .accessibilityLabel("\(S.buttons) \(count)")
     }
 }
+
+/// A round felt button from Kelly's nav set (icon only; the label is for VoiceOver). Falls back to a plain symbol if the art is missing.
+struct RoundNav: View {
+    let art: String, symbol: String, label: String
+    var size: CGFloat = 50
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Pic(art) { Image(systemName: symbol).font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(Theme.cream) }
+                .frame(width: size, height: size)
+        }
+        .buttonStyle(SquashStyle()).accessibilityLabel(label)
+    }
+}
+
+/// The cream title placard with its leaf sprigs; the words are live text.
+struct TitlePlacard: View {
+    let title: String
+    var body: some View {
+        Text(title).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
+            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 44)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Pic("title-placard", stretch: true) { Capsule().fill(Theme.cream) })
+            .accessibilityAddTraits(.isHeader)
+    }
+}
 #endif

@@ -21,6 +21,7 @@ struct HomeView: View {
             Color(red: 0.55, green: 0.36, blue: 0.22).ignoresSafeArea()
             if flat { page } else { ScrollView { page } }
         }
+        .safeAreaInset(edge: .bottom) { iconBar }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -42,16 +43,25 @@ struct HomeView: View {
         .frame(maxWidth: 760)
     }
 
+    /// Icon-only buttons along the bottom: World Map, Awards, Daily, Store (no Home button here: you are home).
+    var iconBar: some View {
+        HStack(spacing: 22) {
+            RoundNav(art: "nav-pin", symbol: "map.fill", label: S.map, size: 54) { app.go(.map) }
+            RoundNav(art: "nav-trophy", symbol: "trophy.fill", label: S.achievements, size: 54) { app.go(.achievements) }
+            RoundNav(art: "nav-calendar", symbol: "calendar", label: S.daily, size: 54) { app.go(.daily) }
+            RoundNav(art: "nav-cart", symbol: "cart.fill", label: S.store, size: 54) { app.go(.store) }
+        }
+        .padding(.vertical, 8).frame(maxWidth: .infinity)
+        .background(Color(red: 0.55, green: 0.36, blue: 0.22))
+    }
+
     var topBar: some View {
         HStack {
             Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-            ZStack {
-                Pic("purl-placard") { Capsule().fill(Theme.cream) }.frame(height: 64)
-                Text(S.homeTitle).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(x: 40, y: 6)
-            }
-            .frame(maxWidth: .infinity)
+            TitlePlacard(title: S.homeTitle)
             ButtonsBalance(count: app.profile.buttons)
+            RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) }
         }
         .foregroundStyle(Theme.cream)
     }

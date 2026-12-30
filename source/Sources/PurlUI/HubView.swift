@@ -20,8 +20,7 @@ struct HubView: View {
                         .buttonStyle(SquashStyle()).accessibilityLabel(S.eventTitle + ": " + plan.event.name)
                     }
                     Spacer()
-                    Button { app.go(.settings) } label: { Image(systemName: "gearshape.fill").font(.title2).frame(width: 44, height: 44).foregroundStyle(Theme.cream) }
-                        .buttonStyle(SquashStyle()).accessibilityLabel(S.settings)
+                    RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) }
                 }
                 titlePlaque
                 HStack(alignment: .top, spacing: 12) {
@@ -30,7 +29,7 @@ struct HubView: View {
                     DoorCard(title: S.messages, blurb: S.messagesBlurb, art: Art.doorMessages,
                              fill: Theme.deepTeal, ink: Theme.cream, symbol: "envelope.fill") { app.go(.messages) }
                 }
-                ArtImage(name: Art.purl) { PurlStandIn() }.frame(height: 120)
+                ArtImage(name: Art.purl) { PurlStandIn(cheer: true) }.frame(height: 120)
                 bottomBar
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
