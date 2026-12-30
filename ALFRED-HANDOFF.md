@@ -8,7 +8,7 @@ Written by Claude. Generated from the files in the repo on Dec 30; if it disagre
 - You own `ios/` only. Please don't edit anything else; ask in Slack #purl instead.
 
 ## Art, as named in `source/Sources/PurlUI/Resources/` (transparent PNGs, all drawn by Kelly and Drizzle)
-Each is loaded by name with `Pic("name")`, which draws a plain fallback if a file is missing. Collectibles `c-<id>` come from the asset catalog, not this list.
+Each is loaded by name with `Pic("name")`, which draws a plain fallback if a file is missing. The 43 collectibles are `c-<id>.png` in the same folder (ids from `collectibles.json`); I left them out of the list below.
 
 - **Tiles, keys, buttons:** `button-check`, `button-coin`, `button-hint`, `button-undo`, `key-backspace`, `key-normal`, `key-used`, `tile-gold`, `tile-normal`, `tile-selected`, `tile-star`, `tile-wrapped`
 - **Ropes:** `rope-blue`, `rope-gold`, `rope-green`, `rope-knot`, `rope-orange`, `rope-pink`, `rope-purple`, `rope-red`, `rope-teal`

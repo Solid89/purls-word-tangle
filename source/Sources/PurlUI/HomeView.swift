@@ -233,10 +233,12 @@ struct Collectible: View {
     let index: Int, size: CGFloat
     var body: some View {
         let id = Content.shared.collectibles[index].id
-        ArtImage(name: "c-" + id) {
-            ZStack {
-                Circle().fill(Theme.gold)
-                Text(String(Content.shared.collectibles[index].name.prefix(1))).font(.system(size: size * 0.5, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
+        Pic("c-" + id) {        // Kelly's felt collectible from the package; else the app's asset catalog; else a gold letter
+            ArtImage(name: "c-" + id) {
+                ZStack {
+                    Circle().fill(Theme.gold)
+                    Text(String(Content.shared.collectibles[index].name.prefix(1))).font(.system(size: size * 0.5, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
+                }
             }
         }
         .frame(width: size, height: size)
