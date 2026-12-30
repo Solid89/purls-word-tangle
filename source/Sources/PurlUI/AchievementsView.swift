@@ -20,7 +20,8 @@ struct AchievementsView: View {
             }
         }
         .navigationTitle(S.achievements)
-        .alert(S.achClaimed, isPresented: Binding(get: { shown != nil }, set: { if !$0 { shown = nil } })) {
+        .overlay { if let c = shown, c.id == "collector", !c.wasOwned { UfoMoment { shown = nil } } }
+        .alert(S.achClaimed, isPresented: Binding(get: { shown != nil && !(shown?.id == "collector" && shown?.wasOwned == false) }, set: { if !$0 { shown = nil } })) {
             Button(S.ok) { shown = nil }
         } message: { Text(message()) }
     }

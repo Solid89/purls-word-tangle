@@ -173,8 +173,10 @@ struct Board: View {
 
     var body: some View {
         ZStack {
-            Canvas { ctx, _ in drawYarn(&ctx) }
-                .allowsHitTesting(false)
+            ForEach(Array(play.model.links.enumerated()), id: \.offset) { _, k in
+                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k))
+            }
+            .allowsHitTesting(false)
             ForEach(Array(play.model.rows.enumerated()), id: \.offset) { w, row in
                 ForEach(Array(row.enumerated()), id: \.offset) { i, _ in
                     TileView(play: play, cell: Cell(w, i), size: layout.tile)
@@ -188,30 +190,61 @@ struct Board: View {
     }
 
     /// Matching letters in neighbouring rows are ALWAYS joined; the line is bolder once its letter is set.
-    func drawYarn(_ ctx: inout GraphicsContext) {
-        let m = play.model, t = layout.tile
-        for k in m.links {
-            let hue = m.hue[m.root(k.w, k.i)] ?? 0
-            let set = play.puzzle.lineIsOut(k)
-            var path = Path()
-            if k.side {
-                let a = CGPoint(x: layout.x(k.w, k.i) + t / 2 - 2, y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j) - t / 2 + 2, y: layout.y(k.w))
-                path.move(to: a); path.addLine(to: b)
-            } else {
-                let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w) + t / 2), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1) - t / 2)
-                let mid = (a.y + b.y) / 2
-                path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: mid), control2: CGPoint(x: b.x, y: mid))
-            }
-            let style = StrokeStyle(lineWidth: set ? 5 : 3, lineCap: .round, dash: Yarn.dash(hue))
-            ctx.stroke(path, with: .color(Yarn.colour(hue).opacity(set ? 1 : 0.55)), style: style)
+    func yarnPath(_ k: Link) -> Path {
+        let t = layout.tile
+        var path = Path()
+        if k.side {
+            let a = CGPoint(x: layout.x(k.w, k.i) + t / 2 - 2, y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j) - t / 2 + 2, y: layout.y(k.w))
+            path.move(to: a); path.addLine(to: b)
+        } else {
+            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w) + t / 2), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1) - t / 2)
+            let mid = (a.y + b.y) / 2
+            path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: mid), control2: CGPoint(x: b.x, y: mid))
+        }
+        return path
+    }
+}
+
+struct YarnPath: Shape {
+    let path: Path
+    func path(in rect: CGRect) -> Path { path }
+}
+
+/// One joined thread: a thin line always, and when its letter is set the bold stitch is pulled along it from the
+/// top square to the bottom one. Reduce Motion shows it at once.
+struct YarnThread: View {
+    let path: Path, hue: Int, set: Bool
+    @State private var pulled: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        let colour = Yarn.colour(hue), dash = Yarn.dash(hue)
+        ZStack {
+            YarnPath(path: path).stroke(colour.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
+            YarnPath(path: path).trim(from: 0, to: pulled ?? (set ? 1 : 0))
+                .stroke(colour, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
+        }
+        .onChange(of: set) { _, now in
+            if !now { pulled = nil; return }
+            if still { pulled = nil; return }
+            pulled = 0
+            withAnimation(.easeOut(duration: 0.4)) { pulled = 1 }
         }
     }
+}
+
+/// A short side-to-side wobble: a wrong square shakes its head once.
+struct Shake: GeometryEffect {
+    var t: CGFloat
+    var animatableData: CGFloat { get { t } set { t = newValue } }
+    func effectValue(size: CGSize) -> ProjectionTransform { ProjectionTransform(CGAffineTransform(translationX: 6 * sin(t * .pi * 4), y: 0)) }
 }
 
 struct TileView: View {
     let play: PlayModel
     let cell: Cell
     let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         let p = play.puzzle, m = play.model
@@ -230,14 +263,22 @@ struct TileView: View {
                     .stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                 if selected { RoundedRectangle(cornerRadius: size * 0.22).stroke(Theme.ink, lineWidth: 3) }
                 if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
-                else if let value { Text(String(value)).font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink) }
+                else if let value {
+                    Text(String(value)).font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink)
+                        .id(value).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
+                }
                 if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
                 if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: -size * 0.28, y: -size * 0.28) }
                 if locked && !shut { Image(systemName: "lock.fill").font(.system(size: size * 0.18)).foregroundStyle(Theme.ink.opacity(0.5)).offset(x: size * 0.3, y: size * 0.3) }
             }
             .frame(width: size, height: size)
+            .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
         }
         .buttonStyle(SquashStyle())
+        .modifier(Shake(t: bad && !still ? 1 : 0))
+        .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
+        .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
     }
 
@@ -283,6 +324,8 @@ struct WinCard: View {
     @Environment(AppModel.self) private var app
     let play: PlayModel
     let world: Int, level: Int
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var shown = 0
 
     var body: some View {
         let a = play.session.award
@@ -291,10 +334,16 @@ struct WinCard: View {
             Color.black.opacity(0.45).ignoresSafeArea()
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
+                    PurlStandIn(cheer: true).scaleEffect(0.7).frame(height: 84)
                     Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
                     HStack(spacing: 6) {
-                        ForEach(0..<3, id: \.self) { i in Image(systemName: i < (a?.stars ?? stars) ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold) }
+                        ForEach(0..<3, id: \.self) { i in
+                            let on = i < (a?.stars ?? stars)
+                            Image(systemName: on ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold)
+                                .scaleEffect(still || i < shown ? 1 : 0.01)
+                        }
                     }
+                    .sensoryFeedback(.success, trigger: shown) { _, n in n == 3 }
                     .accessibilityLabel(S.starsOf(min(a?.stars ?? stars, 3)))
                     if let a { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
                     if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.stitch) }
@@ -314,6 +363,10 @@ struct WinCard: View {
                 .foregroundStyle(Theme.ink).padding(.horizontal, 12)
             }
             .padding(36)
+        }
+        .task {
+            if still { shown = 3; return }
+            for i in 1...3 { try? await Task.sleep(nanoseconds: 220_000_000); withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { shown = i } }
         }
     }
 }

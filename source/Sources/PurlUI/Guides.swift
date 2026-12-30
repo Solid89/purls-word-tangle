@@ -261,7 +261,7 @@ struct HangItUp: View {
 }
 
 /// Little buttons that fly outward once.
-private struct Burst: View {
+struct Burst: View {
     @State private var go = false
     var body: some View {
         ZStack {

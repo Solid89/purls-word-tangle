@@ -24,6 +24,9 @@ struct ArtImage<Fallback: View>: View {
 
 /// A stand-in Purl: a round yarn ball with ears and a face. Replaced by the art when it is in the catalog.
 struct PurlStandIn: View {
+    var cheer = false
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
         ZStack {
             HStack(spacing: 46) { ear; ear }.offset(y: -34)
@@ -33,6 +36,12 @@ struct PurlStandIn: View {
             Capsule().fill(Theme.ink).frame(width: 18, height: 4).offset(y: 20)
         }
         .frame(width: 112, height: 112)
+        .scaleEffect(x: 1, y: !still && !cheer && up ? 1.035 : 1, anchor: .bottom)     // idle: slow breathing
+        .offset(y: !still && cheer && up ? -12 : 0)                                    // cheer: little hops
+        .onAppear {
+            guard !still else { return }
+            withAnimation(cheer ? .easeInOut(duration: 0.35).repeatForever(autoreverses: true) : .easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { up = true }
+        }
         .accessibilityHidden(true)
     }
     var ear: some View { Triangle().fill(Theme.wool).frame(width: 28, height: 28) }

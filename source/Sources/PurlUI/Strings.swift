@@ -126,4 +126,6 @@ enum S {
     static var introKey: String { t("intro.key", "Every icon stands for a letter") }
     static var hangWall: String { t("hang.wall", "Your wall of hung messages") }
     static var hangCaptions: [String] { [t("hang.0", "Your message is ready"), t("hang.1", "Purl lifts it up"), t("hang.2", "Hang it on the wall"), t("hang.3", "Well stitched!")] }
+    static var ufoTitle: String { t("ufo.title", "The UFO has landed!") }
+    static var ufoBody: String { t("ufo.body", "The last piece of your collection. Every collectible is yours.") }
 }
