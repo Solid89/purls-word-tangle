@@ -48,7 +48,7 @@ struct HomeView: View {
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
             ZStack {
                 Pic("purl-placard") { Capsule().fill(Theme.cream) }.frame(height: 64)
-                Text(S.homeTitle).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(x: 22, y: 6)
+                Text(S.homeTitle).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(x: 40, y: 6)
             }
             .frame(maxWidth: .infinity)
             ButtonsBalance(count: app.profile.buttons)
