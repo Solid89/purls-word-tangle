@@ -16,24 +16,27 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             Color(red: 0.55, green: 0.36, blue: 0.22).ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 14) {
-                    topBar
-                    roomPicker
-                    wall
-                    moonCorner
-                    floor
-                    tray
-                    hoops
-                    shop
-                }
-                .padding(12)
-                .frame(maxWidth: 760)
-            }
+            ScrollView { page }
         }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
+    }
+
+    /// The whole screen's content, apart from its scroll view (so the Mac render test can draw it in full).
+    var page: some View {
+        VStack(spacing: 14) {
+            topBar
+            roomPicker
+            wall
+            moonCorner
+            floor
+            tray
+            hoops
+            shop
+        }
+        .padding(12)
+        .frame(maxWidth: 760)
     }
 
     var topBar: some View {

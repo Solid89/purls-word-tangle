@@ -56,14 +56,17 @@ struct LevelPathView: View {
         let name = Content.shared.worlds[world].name
         ZStack {
             Theme.teal.ignoresSafeArea()
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 10) {
-                    ForEach(0..<Profile.levelsPerWorld, id: \.self) { lv in cell(lv) }
-                }
-                .padding(16)
-            }
+            ScrollView { grid }
         }
         .navigationTitle(name)
+    }
+
+    /// The level stops, apart from their scroll view (so the Mac render test can draw them).
+    var grid: some View {
+        LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(0..<Profile.levelsPerWorld, id: \.self) { lv in cell(lv) }
+        }
+        .padding(16)
     }
 
     func cell(_ lv: Int) -> some View {

@@ -39,6 +39,23 @@ final class RenderTests: XCTestCase {
         }
     }
 
+    /// The Map, Home and level path with a mid-game save, so the art on them can be looked at (scroll views draw blank in a render,
+    /// so these draw the content inside them).
+    func testMapHomeAndLevelPathRender() throws {
+        let a = AppModel(store: nil)
+        a.update { p in
+            p.prog = [20, 14, 6, 0, 0, 0, 0]; p.buttons = 640
+            p.rate[0] = (0..<22).map { $0 < 12 ? 3 : 0 }; p.rate[1] = (0..<22).map { $0 < 8 ? 2 : 0 }
+            p.owned = [0, 3, 5, 12, 17, 22, 42]; p.messages[0] = 5; p.messages[1] = 2
+            p.place(0, in: 1); p.place(3, in: 2); p.place(42, in: Profile.moonlightSpaces[0])
+        }
+        let size = CGSize(width: 393, height: 852)
+        try render("map", NavigationStack { MapView() }.environment(a), size: size)
+        try render("map-ipad", NavigationStack { MapView() }.environment(a), size: CGSize(width: 820, height: 1180))
+        try render("home", ZStack { Color(red: 0.55, green: 0.36, blue: 0.22); HomeView().page }.environment(a), size: CGSize(width: 393, height: 1900))
+        try render("path-full", ZStack { Theme.teal; LevelPathView(world: 0).grid }.environment(a), size: size)
+    }
+
     func testMessagesDailyAndSecretRender() throws {
         let a = AppModel(store: nil)
         a.update { $0.prog = [12, 8, 0, 0, 0, 0, 0]; $0.messages[0] = 4; $0.messages[1] = 2 }
