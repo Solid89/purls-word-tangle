@@ -55,7 +55,12 @@ struct DailyView: View {
             VStack(spacing: 18) {
                 StitchedCard {
                     VStack(spacing: 10) {
-                        Image(systemName: done ? "checkmark.seal.fill" : (secret == nil ? "calendar" : "envelope.open.fill")).font(.system(size: 44)).foregroundStyle(Theme.stitch)
+                        if done && PicCache.has("purl-sleep") {
+                            Pic("purl-sleep").frame(width: 170, height: 110)          // Purl asleep: today's puzzle is done, come back tomorrow
+                                .accessibilityHidden(true)
+                        } else {
+                            Image(systemName: done ? "checkmark.seal.fill" : (secret == nil ? "calendar" : "envelope.open.fill")).font(.system(size: 44)).foregroundStyle(Theme.stitch)
+                        }
                         Text(title).font(.system(.title2, design: .rounded, weight: .heavy))
                         Text(hint).font(.system(.subheadline, design: .rounded))
                         if secret == nil && plan.away { Text(S.dailyAway).font(.system(.footnote, design: .rounded)).multilineTextAlignment(.center) }

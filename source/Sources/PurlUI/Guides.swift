@@ -203,6 +203,8 @@ struct HangItUp: View {
                 if stage < 2 { bigHoop.matchedGeometryEffect(id: "hoop", in: ns) } else { wall }
                 PurlStandIn().scaleEffect(0.8).offset(y: stage == 1 ? -14 : 0).frame(height: 90)
                 if stage >= 3 {
+                    Pic("rope-knot").frame(width: 48, height: 48).accessibilityHidden(true)           // tied off: the message is hung
+                        .transition(.scale)
                     if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(Theme.gold) }
                     HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 34) } }
                         .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone))

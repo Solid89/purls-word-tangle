@@ -434,6 +434,7 @@ struct WinCard: View {
                 VStack(spacing: 14) {
                     PurlStandIn(cheer: true).scaleEffect(0.7).frame(height: 84)
                     Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
+                    Pic("rope-knot").frame(width: 44, height: 44).accessibilityHidden(true)           // the thread tied off: the level is finished
                     HStack(spacing: 6) {
                         ForEach(0..<3, id: \.self) { i in
                             let on = i < (a?.stars ?? stars)
