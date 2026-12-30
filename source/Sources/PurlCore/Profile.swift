@@ -103,7 +103,7 @@ public struct Profile: Codable, Equatable, Sendable {
         var seen = Set<Int>()
         s.owned = owned.filter { (0..<collectibleCount).contains($0) && seen.insert($0).inserted }
         var used = Set<Int>()
-        for (k, c) in placed where (0..<48).contains(k) && s.owned.contains(c) && used.insert(c).inserted { s.placed[k] = c }
+        for (k, c) in placed where (0..<48).contains(k) && (k < Self.homeSpaces || (Self.moonlightSpaces.contains(k) && s.owned.contains(Self.moonlight))) && s.owned.contains(c) && used.insert(c).inserted { s.placed[k] = c }
         s.streak = int(streak, 0, 100_000); s.best = max(s.streak, int(best, 0, 100_000)); s.lastDaily = int(lastDaily, 0, 1_000_000)
         s.solvedDays = Array(solvedDays.suffix(21)); s.savedDays = Array(savedDays.suffix(21)); s.spare = int(spare, 0, 1)
         for (k, v) in events where k.count == 5 && (0...5).contains(v) { s.events[k] = v }

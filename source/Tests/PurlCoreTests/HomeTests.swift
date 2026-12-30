@@ -15,6 +15,20 @@ final class HomeTests: XCTestCase {
         var p = profile()
         XCTAssertFalse(p.place(9, in: 0)); XCTAssertFalse(p.place(3, in: Profile.homeSpaces)); XCTAssertTrue(p.placed.isEmpty)
     }
+    func testMoonlightOpensTwoExtraSpaces() {
+        var p = profile()
+        XCTAssertFalse(p.hasMoonlight); XCTAssertFalse(p.place(3, in: Profile.moonlightSpaces[0]))   // closed until it is owned
+        p.owned.append(Profile.moonlight)
+        XCTAssertTrue(p.place(3, in: Profile.moonlightSpaces[0])); XCTAssertTrue(p.place(5, in: Profile.moonlightSpaces[1]))
+        XCTAssertFalse(p.place(20, in: Profile.homeSpaces + 2))                                       // only two extra spaces
+        XCTAssertEqual(p.placed[Profile.homeSpaces], 3)
+    }
+    func testExtraSpaceItemsDroppedOnLoadWithoutMoonlight() {
+        var p = profile(); p.owned.append(Profile.moonlight); p.place(3, in: Profile.homeSpaces); p.place(5, in: 4)
+        var q = p; q.owned.removeAll { $0 == Profile.moonlight }
+        XCTAssertNil(q.sanitized().placed[Profile.homeSpaces]); XCTAssertEqual(q.sanitized().placed[4], 5)
+        XCTAssertEqual(p.sanitized().placed[Profile.homeSpaces], 3)
+    }
     func testLooseAndUnplace() {
         var p = profile(); p.place(3, in: 4)
         XCTAssertEqual(p.loose, [5, 20]); p.unplace(slot: 4); XCTAssertEqual(p.loose, [3, 5, 20])

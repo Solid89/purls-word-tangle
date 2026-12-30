@@ -5,11 +5,19 @@ extension Profile {
     public static let homeRooms = 3
     public static let spacesPerRoom = 14
     public static var homeSpaces: Int { homeRooms * spacesPerRoom }
+    /// Owning Moonlight (collectible 42) opens two extra spaces, numbered right after the shelves.
+    public static let moonlight = 42
+    public static var moonlightSpaces: [Int] { [homeSpaces, homeSpaces + 1] }
+    public var hasMoonlight: Bool { owned.contains(Self.moonlight) }
+    /// Whether a space can hold something: the shelf spaces always, the two Moonlight ones once Moonlight is owned.
+    public func spaceOpen(_ slot: Int) -> Bool {
+        (0..<Self.homeSpaces).contains(slot) || (Self.moonlightSpaces.contains(slot) && hasMoonlight)
+    }
 
     /// Put an owned collectible into a space. One already placed moves; if the space is taken, the two trade places.
     @discardableResult
     public mutating func place(_ c: Int, in slot: Int) -> Bool {
-        guard owned.contains(c), (0..<Self.homeSpaces).contains(slot) else { return false }
+        guard owned.contains(c), spaceOpen(slot) else { return false }
         let old = placed.first(where: { $0.value == c })?.key
         let other = placed[slot]
         if let old { placed[old] = nil; if let other, old != slot { placed[old] = other } }

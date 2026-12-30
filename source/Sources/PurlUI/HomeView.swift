@@ -21,6 +21,7 @@ struct HomeView: View {
                     topBar
                     roomPicker
                     wall
+                    moonCorner
                     floor
                     tray
                     hoops
@@ -72,6 +73,21 @@ struct HomeView: View {
         }
     }
 
+    /// The two extra spaces that Moonlight opens; they are not shown until the player owns it.
+    @ViewBuilder var moonCorner: some View {
+        if app.profile.hasMoonlight {
+            StitchedCard(fill: Color(red: 0.30, green: 0.36, blue: 0.62), pad: 10) {
+                VStack(spacing: 8) {
+                    Text(S.moonCorner).font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
+                    HStack(spacing: 8) {
+                        ForEach(Profile.moonlightSpaces, id: \.self) { slot in space(slot).frame(maxWidth: 80) }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
     func space(_ slot: Int) -> some View {
         let c = app.profile.placed[slot]
         return Button { tapSpace(slot) } label: {
@@ -83,7 +99,7 @@ struct HomeView: View {
             .aspectRatio(1, contentMode: .fit)
         }
         .buttonStyle(SquashStyle())
-        .accessibilityLabel("\(S.space) \(slot % per + 1): " + (c.map { content.collectibles[$0].name } ?? S.empty))
+        .accessibilityLabel((slot >= Profile.homeSpaces ? "\(S.moonCorner) \(slot - Profile.homeSpaces + 1): " : "\(S.space) \(slot % per + 1): ") + (c.map { content.collectibles[$0].name } ?? S.empty))
     }
 
     func tapSpace(_ slot: Int) {
