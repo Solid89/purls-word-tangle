@@ -25,7 +25,12 @@ struct MapView: View {
                 HStack {
                     Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
                         .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-                    Text(S.map).font(.system(.title2, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
+                    Text(S.map).font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(Color.white)
+                        .shadow(color: Color(red: 0.25, green: 0.08, blue: 0.35), radius: 1.5, x: 0, y: 1)     // dark purple edge: readable on the ribbon
+                        .padding(.horizontal, 40).frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Pic("map-ribbon") { Capsule().fill(Theme.stitch) })
+                        .frame(maxWidth: 360)
+                        .frame(maxWidth: .infinity)
                     Color.clear.frame(width: 44, height: 44)
                 }
                 .foregroundStyle(Theme.cream)

@@ -70,29 +70,33 @@ struct LevelPathView: View {
         let p = app.profile
         let can = p.canPlay(world: world, level: lv)
         let stars = p.rate[world][lv]
-        let done = stars > 0
         return Button { if can { app.go(.play(world, lv)) } } label: {
-            StitchedCard(fill: can ? Theme.cream : Theme.deepTeal, radius: 16) {
-                VStack(spacing: 4) {
-                    if can {
-                        Text("\(lv + 1)").font(.system(.title2, design: .rounded, weight: .heavy))
-                        HStack(spacing: 2) {
-                            ForEach(0..<3, id: \.self) { i in StarPic(on: i < min(stars, 3), size: 14) }
-                        }
-                    } else {
-                        Image(systemName: "lock.fill").font(.title2)
-                        Text(lv < Profile.pathLevels ? "\(lv + 1)" : "\(Profile.starsNeeded[lv - Profile.pathLevels])★")
-                            .font(.system(.caption, design: .rounded, weight: .bold))
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .foregroundStyle(can ? Theme.ink : Theme.cream)
-            }
-            .overlay(alignment: .topTrailing) { if done { Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.stitch).padding(6) } }
+            node(lv, can: can, stars: stars)
         }
         .buttonStyle(SquashStyle())
         .disabled(!can)
         .accessibilityLabel(can ? "\(S.level(lv + 1)), \(S.starsOf(min(stars, 3)))" : "\(S.level(lv + 1)), \(S.locked)")
+    }
+
+    /// One stop on the level path, drawn with Kelly's felt node art. The kind is clear from the picture's shape,
+    /// not only its colour: a plain coin to play, a star when done, a padlock when closed, a gift for a bonus level.
+    func node(_ lv: Int, can: Bool, stars: Int) -> some View {
+        let bonus = lv >= Profile.pathLevels
+        let art = !can ? "node-locked" : stars > 0 ? "node-done" : bonus ? "node-bonus" : "node-current"
+        return VStack(spacing: 2) {
+            Pic(art) { StitchedCard(fill: can ? Theme.cream : Theme.deepTeal, radius: 16) { Color.clear } }
+                .frame(width: 56, height: 56)
+                .overlay { if art == "node-current" { Text("\(lv + 1)").font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink) } }
+            if can {
+                if art != "node-current" { Text("\(lv + 1)").font(.system(.caption, design: .rounded, weight: .heavy)) }
+                HStack(spacing: 2) { ForEach(0..<3, id: \.self) { i in StarPic(on: i < min(stars, 3), size: 14) } }
+            } else {
+                Text(bonus ? "\(Profile.starsNeeded[lv - Profile.pathLevels])★" : "\(lv + 1)").font(.system(.caption, design: .rounded, weight: .bold))
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 88)
+        .foregroundStyle(Theme.cream)
+        .shadow(color: Theme.ink, radius: 1.5, x: 0, y: 1)
     }
 }
 #endif

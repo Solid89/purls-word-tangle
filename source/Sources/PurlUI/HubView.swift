@@ -51,7 +51,7 @@ struct HubView: View {
 
     var bottomBar: some View {
         HStack(spacing: 12) {
-            BarButton(title: S.map, symbol: "map.fill", art: "icon-map") { app.go(.map) }
+            BarButton(title: S.map, symbol: "map.fill", art: "map-compass") { app.go(.map) }
             BarButton(title: S.home, symbol: "house.fill", art: "icon-home") { app.go(.home) }
             BarButton(title: S.daily, symbol: "calendar", art: "icon-daily") { app.go(.daily) }
             BarButton(title: S.store, symbol: "bag.fill") { app.go(.store) }
