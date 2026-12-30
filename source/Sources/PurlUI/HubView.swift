@@ -90,10 +90,11 @@ struct BarButton: View {
     let title: String, symbol: String, action: () -> Void
     var body: some View {
         Button(action: action) {
-            StitchedCard(radius: 20) {
+            StitchedCard(radius: 20, pad: 8) {
                 VStack(spacing: 4) {
                     Image(systemName: symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.stitch)
-                    Text(title).font(.system(.headline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
+                    Text(title).font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity)
             }

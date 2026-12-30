@@ -16,10 +16,11 @@ enum Theme {
 struct StitchedCard<Content: View>: View {
     var fill: Color = Theme.cream
     var radius: CGFloat = 22
+    var pad: CGFloat = 14
     @ViewBuilder var content: Content
     var body: some View {
         content
-            .padding(14)
+            .padding(pad)
             .background(RoundedRectangle(cornerRadius: radius).fill(fill))
             .overlay(RoundedRectangle(cornerRadius: radius - 6).inset(by: 7)
                 .stroke(Theme.stitch, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
