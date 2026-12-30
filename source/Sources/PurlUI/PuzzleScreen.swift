@@ -21,11 +21,13 @@ struct BoardLayout {
 
 /// Yarn colours: colour plus a stitch pattern, so a joined thread is never told apart by colour alone.
 enum Yarn {
+    /// Same order as `RopeArt.names`: red, teal, purple, gold, pink, green, blue, orange.
     static let colours: [Color] = [
-        Color(red: 0.90, green: 0.33, blue: 0.27), Color(red: 0.16, green: 0.56, blue: 0.58), Color(red: 0.60, green: 0.36, blue: 0.77),
-        Color(red: 0.89, green: 0.64, blue: 0.24), Color(red: 0.25, green: 0.49, blue: 0.77),
+        Color(red: 0.90, green: 0.27, blue: 0.27), Color(red: 0.16, green: 0.62, blue: 0.60), Color(red: 0.60, green: 0.36, blue: 0.77),
+        Color(red: 0.95, green: 0.70, blue: 0.12), Color(red: 0.93, green: 0.42, blue: 0.62), Color(red: 0.52, green: 0.65, blue: 0.15),
+        Color(red: 0.25, green: 0.45, blue: 0.80), Color(red: 0.95, green: 0.50, blue: 0.10),
     ]
-    static let dashes: [[CGFloat]] = [[], [10, 5], [2, 6], [14, 4, 2, 4], []]
+    static let dashes: [[CGFloat]] = [[], [10, 5], [2, 6], [14, 4, 2, 4], [], [8, 3], [3, 3], [12, 3, 3, 3]]
     static func colour(_ hue: Int) -> Color { colours[hue % colours.count] }
     static func dash(_ hue: Int) -> [CGFloat] { dashes[hue % dashes.count] }
 }

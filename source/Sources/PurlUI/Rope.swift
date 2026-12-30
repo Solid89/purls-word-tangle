@@ -2,10 +2,10 @@
 import SwiftUI
 import ImageIO
 
-/// Kelly's twisted-yarn rope art (gold, teal, purple, red), drawn along a path. Used for the bold thread when a level
+/// Kelly's twisted-yarn rope art (eight colours), drawn along a path. Used for the bold thread when a level
 /// has up to three rows; longer levels keep the thinner stitched thread so the board stays readable.
 enum RopeArt {
-    static let names = ["red", "teal", "purple", "gold"]
+    static let names = ["red", "teal", "purple", "gold", "pink", "green", "blue", "orange"]
     @MainActor private static var cache: [String: CGImage] = [:]
     @MainActor static func image(_ hue: Int) -> CGImage? {
         let name = names[hue % names.count]
