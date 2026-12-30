@@ -42,7 +42,7 @@ private struct GuideCard<Demo: View>: View {
             Dim()
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
-                    demo.frame(height: 190).frame(maxWidth: .infinity)
+                    demo.frame(height: 230).frame(maxWidth: .infinity)
                     Text(caption).font(.system(.title3, design: .rounded, weight: .heavy)).multilineTextAlignment(.center)
                     HStack(spacing: 6) {
                         ForEach(0..<of, id: \.self) { i in Circle().fill(i == step ? Theme.stitch : Theme.ink.opacity(0.25)).frame(width: 8, height: 8) }
@@ -79,12 +79,25 @@ struct WorldsTutorial: View {
         }
     }
 
+    /// The bonus word on its purple plaque, with stars either side.
+    var bonus: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "star.fill").foregroundStyle(Theme.gold)
+            ForEach(Array("BAT"), id: \.self) { MiniTile(letter: String($0), size: 38, lit: true) }
+            Image(systemName: "star.fill").foregroundStyle(Theme.gold)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(Capsule().fill(Color(red: 0.55, green: 0.38, blue: 0.70)))
+        .accessibilityElement(children: .ignore).accessibilityLabel(S.bonusWord + ": BAT")
+    }
+
     var board: some View {
         let mid = step == 0 ? "" : "A"
         return ZStack {
             VStack(spacing: 14) {
                 HStack(spacing: 8) { MiniTile(letter: "C"); MiniTile(letter: step == 2 ? "A" : mid, lit: step > 0); MiniTile(letter: "T") }
                 HStack(spacing: 8) { MiniTile(letter: "R"); MiniTile(letter: step == 2 ? "A" : mid, lit: step > 0); MiniTile(letter: "T") }
+                if step == 2 { bonus }    // BAT, not CAT: CAT is already a word in the puzzle above it
             }
             if step >= 1 {   // the yarn that joins the two matching squares
                 Capsule().fill(Theme.gold).frame(width: 7, height: 38).overlay(Capsule().stroke(Theme.stitch, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
