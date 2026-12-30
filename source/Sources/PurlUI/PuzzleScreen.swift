@@ -179,24 +179,27 @@ struct PuzzleBody: View {
 
     var actions: some View {
         HStack(spacing: 10) {
-            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints) { play.hint() }
-            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks) { play.check() }
-            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil) { play.undo() }
+            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints, art: "button-hint") { play.hint() }
+            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks, art: "button-check") { play.check() }
+            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil, art: "button-undo") { play.undo() }
             ActionButton(title: S.erase, symbol: "delete.left.fill", badge: nil) { play.erase() }
         }
     }
 }
 
 struct ActionButton: View {
-    let title: String, symbol: String, badge: Int?, action: () -> Void
+    let title: String, symbol: String, badge: Int?
+    var art: String? = nil
+    let action: () -> Void
     var body: some View {
         Button(action: action) {
             VStack(spacing: 2) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .bold))
+                if let art, PicCache.has(art) { Pic(art).frame(width: 40, height: 40) }      // Kelly's round felt button; the icon is in the art
+                else { Image(systemName: symbol).font(.system(size: 22, weight: .bold)) }
                 Text(title).font(.system(.caption, design: .rounded, weight: .heavy))
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.cream))
+            .background(RoundedRectangle(cornerRadius: 14).fill(art != nil && PicCache.has(art!) ? Color.clear : Theme.cream))
             .overlay(alignment: .topTrailing) {
                 if let badge { Text("\(badge)").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.white)
                     .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Theme.stitch)).offset(x: 4, y: -4) }
@@ -311,10 +314,15 @@ struct TileView: View {
         let seed = cell.w < m.n && cell.w >= p.grown()
         Button { play.tap(cell) } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
-                RoundedRectangle(cornerRadius: size * 0.22).inset(by: 3)
-                    .stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                if selected { RoundedRectangle(cornerRadius: size * 0.22).stroke(Theme.ink, lineWidth: 3) }
+                Pic(tileArt(locked: locked, shut: shut, selected: selected, bonus: cell.w == m.n)) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
+                        RoundedRectangle(cornerRadius: size * 0.22).inset(by: 3)
+                            .stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        if selected { RoundedRectangle(cornerRadius: size * 0.22).stroke(Theme.ink, lineWidth: 3) }
+                    }
+                }
+                .frame(width: size, height: size)
                 if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
                 else if let value {
                     Text(String(value)).font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink)
@@ -333,6 +341,14 @@ struct TileView: View {
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
         .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
+    }
+
+    /// Kelly's tile art: set letters on gold, the picked square on its own tile, the bonus row on the star tile, wrapped for shut ones.
+    func tileArt(locked: Bool, shut: Bool, selected: Bool, bonus: Bool) -> String {
+        if shut { return "tile-wrapped" }
+        if selected { return "tile-selected" }
+        if locked { return "tile-gold" }
+        return bonus ? "tile-star" : "tile-normal"
     }
 
     func fill(locked: Bool, shut: Bool) -> Color { shut ? Theme.deepTeal : (locked ? Color(red: 0.93, green: 0.84, blue: 0.70) : Theme.cream) }
@@ -359,8 +375,8 @@ struct Keyboard: View {
                         Button { play.type(ch) } label: {
                             Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
                                 .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream))
-                                .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
+                                .background(Pic(off ? "key-used" : "key-normal") { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) })
+                                .foregroundStyle(off ? Theme.cream.opacity(0.8) : Theme.ink)
                                 .overlay { if spent.contains(ch) { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
                         }
                         .buttonStyle(SquashStyle(quiet: false))
@@ -370,7 +386,7 @@ struct Keyboard: View {
                         Button { play.erase() } label: {
                             Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold))
                                 .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(RoundedRectangle(cornerRadius: 9).fill(Theme.gold))
+                                .background(Pic("key-backspace") { RoundedRectangle(cornerRadius: 9).fill(Theme.gold) })
                                 .foregroundStyle(Theme.ink)
                         }
                         .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
@@ -401,7 +417,7 @@ struct WinCard: View {
                     HStack(spacing: 6) {
                         ForEach(0..<3, id: \.self) { i in
                             let on = i < (a?.stars ?? stars)
-                            Image(systemName: on ? "star.fill" : "star").font(.system(size: 34)).foregroundStyle(Theme.gold)
+                            StarPic(on: on, size: 40)
                                 .scaleEffect(still || i < shown ? 1 : 0.01)
                         }
                     }

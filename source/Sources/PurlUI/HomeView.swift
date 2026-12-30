@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var shopOpen = false
     private let content = Content.shared
     private let per = Profile.spacesPerRoom
+    static let hoopArt = ["hoop-flower", "hoop-heart", "hoop-paw", "hoop-star", "hoop-blank"]
 
     var body: some View {
         ZStack {
@@ -38,7 +39,11 @@ struct HomeView: View {
         HStack {
             Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-            Text(S.homeTitle).font(.system(.title2, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
+            ZStack {
+                Pic("purl-placard") { Capsule().fill(Theme.cream) }.frame(height: 64)
+                Text(S.homeTitle).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(x: 22, y: 6)
+            }
+            .frame(maxWidth: .infinity)
             Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill").font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70)
         }
         .foregroundStyle(Theme.cream)
@@ -92,11 +97,21 @@ struct HomeView: View {
     var floor: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.72, green: 0.48, blue: 0.28))
-            Ellipse().fill(Color(red: 0.60, green: 0.40, blue: 0.70)).frame(height: 70).offset(y: 34)
-            Ellipse().stroke(Theme.cream, style: StrokeStyle(lineWidth: 3, dash: [8, 5])).frame(width: 190, height: 52).offset(y: 34)
-            PurlStandIn().scaleEffect(0.9).offset(y: -6)
+            if PicCache.has("purl-rug") {
+                HStack(alignment: .bottom) {
+                    Spacer()
+                    Pic("purl-rug").frame(maxWidth: 260)
+                    Pic("pouf-yellow").frame(width: 84).padding(.leading, 6)
+                    Spacer()
+                }
+                .padding(.vertical, 8)
+            } else {
+                Ellipse().fill(Color(red: 0.60, green: 0.40, blue: 0.70)).frame(height: 70).offset(y: 34)
+                Ellipse().stroke(Theme.cream, style: StrokeStyle(lineWidth: 3, dash: [8, 5])).frame(width: 190, height: 52).offset(y: 34)
+                PurlStandIn().scaleEffect(0.9).offset(y: -6)
+            }
         }
-        .frame(height: 170)
+        .frame(height: 190)
         .accessibilityElement(children: .ignore).accessibilityLabel(S.purlAtHome)
     }
 
@@ -142,7 +157,8 @@ struct HomeView: View {
                         HStack(spacing: 10) {
                             ForEach(app.profile.hung, id: \.self) { m in
                                 VStack(spacing: 2) {
-                                    Image(systemName: "circle.dashed").font(.system(size: 34)).foregroundStyle(Theme.stitch)
+                                    Pic(Self.hoopArt[m % Self.hoopArt.count]) { Image(systemName: "circle.dashed").font(.system(size: 34)).foregroundStyle(Theme.stitch) }
+                                        .frame(width: 52, height: 56)
                                     Text(content.messages[m].title).font(.system(size: 10, weight: .semibold, design: .rounded)).lineLimit(2).multilineTextAlignment(.center)
                                 }
                                 .frame(width: 76)

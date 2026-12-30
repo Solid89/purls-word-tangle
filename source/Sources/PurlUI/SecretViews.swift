@@ -291,7 +291,7 @@ struct SecretBody: View {
                     Text(S.msgDone).font(.system(.title, design: .rounded, weight: .heavy))
                     Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(.title3, design: .serif)).multilineTextAlignment(.center)
                     if let d = model.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
-                    else { HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in Image(systemName: i < (model.award?.stars ?? model.puzzle.shone) ? "star.fill" : "star").font(.system(size: 28)).foregroundStyle(Theme.gold) } }
+                    else { HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 34) } }
                         .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone)) }
                     if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
                     Button(S.toPath) { app.back() }.buttonStyle(.borderedProminent)

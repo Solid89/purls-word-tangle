@@ -204,7 +204,7 @@ struct HangItUp: View {
                 PurlStandIn().scaleEffect(0.8).offset(y: stage == 1 ? -14 : 0).frame(height: 90)
                 if stage >= 3 {
                     if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(Theme.gold) }
-                    HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in Image(systemName: i < (model.award?.stars ?? model.puzzle.shone) ? "star.fill" : "star").font(.system(size: 28)).foregroundStyle(Theme.gold) } }
+                    HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 34) } }
                         .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone))
                     Button(S.msgDone, action: done).buttonStyle(.borderedProminent).controlSize(.large)
                 } else {

@@ -12,6 +12,7 @@ struct MapView: View {
         CGPoint(x: 0.22, y: 0.86), CGPoint(x: 0.24, y: 0.58), CGPoint(x: 0.27, y: 0.30),
         CGPoint(x: 0.60, y: 0.20), CGPoint(x: 0.52, y: 0.50), CGPoint(x: 0.74, y: 0.74), CGPoint(x: 0.78, y: 0.40),
     ]
+    private let colours = ["pink", "gold", "green", "purple", "blue", "teal", "pink"]   // six patch colours for seven worlds
     private let tints: [Color] = [
         Color(red: 0.90, green: 0.35, blue: 0.30), Color(red: 0.55, green: 0.40, blue: 0.20), Color(red: 0.93, green: 0.45, blue: 0.62),
         Color(red: 0.55, green: 0.40, blue: 0.75), Color(red: 0.35, green: 0.65, blue: 0.85), Color(red: 0.75, green: 0.55, blue: 0.20), Color(red: 0.35, green: 0.40, blue: 0.65),
@@ -65,17 +66,25 @@ struct MapView: View {
         let here = open && app.profile.prog[i] < 20 && (i == 0 || app.profile.prog[i - 1] >= 10)
         return Button { if open { app.go(.world(i)) } } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 26).fill(open ? tints[i % tints.count] : Theme.deepTeal)
-                RoundedRectangle(cornerRadius: 20).stroke(Theme.cream.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(6)
+                Pic(open ? "patch-" + colours[i % colours.count] : "patch-locked") {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 26).fill(open ? tints[i % tints.count] : Theme.deepTeal)
+                        RoundedRectangle(cornerRadius: 20).stroke(Theme.cream.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(6)
+                    }
+                }
                 VStack(spacing: 3) {
-                    Image(systemName: open ? (here ? "arrow.triangle.turn.up.right.circle.fill" : "checkmark.seal.fill") : "lock.fill")
-                        .font(.system(size: size * 0.24, weight: .bold))
+                    if open { Pic(here ? "node-current" : "node-done") { Image(systemName: here ? "arrow.triangle.turn.up.right.circle.fill" : "checkmark.seal.fill").font(.system(size: size * 0.2, weight: .bold)) }
+                        .frame(width: size * 0.22, height: size * 0.22) }
+                    else if !PicCache.has("patch-locked") { Image(systemName: "lock.fill").font(.system(size: size * 0.24, weight: .bold)) }
+                    else { Spacer().frame(height: size * 0.2) }          // the padlock is in the art
                     Text(w.name).font(.system(.footnote, design: .rounded, weight: .heavy)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     Text(open ? "\(app.profile.prog[i])/20  ·  \(S.starsOf(app.profile.stars(world: i)))" : S.locked)
                         .font(.system(.caption2, design: .rounded, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .padding(8)
+                .frame(maxHeight: .infinity, alignment: open ? .center : .bottom)       // locked: text sits under the padlock
                 .foregroundStyle(Theme.cream)
+                .shadow(color: Theme.ink, radius: 1.5, x: 0, y: 1)                    // a dark edge keeps cream text readable on any patch
             }
             .frame(width: size, height: size * 0.78)
         }

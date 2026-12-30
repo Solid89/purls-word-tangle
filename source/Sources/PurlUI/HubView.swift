@@ -51,9 +51,9 @@ struct HubView: View {
 
     var bottomBar: some View {
         HStack(spacing: 12) {
-            BarButton(title: S.map, symbol: "map.fill") { app.go(.map) }
-            BarButton(title: S.home, symbol: "house.fill") { app.go(.home) }
-            BarButton(title: S.daily, symbol: "calendar") { app.go(.daily) }
+            BarButton(title: S.map, symbol: "map.fill", art: "icon-map") { app.go(.map) }
+            BarButton(title: S.home, symbol: "house.fill", art: "icon-home") { app.go(.home) }
+            BarButton(title: S.daily, symbol: "calendar", art: "icon-daily") { app.go(.daily) }
             BarButton(title: S.store, symbol: "bag.fill") { app.go(.store) }
             BarButton(title: S.achievements, symbol: "rosette") { app.go(.achievements) }
                 .overlay(alignment: .topTrailing) { ClaimBadge(count: app.profile.claimable.count) }
@@ -88,12 +88,14 @@ struct DoorCard: View {
 }
 
 struct BarButton: View {
-    let title: String, symbol: String, action: () -> Void
+    let title: String, symbol: String
+    var art: String? = nil
+    let action: () -> Void
     var body: some View {
         Button(action: action) {
             StitchedCard(radius: 20, pad: 8) {
                 VStack(spacing: 4) {
-                    Image(systemName: symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.stitch)
+                    Pic(art ?? "") { Image(systemName: symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.stitch) }.frame(height: 30)
                     Text(title).font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
                         .lineLimit(1).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
                 }

@@ -77,7 +77,7 @@ struct LevelPathView: View {
                     if can {
                         Text("\(lv + 1)").font(.system(.title2, design: .rounded, weight: .heavy))
                         HStack(spacing: 2) {
-                            ForEach(0..<3, id: \.self) { i in Image(systemName: i < min(stars, 3) ? "star.fill" : "star").font(.system(size: 10)) }
+                            ForEach(0..<3, id: \.self) { i in StarPic(on: i < min(stars, 3), size: 14) }
                         }
                     } else {
                         Image(systemName: "lock.fill").font(.title2)
