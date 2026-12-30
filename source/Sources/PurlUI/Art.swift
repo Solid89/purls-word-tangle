@@ -28,6 +28,14 @@ struct PurlStandIn: View {
     @State private var up = false
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
+        if cheer && PicCache.has("purl-cheer") {
+            Pic("purl-cheer").frame(width: 150, height: 136)
+                .offset(y: !still && up ? -10 : 0)
+                .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true)) { up = true } }
+                .accessibilityHidden(true)
+        } else { drawn }
+    }
+    var drawn: some View {
         ZStack {
             HStack(spacing: 46) { ear; ear }.offset(y: -34)
             Circle().fill(Theme.wool)
