@@ -52,14 +52,21 @@ struct MapView: View {
                 }
             }
             .frame(width: s.width, height: s.height)
-            // the stitched path, patch to patch
-            Path { p in
-                for i in 0..<count { i == 0 ? p.move(to: at(0, s)) : p.addLine(to: at(i, s)) }
+            // the stitched path, patch to patch: Drizzle's felt strip tiled along each link, a button at the middle of each
+            if PicCache.has("path-tile") {
+                ForEach(1..<max(count, 1), id: \.self) { i in
+                    PathStrip(from: at(i - 1, s), to: at(i, s), width: min(s.width * 0.05, 24)).frame(width: s.width, height: s.height)
+                }
+            } else {
+                Path { p in
+                    for i in 0..<count { i == 0 ? p.move(to: at(0, s)) : p.addLine(to: at(i, s)) }
+                }
+                .stroke(Theme.stitch, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [9, 7]))
             }
-            .stroke(Theme.stitch, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [9, 7]))
-            ForEach(0..<count, id: \.self) { i in
-                if i > 0 { Circle().fill(Theme.gold).frame(width: 20, height: 20).overlay(Circle().stroke(Theme.ink.opacity(0.5), lineWidth: 1.5))
-                    .position(x: (at(i, s).x + at(i - 1, s).x) / 2, y: (at(i, s).y + at(i - 1, s).y) / 2) }
+            ForEach(1..<max(count, 1), id: \.self) { i in
+                Pic("path-button") { Circle().fill(Theme.gold).overlay(Circle().stroke(Theme.ink.opacity(0.5), lineWidth: 1.5)) }
+                    .frame(width: min(s.width * 0.07, 34), height: min(s.width * 0.07, 34))
+                    .position(x: (at(i, s).x + at(i - 1, s).x) / 2, y: (at(i, s).y + at(i - 1, s).y) / 2)
             }
             ForEach(0..<count, id: \.self) { i in patchView(i, size: patch).position(at(i, s)) }
         }
@@ -96,6 +103,28 @@ struct MapView: View {
         .buttonStyle(SquashStyle())
         .disabled(!open)
         .accessibilityLabel(open ? "\(w.name), \(app.profile.prog[i]) of 20 levels" : "\(w.name), \(S.locked): \(S.finishToOpen(10, content.worlds[max(0, i - 1)].name))")
+    }
+}
+
+/// One link of the path: the felt strip, repeated in whole stitch lengths from one patch to the next at any angle.
+struct PathStrip: View {
+    let from: CGPoint, to: CGPoint, width: CGFloat
+    var body: some View {
+        #if canImport(ImageIO)
+        Canvas { ctx, _ in
+            guard let cg = PicCache.image("path-tile") else { return }
+            let len = hypot(to.x - from.x, to.y - from.y), ang = atan2(to.y - from.y, to.x - from.x)
+            let w = width * CGFloat(cg.width) / CGFloat(cg.height)
+            var c = ctx
+            c.translateBy(x: from.x, y: from.y)
+            c.rotate(by: .radians(ang))
+            c.clip(to: Path(CGRect(x: 0, y: -width / 2, width: len, height: width)))
+            let img = Image(decorative: cg, scale: 1)
+            var x: CGFloat = 0
+            while x < len { c.draw(img, in: CGRect(x: x, y: -width / 2, width: w + 0.5, height: width)); x += w }
+        }
+        .allowsHitTesting(false)
+        #endif
     }
 }
 #endif
