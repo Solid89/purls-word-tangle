@@ -19,7 +19,7 @@ struct AchievementsView: View {
                 .padding(16)
             }
         }
-        .navigationTitle(S.achievements)
+        .purlScreen(S.achievements)
         .overlay { if let c = shown, c.id == "collector", !c.wasOwned { UfoMoment { shown = nil } } }
         .alert(S.achClaimed, isPresented: Binding(get: { shown != nil && !(shown?.id == "collector" && shown?.wasOwned == false) }, set: { if !$0 { shown = nil } })) {
             Button(S.ok) { shown = nil }

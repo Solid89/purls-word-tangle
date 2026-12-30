@@ -41,7 +41,7 @@ struct SettingsView: View {
                 .padding(16)
             }
         }
-        .navigationTitle(S.settings)
+        .purlScreen(S.settings, gear: false)
     }
 
     func info(_ title: String, _ body: String) -> some View {

@@ -61,8 +61,7 @@ struct PlaceholderScreen: View {
             }
             .padding(30)
         }
-        .navigationBarBackButtonHidden(false)
-        .navigationTitle(title)
+        .purlScreen(title)
     }
 }
 #endif

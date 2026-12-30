@@ -17,7 +17,7 @@ struct WorldsView: View {
                 .padding(16)
             }
         }
-        .navigationTitle(S.worlds)
+        .purlScreen(S.worlds)
     }
 
     func row(_ w: World) -> some View {
@@ -60,7 +60,7 @@ struct LevelPathView: View {
             Theme.teal.ignoresSafeArea()
             if flat { grid } else { ScrollView { grid } }
         }
-        .navigationTitle(name)
+        .purlScreen(name)
     }
 
     /// The level stops, apart from their scroll view (so the Mac render test can draw them).

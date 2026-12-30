@@ -35,7 +35,7 @@ struct StoreView: View {
                 .padding(16)
             }
         }
-        .navigationTitle(S.store)
+        .purlScreen(S.store)
         .task { app.shop.start() }
         .alert(S.storeThanks, isPresented: Binding(get: { shop.delivered != nil }, set: { if !$0 { shop.delivered = nil } })) {
             Button(S.ok) { shop.delivered = nil }

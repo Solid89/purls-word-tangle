@@ -85,12 +85,13 @@ struct RoundNav: View {
 struct TitlePlacard: View {
     let title: String
     var badge: String? = nil
+    var art = "title-placard"
     var body: some View {
         Text(title).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
             .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 44)
             .frame(maxWidth: .infinity, minHeight: badge == nil ? 56 : 84, alignment: badge == nil ? .center : .bottom)
             .padding(.bottom, badge == nil ? 0 : 10)
-            .background(Pic("title-placard", stretch: true) { Capsule().fill(Theme.cream) })
+            .background(Pic(art, stretch: true) { Capsule().fill(Theme.cream) })
             .overlay(alignment: .top) {
                 if let badge { Pic(badge).frame(width: 64, height: 64).offset(y: -26).accessibilityHidden(true) }
             }
@@ -99,20 +100,39 @@ struct TitlePlacard: View {
     }
 }
 
-/// The red round Home button (a white house on red felt, like the gear). Drawn here until the artwork arrives.
+/// The red round Home button (your felt art), top-left on every screen except Home itself.
 struct RedHomeButton: View {
     var size: CGFloat = 44
     let action: () -> Void
     var body: some View {
-        Button(action: action) {
-            ZStack {
-                Circle().fill(Color(red: 0.80, green: 0.13, blue: 0.16))
-                Circle().stroke(Theme.cream, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])).padding(4)
-                Image(systemName: "house.fill").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Theme.cream)
+        RoundNav(art: "nav-home", symbol: "house.fill", label: S.home, size: size, action: action)
+    }
+}
+
+/// Every screen's top row: the red Home button, the title on its placard, and the gear. No back arrows anywhere.
+struct PurlScreenModifier: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let title: String, gear: Bool, art: String
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack(spacing: 8) {
+                    RedHomeButton { app.home() }
+                    TitlePlacard(title: title, art: art)
+                    if gear { RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) } }
+                    else { Color.clear.frame(width: 44, height: 44) }
+                }
+                .frame(maxWidth: 820).padding(.horizontal, 12).padding(.vertical, 6)
             }
-            .frame(width: size, height: size)
-        }
-        .buttonStyle(SquashStyle()).accessibilityLabel(S.home)
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
+    }
+}
+
+extension View {
+    func purlScreen(_ title: String, gear: Bool = true, art: String = "title-placard") -> some View {
+        modifier(PurlScreenModifier(title: title, gear: gear, art: art))
     }
 }
 #endif

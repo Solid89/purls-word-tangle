@@ -17,7 +17,7 @@ struct DailyView: View {
                     ForEach(1...7, id: \.self) { d in
                         let past = d < p.ladderDay || (d == p.ladderDay && p.ladderClaimed)
                         VStack(spacing: 2) {
-                            Image(systemName: past ? "checkmark.circle.fill" : (d == 7 ? "gift.fill" : "circle")).font(.title3)
+                            ladderStep(d, past: past, current: d == p.ladderDay)
                             Text("\(d)").font(.system(.caption2, design: .rounded, weight: .bold))
                         }
                         .frame(maxWidth: .infinity).opacity(d == p.ladderDay ? 1 : 0.7)
@@ -30,6 +30,27 @@ struct DailyView: View {
             }
             .frame(maxWidth: .infinity).foregroundStyle(Theme.ink)
         }
+    }
+
+    /// One step of the ladder: a check coin when claimed, the red coin for today, a padlock coin ahead, the gift on day 7.
+    /// Each differs in shape or icon, not just colour.
+    @ViewBuilder func ladderStep(_ d: Int, past: Bool, current: Bool) -> some View {
+        if d == 7 && !past { Pic("daily-gift") { Image(systemName: "gift.fill").font(.title3) }.frame(width: 34, height: 34) }
+        else if past { Pic("coin-done") { Image(systemName: "checkmark.circle.fill").font(.title3) }.frame(width: 34, height: 34) }
+        else if current { Pic("coin-today") { Image(systemName: "circle.fill").font(.title3) }.frame(width: 38, height: 38) }
+        else { Pic("coin-locked") { Image(systemName: "lock.circle.fill").font(.title3) }.frame(width: 34, height: 34) }
+    }
+
+    /// Flame + rosette: the streak. The number is live text on the rosette.
+    func streakBadges(done: Bool) -> some View {
+        HStack(spacing: 6) {
+            Pic("daily-flame") { Image(systemName: "flame.fill").font(.title).foregroundStyle(Theme.stitch) }.frame(width: 34, height: 42)
+            ZStack {
+                Pic("daily-rosette") { Image(systemName: "rosette").font(.title) }.frame(width: 44, height: 50)
+                Text("\(app.profile.streak)").font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(y: -3)
+            }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(S.streak(app.profile.streak))
     }
 
     func prizeText() -> String {
@@ -53,8 +74,9 @@ struct DailyView: View {
         ZStack {
             Theme.teal.ignoresSafeArea()
             VStack(spacing: 18) {
-                StitchedCard {
-                    VStack(spacing: 10) {
+                ZStack(alignment: .topTrailing) {
+                  Pic("daily-card", stretch: true) { StitchedCard { Color.clear } }
+                  VStack(spacing: 10) {
                         if done && PicCache.has("purl-sleep") {
                             Pic("purl-sleep").frame(width: 170, height: 110)          // Purl asleep: today's puzzle is done, come back tomorrow
                                 .accessibilityHidden(true)
@@ -68,7 +90,8 @@ struct DailyView: View {
                         if done { Text(S.dailyDone).font(.system(.headline, design: .rounded)).multilineTextAlignment(.center) }
                         else { Button(S.dailyPlay) { app.go(secret == nil ? .dailyPlay : .dailySecret) }.buttonStyle(.borderedProminent).controlSize(.large) }
                     }
-                    .frame(maxWidth: .infinity).foregroundStyle(Theme.ink)
+                  .frame(maxWidth: .infinity).padding(.horizontal, 22).padding(.vertical, 26).foregroundStyle(Theme.ink)
+                  streakBadges(done: done).padding(10)
                 }
                 ladder
                 Spacer()
@@ -76,7 +99,7 @@ struct DailyView: View {
             .padding(20)
             .alert(S.ladderPopup, isPresented: Binding(get: { prize != nil }, set: { if !$0 { prize = nil } })) { Button(S.ok) { prize = nil } } message: { Text(prizeText()) }
         }
-        .navigationTitle(S.dailyTitle)
+        .purlScreen(S.dailyTitle, art: "daily-title")
     }
 }
 #endif

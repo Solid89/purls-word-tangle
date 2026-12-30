@@ -14,7 +14,7 @@ struct EventView: View {
                 else { StitchedCard { Text(S.eventNone).font(.system(.headline, design: .rounded)).foregroundStyle(Theme.ink) }.padding(16) }
             }
         }
-        .navigationTitle(S.eventTitle)
+        .purlScreen(S.eventTitle)
     }
 
     func content(_ plan: EventPlan) -> some View {

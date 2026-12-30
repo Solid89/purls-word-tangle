@@ -140,7 +140,7 @@ struct PuzzleBody: View {
 
     func topBar(_ lv: Level) -> some View {
         HStack {
-            Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
+            RedHomeButton { app.home() }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
             VStack(spacing: 0) {
                 Text(lv.title).font(.system(.title3, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)

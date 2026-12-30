@@ -107,7 +107,7 @@ struct MessagesView: View {
                 .padding(16)
             }
         }
-        .navigationTitle(S.secretTitle)
+        .purlScreen(S.secretTitle)
     }
 
     func hoop(_ i: Int) -> some View {
@@ -166,7 +166,7 @@ struct SecretBody: View {
         let p = model.puzzle
         VStack(spacing: 8) {
             HStack {
-                Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
+                RedHomeButton { app.home() }
                     .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
                 Text(p.m.message.title).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
                 ButtonsBalance(count: app.profile.buttons)
