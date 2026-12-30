@@ -34,6 +34,7 @@ struct HubView: View {
                 bottomBar
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(maxWidth: 760)      // iPad: keep the doors a sensible size, centred
         }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)

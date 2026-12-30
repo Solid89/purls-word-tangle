@@ -28,12 +28,22 @@ struct StitchedCard<Content: View>: View {
 }
 
 /// Immediate tap feedback: the button squashes the moment a finger lands. A tap that shows nothing is unacceptable.
+/// Menu buttons also make a very quiet tap sound; buttons that play their own sound (tiles, keys, actions) pass `quiet: false`.
 struct SquashStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
+    var quiet = true
+    func makeBody(configuration: Configuration) -> some View { SquashBody(configuration: configuration, quiet: quiet) }
+}
+
+private struct SquashBody: View {
+    let configuration: ButtonStyleConfiguration
+    let quiet: Bool
+    @Environment(AppModel.self) private var app
+    var body: some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .brightness(configuration.isPressed ? -0.06 : 0)      // darker, never whiter
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, down in if down && quiet { app.sfx(.tap, volume: 0.22) } }
     }
 }
 #endif

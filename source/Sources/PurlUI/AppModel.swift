@@ -48,9 +48,9 @@ public final class AppModel {
     private func persist() { store?.save(profile) }
 
     /// A sound effect, if the sound toggle is on.
-    @MainActor public func sfx(_ s: Sfx, index: Int = 0) {
+    @MainActor public func sfx(_ s: Sfx, index: Int = 0, volume: Float = 1) {
         #if canImport(AVFoundation)
-        audio.play(s, index: index, on: profile.settings.sound)
+        audio.play(s, index: index, volume: volume, on: profile.settings.sound)
         #endif
     }
 

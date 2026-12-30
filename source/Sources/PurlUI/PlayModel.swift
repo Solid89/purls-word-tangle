@@ -46,6 +46,13 @@ final class PlayModel {
     @MainActor func type(_ ch: Character) { let b = snap; app.update { session.type(ch, profile: &$0) }; hear(before: b) }
     @MainActor func tap(_ c: Cell) { let b = snap; app.update { session.tap(c, profile: &$0) }; if snap == b { app.sfx(.tap) }; hear(before: b) }
     @MainActor func stick(_ pair: String) { let b = snap; app.update { session.stick(pair, profile: &$0) }; hear(before: b) }
+    /// Arrow keys: step the selection to a neighbouring square.
+    @MainActor func move(_ dw: Int, _ di: Int) {
+        let rows = model.rows, s = puzzle.state.sel
+        var w = s.w + dw, i = s.i + di
+        w = max(0, min(rows.count - 1, w)); i = max(0, min(rows[w].count - 1, i))
+        tap(Cell(w, i))
+    }
     @MainActor func erase() { session.back(); app.sfx(.undo); run = 0 }
     @MainActor func undo() { session.undo(); app.sfx(.undo); run = 0 }
     @MainActor func hint() {

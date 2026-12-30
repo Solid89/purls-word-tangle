@@ -23,7 +23,7 @@ public final class SoundPlayer {
         #endif
     }
 
-    public func play(_ sfx: Sfx, index: Int = 0, on: Bool) {
+    public func play(_ sfx: Sfx, index: Int = 0, volume: Float = 1, on: Bool) {
         guard on else { return }
         prepare()
         let key = "\(sfx.rawValue)\(sfx == .put ? min(index, 9) : 0)"
@@ -31,7 +31,7 @@ public final class SoundPlayer {
         cache[key] = data
         live.removeAll { !$0.isPlaying }
         guard live.count < 8, let p = try? AVAudioPlayer(data: data) else { return }
-        p.prepareToPlay(); p.play(); live.append(p)
+        p.volume = volume; p.prepareToPlay(); p.play(); live.append(p)
     }
 
     /// Start, stop or switch the music to match the toggle. Fades so it never jumps.

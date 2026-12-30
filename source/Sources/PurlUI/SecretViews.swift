@@ -43,23 +43,45 @@ final class SecretModel {
         if let daily { app.update { dailyAward = $0.finishMessageDaily(daily, puzzle: puzzle) } }
         else { app.update { award = $0.finishMessage(index, puzzle: puzzle) } }
     }
-    func type(_ ch: Character) { puzzle.put(ch); settle() }
-    func select(_ c: Character) { puzzle.select(c) }
-    func erase() { puzzle.erase() }
-    func undo() { puzzle.undo() }
-    func hint() {
+    private var run = 0     // letters placed in a row: the notes climb the scale
+    @MainActor private func finishSound(_ wasWon: Bool) {
+        guard puzzle.state.won, !wasWon else { return }
+        app.sfx(.win)
+        if (award?.stars ?? 0) >= 3 { app.sfx(.rosette) }
+    }
+
+    @MainActor func type(_ ch: Character) {
+        let was = puzzle.state.won, before = puzzle.state.val
+        puzzle.put(ch); settle()
+        if puzzle.state.val != before { app.sfx(.put, index: run); run += 1 }
+        finishSound(was)
+    }
+    @MainActor func select(_ c: Character) { puzzle.select(c); app.sfx(.tap) }
+    @MainActor func erase() { puzzle.erase(); app.sfx(.undo); run = 0 }
+    @MainActor func undo() { puzzle.undo(); app.sfx(.undo); run = 0 }
+    @MainActor func hint() {
         guard !puzzle.state.won else { return }
         var spent = false
+        let was = puzzle.state.won
         app.update { spent = $0.useHint() }
         if !spent { outKind = .hint; outOf = true; return }
-        puzzle.hint(); settle()
+        puzzle.hint(); settle(); app.sfx(.hint); finishSound(was)
     }
-    func check() {
+    @MainActor func check() {
         guard !puzzle.state.won else { return }
         var spent = false
         app.update { spent = $0.useCheck() }
         if !spent { outKind = .check; outOf = true; return }
         puzzle.check()
+        app.sfx(puzzle.state.bad.isEmpty ? .good : .no)
+    }
+
+    /// Magic Keyboard: move the selection along the phrase (left/right or up/down step to the next or previous symbol).
+    @MainActor func step(_ d: Int) {
+        let order = puzzle.m.cells.map(\.c).reduce(into: [Character]()) { if !$0.contains($1) { $0.append($1) } }
+        guard !order.isEmpty else { return }
+        let i = order.firstIndex(of: puzzle.state.sel) ?? (d > 0 ? -1 : 0)
+        puzzle.select(order[((i + d) % order.count + order.count) % order.count])
     }
 }
 
@@ -133,7 +155,12 @@ struct SecretScreen: View {
 
 struct SecretBody: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var size = CGSize(width: 390, height: 800)
+    @FocusState private var typing: Bool
     let model: SecretModel
+
+    private var wide: Bool { size.width > 700 && size.width > size.height * 1.1 }
 
     var body: some View {
         let p = model.puzzle
@@ -146,14 +173,44 @@ struct SecretBody: View {
                 PauseMenu()
             }
             .foregroundStyle(Theme.cream)
-            ScrollView { phrase(p).padding(.vertical, 8) }
-            Text(p.state.message ?? S.msgTap).font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream).multilineTextAlignment(.center).frame(minHeight: 34)
-            if !p.state.won { SecretKeyboard(model: model); actions }
+            if wide {
+                HStack(alignment: .top, spacing: 18) {
+                    ScrollView { phrase(p).padding(.vertical, 8) }.frame(maxWidth: .infinity)
+                    VStack(spacing: 12) { hintLine(p); if !p.state.won { SecretKeyboard(model: model); actions } }.frame(maxWidth: 560)
+                }
+            } else {
+                ScrollView { phrase(p).padding(.vertical, 8) }
+                hintLine(p)
+                if !p.state.won { SecretKeyboard(model: model); actions }
+            }
         }
+        .frame(maxWidth: size.width > 700 && !wide ? 720 : .infinity)
         .padding(.horizontal, 8).padding(.vertical, 6)
+        .background(GeometryReader { g in Color.clear.onAppear { size = g.size }.onChange(of: g.size) { _, s in size = s } })
+        .focusable().focused($typing).onAppear { typing = true }
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down) { press in keyboard(press) }
         .overlay { if p.state.won { if model.daily == nil { HangItUp(model: model) { app.back() } } else { win } } }
         .overlay { if !app.profile.hasSeen(Seen.envelopeIntro) && !p.state.won { SecretIntro { app.update { $0.markSeen(Seen.envelopeIntro); $0.markSeen(Seen.iconKeyTutorial) } } } }
         .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.getMore) { app.go(.store) }; Button(S.ok, role: .cancel) {} } message: { Text(S.outBody) }
+    }
+
+    func hintLine(_ p: SecretPuzzle) -> some View {
+        Text(p.state.message ?? S.msgTap).font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream).multilineTextAlignment(.center).frame(minHeight: 34)
+    }
+
+    /// Magic Keyboard: letters type, Delete erases, arrows step between icons, Cmd-Z undoes.
+    func keyboard(_ press: KeyPress) -> KeyPress.Result {
+        guard !model.puzzle.state.won else { return .ignored }
+        switch press.key {
+        case .delete, .deleteForward: model.erase(); return .handled
+        case .leftArrow, .upArrow: model.step(-1); return .handled
+        case .rightArrow, .downArrow: model.step(1); return .handled
+        default: break
+        }
+        if press.modifiers.contains(.command) { if press.characters == "z" { model.undo(); return .handled }; return .ignored }
+        if let ch = press.characters.uppercased().first, ch.isLetter, ch.isASCII { model.type(ch); return .handled }
+        return .ignored
     }
 
     /// Cell numbers grouped into rows, then words, so words stay together when the phrase wraps.
@@ -198,14 +255,22 @@ struct SecretBody: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 6).fill(done ? Theme.gold.opacity(0.9) : Theme.cream)
                     if sel { RoundedRectangle(cornerRadius: 6).stroke(Theme.stitch, lineWidth: 3) }
-                    if let val, !shut { Text(String(val)).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink) }
+                    if let val, !shut {
+                        Text(String(val)).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink)
+                            .id(val).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
+                    }
                     if bad { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: 9, y: -10) }
                     if done { Image(systemName: "lock.fill").font(.system(size: 7)).foregroundStyle(Theme.ink.opacity(0.55)).offset(x: 9, y: 11) }
                 }
                 .frame(width: 26, height: 30)
+                .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: val)
             }
         }
-        .buttonStyle(SquashStyle())
+        .modifier(Shake(t: bad && !still ? 1 : 0))
+        .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: val)
+        .sensoryFeedback(.error, trigger: bad) { _, now in now }
+        .buttonStyle(SquashStyle(quiet: false))
         .accessibilityLabel("\(p.m.icon(c) ?? "symbol"), " + (shut ? "wrapped" : (val.map { String($0) } ?? "empty")) + (done ? ", set" : ""))
     }
 
@@ -253,7 +318,7 @@ struct SecretKeyboard: View {
                                 .background(RoundedRectangle(cornerRadius: 9).fill(off ? Theme.teal : Theme.cream))
                                 .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
                         }
-                        .buttonStyle(SquashStyle()).accessibilityLabel(String(ch) + (off ? ", already placed" : ""))
+                          .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(String(ch) + (off ? ", already placed" : ""))
                     }
                 }
             }

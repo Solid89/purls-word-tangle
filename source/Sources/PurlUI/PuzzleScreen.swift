@@ -6,7 +6,8 @@ import PurlCore
 struct BoardLayout {
     let width: CGFloat
     let rows: [Int]               // letters per row, bonus row last
-    var tile: CGFloat { min(52, (width - 8) / CGFloat((rows.max() ?? 5)) - 6) }
+    var cap: CGFloat = 52          // bigger squares on iPad
+    var tile: CGFloat { min(cap, (width - 8) / CGFloat((rows.max() ?? 5)) - 6) }
     var gap: CGFloat { 6 }
     var rowGap: CGFloat { max(16, tile * 0.55) }     // room for the yarn between rows
     var bonusGap: CGFloat { 22 }
@@ -72,29 +73,67 @@ struct PuzzleBody: View {
     @Environment(AppModel.self) private var app
     let play: PlayModel
     let world: Int, level: Int
+    @State private var size = CGSize(width: 390, height: 800)
+    @FocusState private var typing: Bool
+
+    /// iPad in landscape: the board on the left, the keys and buttons on the right (the approved iPad layout).
+    private var wide: Bool { size.width > 700 && size.width > size.height * 1.1 }
+    private var big: Bool { size.width > 700 }
 
     var body: some View {
         let lv = play.model.level
         VStack(spacing: 8) {
             topBar(lv)
-            GeometryReader { geo in
-                let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count))
-                ScrollView(.vertical, showsIndicators: false) {
-                    Board(play: play, layout: layout)
-                        .frame(width: geo.size.width, height: layout.height)
-                        .padding(.vertical, 6)
+            if wide {
+                HStack(alignment: .top, spacing: 18) {
+                    boardView.frame(maxWidth: .infinity)
+                    VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }.frame(maxWidth: 560)
                 }
+            } else {
+                boardView
+                message
+                if !play.session.isWon { pairsTray; Keyboard(play: play); actions }
             }
-            message
-            if !play.session.isWon { pairsTray; Keyboard(play: play); actions }
         }
+        .frame(maxWidth: big && !wide ? 720 : .infinity)
         .padding(.horizontal, 8).padding(.vertical, 6)
+        .background(GeometryReader { g in Color.clear.onAppear { size = g.size }.onChange(of: g.size) { _, s in size = s } })
+        .focusable().focused($typing).onAppear { typing = true }
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down) { press in keyboard(press) }
         .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
         .overlay { if !app.profile.hasSeen(Seen.worldsTutorial) && !play.session.isWon { WorldsTutorial { app.update { $0.markSeen(Seen.worldsTutorial) } } } }
         .alert(play.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { play.outOf != nil }, set: { if !$0 { play.outOf = nil } })) {
             Button(S.getMore) { play.outOf = nil; app.go(.store) }
             Button(S.ok, role: .cancel) { play.outOf = nil }
         } message: { Text(S.outBody) }
+    }
+
+    var boardView: some View {
+        GeometryReader { geo in
+            let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count), cap: big ? 84 : 52)
+            ScrollView(.vertical, showsIndicators: false) {
+                Board(play: play, layout: layout)
+                    .frame(width: geo.size.width, height: layout.height)
+                    .padding(.vertical, 6)
+            }
+        }
+    }
+
+    /// Magic Keyboard: letters type, Delete erases, arrows move between squares, Cmd-Z undoes.
+    func keyboard(_ press: KeyPress) -> KeyPress.Result {
+        guard !play.session.isWon else { return .ignored }
+        switch press.key {
+        case .delete, .deleteForward: play.erase(); return .handled
+        case .leftArrow: play.move(0, -1); return .handled
+        case .rightArrow: play.move(0, 1); return .handled
+        case .upArrow: play.move(-1, 0); return .handled
+        case .downArrow: play.move(1, 0); return .handled
+        default: break
+        }
+        if press.modifiers.contains(.command) { if press.characters == "z" { play.undo(); return .handled }; return .ignored }
+        if let ch = press.characters.uppercased().first, ch.isLetter, ch.isASCII { play.type(ch); return .handled }
+        return .ignored
     }
 
     func topBar(_ lv: Level) -> some View {
@@ -130,7 +169,7 @@ struct PuzzleBody: View {
                     Button { play.stick(s.pair) } label: {
                         Text(s.pair).font(.system(.headline, design: .rounded, weight: .heavy)).padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Capsule().fill(used ? Theme.deepTeal : Theme.cream)).foregroundStyle(used ? Theme.cream.opacity(0.5) : Theme.ink)
-                    }.buttonStyle(SquashStyle()).disabled(used)
+                    }.buttonStyle(SquashStyle(quiet: false)).disabled(used)
                 }
             }
         }
@@ -162,7 +201,7 @@ struct ActionButton: View {
             }
             .foregroundStyle(Theme.ink)
         }
-        .buttonStyle(SquashStyle()).accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
+        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
     }
 }
 
@@ -274,7 +313,7 @@ struct TileView: View {
             .frame(width: size, height: size)
             .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
         }
-        .buttonStyle(SquashStyle())
+        .buttonStyle(SquashStyle(quiet: false))
         .modifier(Shake(t: bad && !still ? 1 : 0))
         .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
@@ -310,7 +349,7 @@ struct Keyboard: View {
                                 .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
                                 .overlay { if spent.contains(ch) { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
                         }
-                        .buttonStyle(SquashStyle())
+                        .buttonStyle(SquashStyle(quiet: false))
                         .accessibilityLabel(String(ch) + (spent.contains(ch) ? ", all used" : ""))
                     }
                 }
