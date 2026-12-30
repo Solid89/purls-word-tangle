@@ -12,7 +12,7 @@ public final class SoundPlayer {
     private var tune = 0
     private var prepared = false
 
-    public init() {}
+    nonisolated public init() {}
 
     private func prepare() {
         guard !prepared else { return }
