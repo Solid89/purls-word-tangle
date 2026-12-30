@@ -90,6 +90,7 @@ struct PuzzleBody: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
         .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
+        .overlay { if !app.profile.hasSeen(Seen.worldsTutorial) && !play.session.isWon { WorldsTutorial { app.update { $0.markSeen(Seen.worldsTutorial) } } } }
         .alert(play.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { play.outOf != nil }, set: { if !$0 { play.outOf = nil } })) {
             Button(S.getMore) { play.outOf = nil; app.go(.store) }
             Button(S.ok, role: .cancel) { play.outOf = nil }

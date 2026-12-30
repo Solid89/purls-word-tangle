@@ -35,8 +35,7 @@ struct SettingsView: View {
                     RestoreCard()
                     #endif
                     info(S.howTitle, S.howBody)
-                    info(S.privacyTitle, S.privacyBody)
-                    info(S.purchaseTitle, S.purchaseBody)
+                    PoliciesCard()
                     Text(S.aboutLine).font(.system(.footnote, design: .rounded)).foregroundStyle(Theme.cream.opacity(0.85))
                 }
                 .padding(16)

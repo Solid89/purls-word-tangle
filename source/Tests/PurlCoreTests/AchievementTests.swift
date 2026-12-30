@@ -83,3 +83,15 @@ final class AchievementTests: XCTestCase {
 extension PuzzleState {
     static func testWin(early: Int, used: Int) -> PuzzleState { var s = PuzzleState(); s.won = true; s.early = early; s.used = used; return s }
 }
+
+final class SeenTests: XCTestCase {
+    func testTutorialsAreShownOnceAndOnlyKnownOnesStick() throws {
+        var p = Profile()
+        XCTAssertFalse(p.hasSeen(Seen.worldsTutorial))
+        p.markSeen(Seen.worldsTutorial); p.markSeen(Seen.worldsTutorial); p.markSeen("made-up")
+        XCTAssertTrue(p.hasSeen(Seen.worldsTutorial)); XCTAssertFalse(p.hasSeen(Seen.envelopeIntro))
+        XCTAssertEqual(p.stats.seen, [Seen.worldsTutorial])
+        let back = try JSONDecoder().decode(Profile.self, from: JSONEncoder().encode(p)).sanitized()
+        XCTAssertTrue(back.hasSeen(Seen.worldsTutorial))
+    }
+}

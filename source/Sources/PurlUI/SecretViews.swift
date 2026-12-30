@@ -151,7 +151,8 @@ struct SecretBody: View {
             if !p.state.won { SecretKeyboard(model: model); actions }
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
-        .overlay { if p.state.won { win } }
+        .overlay { if p.state.won { if model.daily == nil { HangItUp(model: model) { app.back() } } else { win } } }
+        .overlay { if !app.profile.hasSeen(Seen.envelopeIntro) && !p.state.won { SecretIntro { app.update { $0.markSeen(Seen.envelopeIntro); $0.markSeen(Seen.iconKeyTutorial) } } } }
         .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.getMore) { app.go(.store) }; Button(S.ok, role: .cancel) {} } message: { Text(S.outBody) }
     }
 

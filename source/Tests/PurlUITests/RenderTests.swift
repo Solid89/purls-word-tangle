@@ -51,6 +51,9 @@ final class RenderTests: XCTestCase {
         try render("achievements", NavigationStack { AchievementsView() }.environment(a), size: CGSize(width: 393, height: 1500))
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
         try render("event", NavigationStack { EventView() }.environment(a), size: size)
+        try render("guide-worlds", WorldsTutorial { }.environment(a), size: size)
+        try render("guide-envelope", SecretIntro { }.environment(a), size: size)
+        try render("guide-policies", ScrollView { PoliciesCard().padding() }.background(Theme.teal).environment(a), size: size)
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
         for (name, i) in [("secret-0", 2), ("secret-lines", 12)] {
             let b = AppModel(store: nil)

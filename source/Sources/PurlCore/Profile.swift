@@ -116,6 +116,7 @@ public struct Profile: Codable, Equatable, Sendable {
             st.dailies = max(0, min(r.dailies, 100_000)); st.unaided = max(0, min(r.unaided, 100_000))
             let known = Set(Achievements.all.map(\.id)); var seen = Set<String>()
             st.claimed = r.claimed.filter { known.contains($0) && seen.insert($0).inserted }
+            st.seen = r.seen.filter { Seen.all.contains($0) }
             s.statsRecord = st
         }
         if let r = store {

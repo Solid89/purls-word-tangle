@@ -19,6 +19,14 @@ public struct Achievement: Equatable, Sendable, Identifiable {
     public let payout: Payout
 }
 
+/// Tutorials and intros that are shown once. Each one can be skipped, and never comes back after it has been shown or skipped.
+public enum Seen {
+    public static let worldsTutorial = "tutorial-worlds"
+    public static let envelopeIntro = "intro-envelope"
+    public static let iconKeyTutorial = "tutorial-icon-key"
+    public static let all: Set<String> = [worldsTutorial, envelopeIntro, iconKeyTutorial]
+}
+
 /// Collectible numbers (see collectibles.json) used as payouts.
 enum Prize {
     static let spool = 0, rocket = 12, teddy = 17, gramophone = 18, golden = 19, sunflower = 22, gumball = 30
@@ -76,6 +84,7 @@ public struct StatsRecord: Codable, Equatable, Sendable {
     public var dailies = 0         // daily puzzles solved
     public var unaided = 0         // levels first finished with no hints
     public var claimed: [String] = []
+    public var seen: [String] = []      // tutorials and intros already shown (see `Seen`)
     public init() {}
 }
 
@@ -134,6 +143,9 @@ public extension Profile {
         var s = stats; s.claimed.append(id); stats = s
         return AchievementClaim(id: id, payout: pay, wasOwned: was)
     }
+
+    func hasSeen(_ id: String) -> Bool { stats.seen.contains(id) }
+    mutating func markSeen(_ id: String) { guard Seen.all.contains(id), !hasSeen(id) else { return }; var s = stats; s.seen.append(id); stats = s }
 
     /// Counters, called from the moments they happen.
     mutating func noteEarned(_ n: Int) { var s = stats; s.earned += max(0, n); stats = s }

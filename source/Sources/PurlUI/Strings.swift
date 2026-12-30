@@ -111,4 +111,19 @@ enum S {
     static func ladderDay(_ n: Int) -> String { t("ladder.day", "Day") + " \(n)" }
     static var ladderPopup: String { t("ladder.popup", "Daily bonus") }
     static var ladderMystery: String { t("ladder.mystery", "A surprise") }
+    static var skip: String { t("skip", "Skip") }
+    static var gotIt: String { t("gotIt", "Got it") }
+    static var tutClue: String { t("tut.clue", "The title is your clue") }
+    static var tutYarn: String { t("tut.yarn", "Yarn joins matching letters") }
+    static var tutFill: String { t("tut.fill", "Fill linked tiles and find the bonus word") }
+    static var tutPets: String { t("tut.pets", "Pets") }
+    static var keyFind: String { t("key.find", "Find the icon") }
+    static var keyTap: String { t("key.tap", "Tap its key") }
+    static var keyFills: String { t("key.fills", "Every match fills") }
+    static var introSealed: String { t("intro.sealed", "A secret message has arrived") }
+    static var introOpen: String { t("intro.open", "Open the envelope") }
+    static var introHoop: String { t("intro.hoop", "Stitch the message back together") }
+    static var introKey: String { t("intro.key", "Every icon stands for a letter") }
+    static var hangWall: String { t("hang.wall", "Your wall of hung messages") }
+    static var hangCaptions: [String] { [t("hang.0", "Your message is ready"), t("hang.1", "Purl lifts it up"), t("hang.2", "Hang it on the wall"), t("hang.3", "Well stitched!")] }
 }
