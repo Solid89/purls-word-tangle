@@ -360,6 +360,44 @@ struct TileView: View {
     }
 }
 
+/// One letter key: Kelly's felt key art, struck through when every square for the letter is solved.
+struct KeyCap: View {
+    let ch: Character
+    let off: Bool, spent: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            label
+        }
+        .buttonStyle(SquashStyle(quiet: false))
+        .accessibilityLabel(String(ch) + (spent ? ", all used" : ""))
+    }
+    private var label: some View {
+        Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
+            .frame(maxWidth: .infinity, minHeight: 42)
+            .background(back)
+            .foregroundStyle(off ? Theme.cream.opacity(0.8) : Theme.ink)
+            .overlay { if spent { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
+    }
+    private var back: some View {
+        Pic(off ? "key-used" : "key-normal") { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) }
+    }
+}
+
+/// The backspace key: clears the selected square.
+struct BackKey: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold))
+                .frame(maxWidth: .infinity, minHeight: 42)
+                .background(Pic("key-backspace") { RoundedRectangle(cornerRadius: 9).fill(Theme.gold) })
+                .foregroundStyle(Theme.ink)
+        }
+        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
+    }
+}
+
 /// On-screen keyboard. Letters with every square solved are struck through; Moonrock Mile offers only floating rocks.
 struct Keyboard: View {
     let play: PlayModel
@@ -371,26 +409,9 @@ struct Keyboard: View {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(Array(row), id: \.self) { ch in
-                        let off = !offered.contains(ch) || spent.contains(ch)
-                        Button { play.type(ch) } label: {
-                            Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
-                                .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(Pic(off ? "key-used" : "key-normal") { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) })
-                                .foregroundStyle(off ? Theme.cream.opacity(0.8) : Theme.ink)
-                                .overlay { if spent.contains(ch) { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
-                        }
-                        .buttonStyle(SquashStyle(quiet: false))
-                        .accessibilityLabel(String(ch) + (spent.contains(ch) ? ", all used" : ""))
+                        KeyCap(ch: ch, off: !offered.contains(ch) || spent.contains(ch), spent: spent.contains(ch)) { play.type(ch) }
                     }
-                    if row == rows.last {
-                        Button { play.erase() } label: {
-                            Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold))
-                                .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(Pic("key-backspace") { RoundedRectangle(cornerRadius: 9).fill(Theme.gold) })
-                                .foregroundStyle(Theme.ink)
-                        }
-                        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
-                    }
+                    if row == rows.last { BackKey { play.erase() } }
                 }
             }
         }

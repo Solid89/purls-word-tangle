@@ -11,7 +11,7 @@ struct HomeView: View {
     @State private var shopOpen = false
     private let content = Content.shared
     private let per = Profile.spacesPerRoom
-    static let hoopArt = ["hoop-flower", "hoop-heart", "hoop-paw", "hoop-star", "hoop-blank"]
+    static let hoopArt = ["hoop-blank"]
 
     var body: some View {
         ZStack {

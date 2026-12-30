@@ -45,8 +45,13 @@ struct MapView: View {
         let count = min(content.worlds.count, spots.count)
         let patch = min(s.width * 0.40, s.height * 0.22)
         return ZStack {
-            RoundedRectangle(cornerRadius: 28).fill(Theme.cream)
-            RoundedRectangle(cornerRadius: 22).stroke(Theme.stitch.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [7, 5])).padding(8)
+            Pic("map-board", stretch: true) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 28).fill(Theme.cream)
+                    RoundedRectangle(cornerRadius: 22).stroke(Theme.stitch.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [7, 5])).padding(8)
+                }
+            }
+            .frame(width: s.width, height: s.height)
             // the stitched path, patch to patch
             Path { p in
                 for i in 0..<count { i == 0 ? p.move(to: at(0, s)) : p.addLine(to: at(i, s)) }

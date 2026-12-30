@@ -8,10 +8,16 @@ import ImageIO
 /// if a file is ever missing, or on a platform without ImageIO, the `fallback` is drawn instead, so nothing is blank.
 struct Pic<Fallback: View>: View {
     let name: String
+    var stretch = false          // fill the frame instead of keeping the picture's proportions (backgrounds)
     @ViewBuilder var fallback: Fallback
+    init(_ name: String, stretch: Bool = false, @ViewBuilder fallback: () -> Fallback) {
+        self.name = name; self.stretch = stretch; self.fallback = fallback()
+    }
     var body: some View {
         #if canImport(ImageIO)
-        if let cg = PicCache.image(name) { Image(decorative: cg, scale: 1).resizable().scaledToFit() } else { fallback }
+        if let cg = PicCache.image(name) {
+            if stretch { Image(decorative: cg, scale: 1).resizable() } else { Image(decorative: cg, scale: 1).resizable().scaledToFit() }
+        } else { fallback }
         #else
         fallback
         #endif
@@ -19,7 +25,7 @@ struct Pic<Fallback: View>: View {
 }
 
 extension Pic where Fallback == EmptyView {
-    init(_ name: String) { self.name = name; self.fallback = EmptyView() }
+    init(_ name: String, stretch: Bool = false) { self.name = name; self.stretch = stretch; self.fallback = EmptyView() }
 }
 
 #if canImport(ImageIO)
