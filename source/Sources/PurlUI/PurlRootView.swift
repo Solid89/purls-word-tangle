@@ -39,7 +39,7 @@ public struct PurlRootView: View {
         .environment(model)
         .tint(Theme.stitch)
         #if canImport(UserNotifications)
-        .task { if model.profile.settings.reminders { Reminders.update(enabled: true) } }
+        .task { if model.profile.settings.reminders { Reminders.update(enabled: true) }; model.syncMusic() }
         #endif
     }
 }

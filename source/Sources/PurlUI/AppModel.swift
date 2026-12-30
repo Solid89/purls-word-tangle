@@ -23,6 +23,9 @@ public final class AppModel {
     public var profile: Profile
     public var path: [Route] = []
     private let store: ProfileStore?
+    #if canImport(AVFoundation)
+    @ObservationIgnored public let audio = SoundPlayer()
+    #endif
     #if canImport(StoreKit)
     /// StoreKit 2 wiring; made on first use.
     @ObservationIgnored public lazy var shop = StoreManager(app: self)
@@ -43,6 +46,20 @@ public final class AppModel {
     }
 
     private func persist() { store?.save(profile) }
+
+    /// A sound effect, if the sound toggle is on.
+    @MainActor public func sfx(_ s: Sfx, index: Int = 0) {
+        #if canImport(AVFoundation)
+        audio.play(s, index: index, on: profile.settings.sound)
+        #endif
+    }
+
+    /// Make the music match the toggle (called at start and whenever it changes).
+    @MainActor public func syncMusic() {
+        #if canImport(AVFoundation)
+        audio.music(on: profile.settings.music)
+        #endif
+    }
 
     public func go(_ r: Route) { path.append(r) }
     public func back() { if !path.isEmpty { path.removeLast() } }

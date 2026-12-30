@@ -22,7 +22,7 @@ struct SettingsView: View {
                     StitchedCard {
                         VStack(alignment: .leading, spacing: 12) {
                             toggle(S.sound, "speaker.wave.2.fill", \.sound)
-                            toggle(S.music, "music.note", \.music)
+                            toggle(S.music, "music.note", \.music) { _ in app.syncMusic() }
                             #if canImport(UserNotifications)
                             toggle(S.reminders, "bell.fill", \.reminders) { Reminders.update(enabled: $0) }
                             #else

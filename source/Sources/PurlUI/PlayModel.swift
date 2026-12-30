@@ -30,19 +30,35 @@ final class PlayModel {
     var puzzle: Puzzle { session.puzzle }
     var model: PuzzleModel { session.model }
 
-    func type(_ ch: Character) { app.update { session.type(ch, profile: &$0) } }
-    func tap(_ c: Cell) { app.update { session.tap(c, profile: &$0) } }
-    func stick(_ pair: String) { app.update { session.stick(pair, profile: &$0) } }
-    func erase() { session.back() }
-    func undo() { session.undo() }
-    func hint() {
+    private var run = 0     // letters set in a row, so the notes climb the scale
+
+    /// Plays what just happened: a note for a letter set, a thud for a wrong one, the win fanfare, the rosette chime.
+    @MainActor private func hear(before: (set: Int, bad: Int, won: Bool)) {
+        let s = puzzle.state, now = (set: s.val.count, bad: s.bad.count, won: s.won)
+        if now.won && !before.won {
+            app.sfx(.win)
+            if session.award?.rosette == true { app.sfx(.rosette) }
+        } else if now.bad > before.bad { run = 0; app.sfx(.no) }
+        else if now.set != before.set { app.sfx(.put, index: run); run += 1 }
+    }
+    private var snap: (set: Int, bad: Int, won: Bool) { let s = puzzle.state; return (s.val.count, s.bad.count, s.won) }
+
+    @MainActor func type(_ ch: Character) { let b = snap; app.update { session.type(ch, profile: &$0) }; hear(before: b) }
+    @MainActor func tap(_ c: Cell) { let b = snap; app.update { session.tap(c, profile: &$0) }; if snap == b { app.sfx(.tap) }; hear(before: b) }
+    @MainActor func stick(_ pair: String) { let b = snap; app.update { session.stick(pair, profile: &$0) }; hear(before: b) }
+    @MainActor func erase() { session.back(); app.sfx(.undo); run = 0 }
+    @MainActor func undo() { session.undo(); app.sfx(.undo); run = 0 }
+    @MainActor func hint() {
         var r = LevelSession.Help.notAvailable
+        let b = snap
         app.update { r = session.hint(profile: &$0) }
+        if r != .needsMore { app.sfx(.hint); if snap.won && !b.won { hear(before: (b.set, b.bad, false)) } }
         if r == .needsMore { outKind = .hint; outOf = r }
     }
-    func check() {
+    @MainActor func check() {
         var r = LevelSession.Help.notAvailable
         app.update { r = session.check(profile: &$0) }
+        if r != .needsMore { app.sfx(snap.bad > 0 ? .no : .good) }
         if r == .needsMore { outKind = .check; outOf = r }
     }
 }
