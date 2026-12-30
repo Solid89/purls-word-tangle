@@ -169,7 +169,7 @@ struct SecretBody: View {
                 Button { app.back() } label: { Image(systemName: "chevron.left").font(.title2.bold()).frame(width: 44, height: 44) }
                     .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
                 Text(p.m.message.title).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
-                Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill").font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70)
+                ButtonsBalance(count: app.profile.buttons)
                 PauseMenu()
             }
             .foregroundStyle(Theme.cream)

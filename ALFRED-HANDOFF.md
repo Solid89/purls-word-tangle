@@ -1,0 +1,37 @@
+# Handoff for Alfred (everything outside `ios/`)
+
+Written by Claude. Generated from the files in the repo on Dec 30; if it disagrees with the code, the code wins.
+
+## Where things are
+- Game logic and all screens are a Swift package in `source/`: `PurlCore` (rules, saves, store catalog; no UI) and `PurlUI` (SwiftUI screens).
+- `swift test` from `source/` runs the logic tests. UI files are guarded with `#if canImport(SwiftUI)`, so the Mac CI (`.github/workflows/purl-swift.yml`) is the only thing that compiles them.
+- You own `ios/` only. Please don't edit anything else; ask in Slack #purl instead.
+
+## Art, as named in `source/Sources/PurlUI/Resources/` (transparent PNGs, all drawn by Kelly and Drizzle)
+Each is loaded by name with `Pic("name")`, which draws a plain fallback if a file is missing. Collectibles `c-<id>` come from the asset catalog, not this list.
+
+- **Tiles, keys, buttons:** `button-check`, `button-coin`, `button-hint`, `button-undo`, `key-backspace`, `key-normal`, `key-used`, `tile-gold`, `tile-normal`, `tile-selected`, `tile-star`, `tile-wrapped`
+- **Ropes:** `rope-blue`, `rope-gold`, `rope-green`, `rope-knot`, `rope-orange`, `rope-pink`, `rope-purple`, `rope-red`, `rope-teal`
+- **Stars, path, nodes:** `node-bonus`, `node-current`, `node-done`, `node-locked`, `path-button`, `path-tile`, `star-empty`, `star-full`
+- **Map:** `map-board`, `map-compass`, `map-ribbon`, `patch-blue`, `patch-gold`, `patch-green`, `patch-locked`, `patch-pink`, `patch-purple`, `patch-teal`
+- **Home:** `home-room`, `hoop-blank`, `hoop-flower`, `hoop-heart`, `hoop-paw`, `hoop-star`, `pouf-yellow`, `purl-cheer`, `purl-placard`, `purl-rug`, `purl-sleep`, `shelf-unit`
+- **Hub icons:** `icon-daily`, `icon-home`, `icon-map`, `icon-worlds`
+
+## Store product IDs (`StoreCatalog` in `source/Sources/PurlCore/Store.swift`)
+Prefix every ID with `purl.wordtangle.`. Prices are the listed US prices only; the store shows local prices from StoreKit. Nothing is submitted or priced in App Store Connect yet; that is Kelvin's word.
+
+| ID | Name | Kind | Listed |
+|---|---|---|---|
+| `purl.wordtangle.buttons.500` | 500 Buttons | consumable | $0.99 |
+| `purl.wordtangle.buttons.1500` | 1,500 Buttons | consumable | $2.99 |
+| `purl.wordtangle.buttons.4000` | 4,000 Buttons | consumable | $5.99 |
+| `purl.wordtangle.hintscheck.10` | 10 Hints + 10 Checks | consumable | $1.99 |
+| `purl.wordtangle.starter` | Starter Bundle | non-consumable | $2.99 |
+| `purl.wordtangle.pack.seasonalhome` | Seasonal Home | non-consumable | $1.99 |
+| `purl.wordtangle.pack.outfits` | Purl Outfits | non-consumable | $1.99 |
+| `purl.wordtangle.supporter` | Cozy Supporter Bundle | non-consumable | $5.99 |
+
+Restore Purchases is on the Store and Settings screens. It restores the cosmetics and badges of the one-time products (buttons and hints are never given twice).
+
+## Not in the repo, on purpose
+Signing keys, passwords, the support email (added at submission), and anything about the people involved.

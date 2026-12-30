@@ -148,8 +148,7 @@ struct PuzzleBody: View {
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-            Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill")
-                .font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70).accessibilityLabel("\(S.buttons) \(app.profile.buttons)")
+            ButtonsBalance(count: app.profile.buttons)
             PauseMenu()
         }
         .foregroundStyle(Theme.cream)

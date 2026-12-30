@@ -52,4 +52,18 @@ struct StarPic: View {
             .frame(width: size, height: size)
     }
 }
+
+/// The buttons balance: Kelly's yellow button beside the number. The label always names it for VoiceOver.
+struct ButtonsBalance: View {
+    let count: Int
+    var body: some View {
+        HStack(spacing: 5) {
+            Pic("button-coin") { Image(systemName: "circle.grid.2x2.fill").foregroundStyle(Theme.gold) }.frame(width: 24, height: 24)
+            Text("\(count)").font(.system(.headline, design: .rounded, weight: .heavy))
+        }
+        .frame(minWidth: 70)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(S.buttons) \(count)")
+    }
+}
 #endif

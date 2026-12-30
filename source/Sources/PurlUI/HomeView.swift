@@ -45,7 +45,7 @@ struct HomeView: View {
                 Text(S.homeTitle).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink).offset(x: 22, y: 6)
             }
             .frame(maxWidth: .infinity)
-            Label("\(app.profile.buttons)", systemImage: "circle.grid.2x2.fill").font(.system(.headline, design: .rounded, weight: .heavy)).frame(minWidth: 70)
+            ButtonsBalance(count: app.profile.buttons)
         }
         .foregroundStyle(Theme.cream)
     }
