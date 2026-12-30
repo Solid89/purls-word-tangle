@@ -190,7 +190,7 @@ struct Board: View {
     }
 
     /// Matching letters in neighbouring rows are ALWAYS joined; the line is bolder once its letter is set.
-    func yarnPath(_ k: Link) -> Path {
+    func yarnPath(_ k: PurlCore.Link) -> Path {
         let t = layout.tile
         var path = Path()
         if k.side {
