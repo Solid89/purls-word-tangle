@@ -99,9 +99,19 @@ struct MapView: View {
                         .font(.system(.caption2, design: .rounded, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .padding(8)
-                .frame(maxHeight: .infinity, alignment: open ? .center : .bottom)       // locked: text sits under the padlock
+                .frame(maxHeight: .infinity, alignment: .center)
                 .foregroundStyle(Theme.cream)
                 .shadow(color: Theme.ink, radius: 1.5, x: 0, y: 1)                    // a dark edge keeps cream text readable on any patch
+                .opacity(open ? 1 : 0)                                                 // a closed patch shows its padlock; its label goes below it
+            }
+            .overlay(alignment: .bottom) {
+                if !open {
+                    VStack(spacing: 0) {
+                        Text(w.name).font(.system(.footnote, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(S.locked).font(.system(.caption2, design: .rounded, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.ink).offset(y: 32)                             // dark on the cream board, clear of the padlock
+                }
             }
             .frame(width: size, height: size * 0.78)
         }

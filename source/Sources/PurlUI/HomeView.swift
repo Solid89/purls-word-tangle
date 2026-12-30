@@ -11,12 +11,15 @@ struct HomeView: View {
     @State private var shopOpen = false
     private let content = Content.shared
     private let per = Profile.spacesPerRoom
+    /// `flat` draws the content without its scroll view, for the Mac render test (scroll views draw blank there).
+    let flat: Bool
+    init(flat: Bool = false) { self.flat = flat }
     static let hoopArt = ["hoop-flower", "hoop-heart", "hoop-paw", "hoop-star", "hoop-blank"]
 
     var body: some View {
         ZStack {
             Color(red: 0.55, green: 0.36, blue: 0.22).ignoresSafeArea()
-            ScrollView { page }
+            if flat { page } else { ScrollView { page } }
         }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)

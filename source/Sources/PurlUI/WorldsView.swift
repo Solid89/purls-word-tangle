@@ -50,13 +50,15 @@ struct WorldsView: View {
 struct LevelPathView: View {
     @Environment(AppModel.self) private var app
     let world: Int
+    let flat: Bool                      // draw without the scroll view, for the Mac render test
+    init(world: Int, flat: Bool = false) { self.world = world; self.flat = flat }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
 
     var body: some View {
         let name = Content.shared.worlds[world].name
         ZStack {
             Theme.teal.ignoresSafeArea()
-            ScrollView { grid }
+            if flat { grid } else { ScrollView { grid } }
         }
         .navigationTitle(name)
     }

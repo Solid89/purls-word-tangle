@@ -52,8 +52,8 @@ final class RenderTests: XCTestCase {
         let size = CGSize(width: 393, height: 852)
         try render("map", NavigationStack { MapView() }.environment(a), size: size)
         try render("map-ipad", NavigationStack { MapView() }.environment(a), size: CGSize(width: 820, height: 1180))
-        try render("home", ZStack { Color(red: 0.55, green: 0.36, blue: 0.22); HomeView().page }.environment(a), size: CGSize(width: 393, height: 1900))
-        try render("path-full", ZStack { Theme.teal; LevelPathView(world: 0).grid }.environment(a), size: size)
+        try render("home", ZStack { Color(red: 0.55, green: 0.36, blue: 0.22); HomeView(flat: true) }.environment(a), size: CGSize(width: 393, height: 1900))
+        try render("path-full", ZStack { Theme.teal; LevelPathView(world: 0, flat: true) }.environment(a), size: size)
     }
 
     func testMessagesDailyAndSecretRender() throws {
