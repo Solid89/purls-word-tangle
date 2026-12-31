@@ -869,7 +869,7 @@ class Component extends DCLogic {
   openNote(i) {
     const s = this.g(), N = NOTES[i], h = s.nheld, p = { i, val: {}, fixed: {}, used: 0, slip: false, sel: '', hist: [], bad: {}, msg: '', won: false, fx: { n: 0, hop: {}, pop: '' } }; if (!N) return;
     [...N.g].forEach((c) => { p.val[c] = c; }); if (s.notes[i]) Object.assign(p, { won: true, seen: true, shone: s.notes[i] }); else if (h && h.i === i) Object.assign(p, { val: { ...h.val, ...p.val }, fixed: h.fixed, used: h.used, slip: h.slip });
-    const left = this.nopen(p); p.sel = h && h.i === i && left.includes(h.sel) ? h.sel : [...left].find((c) => !p.val[c]) || left[0] || N.g[0]; this.up({ ...this.leave(s), np: p, screen: 'note', go: null }); if (!p.won && !left.length) this.later(() => this.endNote(i), 700);
+    const left = this.nopen(p); p.sel = [...left].find((c) => !p.val[c]) || left[0] || N.g[0]; // always the first square still to guess, also when a half-done message is opened again this.up({ ...this.leave(s), np: p, screen: 'note', go: null }); if (!p.won && !left.length) this.later(() => this.endNote(i), 700);
   }
   nput(ch, free) { // the letter goes under every one of the same symbol at once
     const s = this.g(), p = s.np; if (!p || p.won) return; const N = NOTES[p.i], on = this.nlock(p), sel = p.sel; if (on[sel] || on[ch] && !free && !N.r[sel] || p.val[sel] === ch && !free || N.w === 5 && !free && (ch === N.y[sel] || on[N.y[ch]])) return Sound.play('no');
