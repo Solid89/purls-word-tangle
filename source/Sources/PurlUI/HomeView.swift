@@ -90,15 +90,17 @@ struct HomeView: View {
     /// The two extra spaces that Moonlight opens; they are not shown until the player owns it.
     @ViewBuilder var moonCorner: some View {
         if app.profile.hasMoonlight {
-            StitchedCard(fill: Color(red: 0.30, green: 0.36, blue: 0.62), pad: 10) {
-                VStack(spacing: 8) {
-                    Text(S.moonCorner).font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
-                    HStack(spacing: 8) {
-                        ForEach(Profile.moonlightSpaces, id: \.self) { slot in space(slot).frame(maxWidth: 80) }
-                    }
+            VStack(spacing: 6) {
+                Text(S.moonCorner).font(.system(.subheadline, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
+                HStack(spacing: 8) {
+                    ForEach(Profile.moonlightSpaces, id: \.self) { slot in space(slot).frame(maxWidth: 80) }
                 }
-                .frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity).padding(.horizontal, 64).padding(.top, 40).padding(.bottom, 22)
+            .background(Pic("moon-placard", stretch: true) { Color(red: 0.30, green: 0.36, blue: 0.62).clipShape(RoundedRectangle(cornerRadius: 16)) })
+            .overlay(alignment: .leading) { Pic("moon-curtain").frame(width: 46, height: 78).offset(x: -4, y: 4).accessibilityHidden(true) }
+            .overlay(alignment: .trailing) { Pic("moon-curtain").frame(width: 46, height: 78).scaleEffect(x: -1).offset(x: 4, y: 4).accessibilityHidden(true) }
+            .overlay(alignment: .top) { Pic("moon-lantern").frame(width: 34, height: 44).offset(x: 70, y: -14).accessibilityHidden(true) }
         }
     }
 
