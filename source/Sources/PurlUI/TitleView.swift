@@ -15,7 +15,7 @@ struct TitleView: View {
                     Spacer(minLength: 8)
                     ZStack {
                         Pic("title-cloud", stretch: true) { Capsule().fill(Theme.cream) }
-                        Text(S.gameTitle).font(.system(size: 34, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink)
+                        Text(S.gameTitle).font(.system(size: 34, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
                             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
                             .padding(.leading, w * 0.26).padding(.trailing, w * 0.12).padding(.vertical, 12)
                     }
