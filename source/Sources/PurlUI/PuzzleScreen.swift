@@ -89,8 +89,9 @@ struct PuzzleBody: View {
             if wide {
                 HStack(alignment: .top, spacing: 18) {
                     boardView.frame(maxWidth: .infinity)
-                    ScrollView(.vertical, showsIndicators: false) {      // on a short iPhone screen the right side can scroll
-                        VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }
+                    ViewThatFits(in: .vertical) {                          // scrolls only when a short iPhone screen needs it
+                        rightColumn
+                        ScrollView(.vertical, showsIndicators: false) { rightColumn }
                     }
                     .frame(maxWidth: big ? 560 : 430)
                 }
@@ -113,6 +114,10 @@ struct PuzzleBody: View {
                 OutOfCard(hint: play.outKind == .hint, more: { play.outOf = nil; app.go(.store) }, close: { play.outOf = nil })
             }
         }
+    }
+
+    var rightColumn: some View {
+        VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }
     }
 
     var boardView: some View {
