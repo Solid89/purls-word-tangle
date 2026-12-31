@@ -32,6 +32,31 @@ struct DailyView: View {
         }
     }
 
+    /// Today's puzzle on the quilted card (its calendar badge is part of the art, top-right). The card keeps its own
+    /// proportions so the badge is never stretched; the words are live text.
+    func card(done: Bool, secret: MessageDailyPlan?, title: String, hint: String, plan: DailyPlan) -> some View {
+        Pic("daily-card") { StitchedCard { Color.clear.frame(height: 220) } }
+            .frame(maxWidth: .infinity)
+            .overlay {
+                VStack(spacing: 4) {
+                    if done {
+                        if PicCache.has("purl-sleep") { Pic("purl-sleep").frame(width: 100, height: 64).accessibilityHidden(true) }   // asleep: back tomorrow
+                        Text(S.dailyDone).font(.system(.subheadline, design: .rounded, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    } else {
+                        Text(title).font(.system(.title3, design: .rounded, weight: .heavy)).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(hint).font(.system(.footnote, design: .rounded)).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    HStack(spacing: 8) {
+                        streakBadges(done: done)
+                        Text(S.streak(app.profile.streak)).font(.system(.subheadline, design: .rounded, weight: .bold))
+                    }
+                    if !done { Button(S.dailyPlay) { app.go(secret == nil ? .dailyPlay : .dailySecret) }.buttonStyle(.borderedProminent).controlSize(.regular) }
+                }
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 30).padding(.top, 58).padding(.bottom, 20)
+            }
+    }
+
     /// One step of the ladder: a check coin when claimed, the red coin for today, a padlock coin ahead, the gift on day 7.
     /// Each differs in shape or icon, not just colour.
     @ViewBuilder func ladderStep(_ d: Int, past: Bool, current: Bool) -> some View {
@@ -74,25 +99,7 @@ struct DailyView: View {
         ZStack {
             Theme.teal.ignoresSafeArea()
             VStack(spacing: 18) {
-                ZStack(alignment: .topTrailing) {
-                  Pic("daily-card", stretch: true) { StitchedCard { Color.clear } }
-                  VStack(spacing: 10) {
-                        if done && PicCache.has("purl-sleep") {
-                            Pic("purl-sleep").frame(width: 170, height: 110)          // Purl asleep: today's puzzle is done, come back tomorrow
-                                .accessibilityHidden(true)
-                        } else {
-                            Image(systemName: done ? "checkmark.seal.fill" : (secret == nil ? "calendar" : "envelope.open.fill")).font(.system(size: 44)).foregroundStyle(Theme.stitch)
-                        }
-                        Text(title).font(.system(.title2, design: .rounded, weight: .heavy))
-                        Text(hint).font(.system(.subheadline, design: .rounded))
-                        if secret == nil && plan.away { Text(S.dailyAway).font(.system(.footnote, design: .rounded)).multilineTextAlignment(.center) }
-                        Text(S.streak(app.profile.streak)).font(.system(.headline, design: .rounded, weight: .bold))
-                        if done { Text(S.dailyDone).font(.system(.headline, design: .rounded)).multilineTextAlignment(.center) }
-                        else { Button(S.dailyPlay) { app.go(secret == nil ? .dailyPlay : .dailySecret) }.buttonStyle(.borderedProminent).controlSize(.large) }
-                    }
-                  .frame(maxWidth: .infinity).padding(.horizontal, 22).padding(.vertical, 26).foregroundStyle(Theme.ink)
-                  streakBadges(done: done).padding(10)
-                }
+                card(done: done, secret: secret, title: title, hint: hint, plan: plan)
                 ladder
                 Spacer()
             }
