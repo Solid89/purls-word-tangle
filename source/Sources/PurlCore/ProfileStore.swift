@@ -20,12 +20,18 @@ public final class ProfileStore {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 
-    /// Load the save: the file, else the backup, else iCloud, else a new profile. Always sanitised.
+    /// Load the save. This device's copy (file, else backup) is merged with the iCloud copy so progress made on another
+    /// device is picked up and nothing is lost (see `ProfileMerge`). With neither, a new profile. Always sanitised.
     public func load() -> Profile {
-        for data in [try? Data(contentsOf: file), try? Data(contentsOf: backup), cloud?.fetch()] {
-            if let data, let p = try? JSONDecoder().decode(Profile.self, from: data) { return p.sanitized() }
+        func decode(_ d: Data?) -> Profile? { d.flatMap { try? JSONDecoder().decode(Profile.self, from: $0) } }
+        let local = decode(try? Data(contentsOf: file)) ?? decode(try? Data(contentsOf: backup))
+        let remote = decode(cloud?.fetch())
+        switch (local, remote) {
+        case let (l?, r?): return ProfileMerge.merge(l, r).sanitized()
+        case let (l?, nil): return l.sanitized()
+        case let (nil, r?): return r.sanitized()
+        default: return Profile()
         }
-        return Profile()
     }
 
     /// Save atomically; the previous good file becomes the backup. Returns false if the disk write failed.

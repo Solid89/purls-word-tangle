@@ -35,3 +35,8 @@ Restore Purchases is on the Store and Settings screens. It restores the cosmetic
 
 ## Not in the repo, on purpose
 Signing keys, passwords, the support email (added at submission), and anything about the people involved.
+
+## iCloud save sync (for the Xcode project in `ios/`)
+- The app mirrors the save to **iCloud Key-Value** (`NSUbiquitousKeyValueStore`, key `purl.profile.v2`, a few KB). Merging is in `PurlCore/ProfileMerge.swift`: counters keep the higher value, collections are unions, settings follow the newest save. Nothing is ever lowered or lost.
+- **Needed in the app target:** the *iCloud* capability with **Key-value storage** (entitlement `com.apple.developer.ubiquity-kvstore-identifier`, value `$(TeamIdentifierPrefix)$(CFBundleIdentifier)`). Without it the game still works and saves locally; it just doesn't sync.
+- Test on two devices signed into the same iCloud account (TestFlight): play on one, open on the other.

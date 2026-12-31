@@ -33,6 +33,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public var settings = Settings()
     public var statsRecord: StatsRecord?         // lifetime counters and claimed achievements (nil until needed)
     public var store: StoreRecord?               // purchases (nil until the first one, so older saves still load)
+    public var stamp: Double?                    // when this copy was last saved (for iCloud merging; nil in older saves)
 
     public struct Settings: Codable, Equatable, Sendable {
         public var music = true

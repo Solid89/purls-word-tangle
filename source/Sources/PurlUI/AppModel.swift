@@ -23,6 +23,7 @@ public final class AppModel {
     public var profile: Profile
     public var path: [Route] = []
     private let store: ProfileStore?
+    @ObservationIgnored private var cloudWatch: NSObjectProtocol?
     #if canImport(AVFoundation)
     @ObservationIgnored public let audio = SoundPlayer()
     #endif
@@ -37,6 +38,18 @@ public final class AppModel {
         p.newDay(date: DayClock.dateString())
         profile = p
         persist()
+        if let cloud = store?.cloud as? ICloudMirror {
+            cloudWatch = cloud.observe { [weak self] in self?.mergeFromCloud() }
+        }
+    }
+
+    /// Another device uploaded a copy: merge it in (never losing progress) and save the result.
+    public func mergeFromCloud() {
+        guard let data = store?.cloud?.fetch(), let remote = try? JSONDecoder().decode(Profile.self, from: data) else { return }
+        let merged = ProfileMerge.merge(profile, remote.sanitized()).sanitized()
+        guard merged != profile else { return }
+        profile = merged
+        persist()
     }
 
     /// Change the profile and save it.
@@ -45,7 +58,7 @@ public final class AppModel {
         persist()
     }
 
-    private func persist() { store?.save(profile) }
+    private func persist() { profile.stamp = Date().timeIntervalSince1970; store?.save(profile) }
 
     /// A sound effect, if the sound toggle is on.
     @MainActor public func sfx(_ s: Sfx, index: Int = 0, volume: Float = 1) {
@@ -68,7 +81,7 @@ public final class AppModel {
     /// The standard save folder for the app.
     public static func defaultStore() -> ProfileStore? {
         guard let base = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
-        return ProfileStore(folder: base.appendingPathComponent("Purl", isDirectory: true))
+        return ProfileStore(folder: base.appendingPathComponent("Purl", isDirectory: true), cloud: ICloudMirror())
     }
 }
 #endif
