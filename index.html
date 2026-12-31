@@ -271,6 +271,32 @@ button.tool:active{transform:translateY(3px)}
 button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 6px #1b2a3a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
+
+/* the title page, hub and red Home button in front of the game */
+#front{position:absolute;inset:0;z-index:60;background:#1C4F5B;display:none;font-family:'Baloo 2','Trebuchet MS',sans-serif;color:#3D1F0E;overflow:hidden}
+#front .fp{position:absolute;inset:0;flex-direction:column;align-items:center;display:none;padding:34px 16px 22px;box-sizing:border-box}
+#front img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+#front button{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;transition:transform .08s}
+#front button:active,#fRed:active{transform:scale(.94)}
+#fTitle{justify-content:center;gap:14px}
+.f-cloud{position:relative;width:min(100%,380px)}.f-cloud img{width:100%;display:block}
+.f-cloud h1{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;line-height:1.05;font-weight:800;padding:0 9% 0 27%}
+.f-purl{width:min(62%,240px)}.f-play{width:min(64%,250px)}.f-play img{width:100%;display:block}
+.f-yp,.f-yt{position:absolute;bottom:14px;width:92px}.f-yp{left:12px}.f-yt{right:12px}
+.f-spark{position:absolute;top:64px;right:24px;width:40px}
+#fHub{gap:12px}
+.f-plaque{margin-top:46px;background:#FAEBD1;border-radius:26px;padding:6px 22px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.f-plaque::after{content:"";position:absolute;inset:5px;border:2px dashed #DB5C45;border-radius:21px;pointer-events:none}
+.f-plaque h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;position:relative}
+.f-doors{display:flex;gap:6px;width:100%;max-width:400px;justify-content:center;align-items:flex-start;margin-top:8px}
+.f-door{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#front .f-door,#front .f-bar button{color:#FAEBD1}
+.f-door img{width:100%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.f-door b{font-size:21px;line-height:1.05;font-weight:800}.f-door small{font-size:14px;font-weight:600;opacity:.9;line-height:1.1}
+.f-hubpurl{width:min(46%,180px);margin-top:auto;margin-bottom:6px}
+.f-bar{display:flex;gap:10px;width:100%;max-width:400px}.f-bar button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:0;color:#FAEBD1;font-weight:800;font-size:15px}.f-bar img{width:46px;height:46px;object-fit:contain}
+.f-round{position:absolute;width:48px;height:48px;z-index:61;display:flex;align-items:center;justify-content:center}.f-round img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#fRed{left:12px;top:40px;z-index:55;display:none;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+.f-gear{right:14px;top:38px}
 </style>
 </head>
 <body>
@@ -385,5 +411,6 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 <div class="nv" data-head="1" style="position: absolute; will-change: transform; left: 14px; bottom: 30px; width: 362px; display: flex; gap: 10px"><button type="button" onClick="{{goMap}}"  style="border: 0; background: transparent; color: #3D1F0E; cursor: pointer; position: relative; flex: 1 1 0; height: 60px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 17px; font-weight: 800"><img decoding="sync" src="{{a.nav}}" alt="" draggable="false" style="display: block; pointer-events: none; position: absolute; left: -8px; top: -6px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; object-fit: fill; pointer-events: none;" ><img decoding="sync" src="{{a.map}}" alt="" draggable="false" style="display: block; pointer-events: none; position: relative; width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(60,30,10,.4))" ><span style="position: relative">Map</span></button><button type="button" onClick="{{goHome}}"  style="border: 0; background: transparent; color: #3D1F0E; cursor: pointer; position: relative; flex: 1 1 0; height: 60px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 17px; font-weight: 800"><img decoding="sync" src="{{a.nav}}" alt="" draggable="false" style="display: block; pointer-events: none; position: absolute; left: -8px; top: -6px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; object-fit: fill; pointer-events: none;" ><img decoding="sync" src="{{a.home}}" alt="" draggable="false" style="display: block; pointer-events: none; position: relative; width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(60,30,10,.4))" ><span style="position: relative">Home</span></button><button type="button" onClick="{{goDaily}}"  style="border: 0; background: transparent; color: #3D1F0E; cursor: pointer; position: relative; flex: 1 1 0; height: 60px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 17px; font-weight: 800"><img decoding="sync" src="{{a.navon}}" alt="" draggable="false" style="display: block; pointer-events: none; position: absolute; left: -8px; top: -6px; width: calc(100% + 16px); height: calc(100% + 16px); max-width: none; object-fit: fill; pointer-events: none;" ><img decoding="sync" src="{{a.gift}}" alt="" draggable="false" style="display: block; pointer-events: none; position: relative; width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(60,30,10,.4))" ><span style="position: relative">Daily</span></button></div></sc-if></div>
 </template>
 <script src="game.js"></script>
+<script src="front.js"></script>
 </body>
 </html>
