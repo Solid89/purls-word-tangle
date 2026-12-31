@@ -6,10 +6,17 @@ import PurlCore
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
 
-    private func toggle(_ title: String, _ symbol: String, _ keyPath: WritableKeyPath<Profile.Settings, Bool>, then: ((Bool) -> Void)? = nil) -> some View {
-        Toggle(isOn: Binding(get: { app.profile.settings[keyPath: keyPath] },
+    private func toggle(_ title: String, _ symbol: String, _ keyPath: WritableKeyPath<Profile.Settings, Bool>, art: String? = nil, then: ((Bool) -> Void)? = nil) -> some View {
+        let on = app.profile.settings[keyPath: keyPath]
+        return Toggle(isOn: Binding(get: { app.profile.settings[keyPath: keyPath] },
                              set: { v in app.update { $0.settings[keyPath: keyPath] = v }; then?(v) })) {
-            Label(title, systemImage: symbol).font(.system(.headline, design: .rounded, weight: .bold))
+            Label {
+                Text(title)
+            } icon: {
+                if let art { Pic(art + (on ? "-on" : "-off")) { Image(systemName: symbol) }.frame(width: 34, height: 34) }   // round felt icon; the slash shows "off"
+                else { Image(systemName: symbol) }
+            }
+            .font(.system(.headline, design: .rounded, weight: .bold))
         }
         .tint(Theme.stitch)
     }
@@ -21,8 +28,8 @@ struct SettingsView: View {
                 VStack(spacing: 14) {
                     StitchedCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            toggle(S.sound, "speaker.wave.2.fill", \.sound)
-                            toggle(S.music, "music.note", \.music) { _ in app.syncMusic() }
+                            toggle(S.sound, "speaker.wave.2.fill", \.sound, art: "nav-sound")
+                            toggle(S.music, "music.note", \.music, art: "nav-music") { _ in app.syncMusic() }
                             #if canImport(UserNotifications)
                             toggle(S.reminders, "bell.fill", \.reminders) { Reminders.refresh(enabled: $0, profile: app.profile) }
                             #else
