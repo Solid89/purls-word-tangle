@@ -22,7 +22,7 @@ struct EventView: View {
         return VStack(spacing: 12) {
             StitchedCard {
                 VStack(spacing: 6) {
-                    Image(systemName: done >= 5 ? "checkmark.seal.fill" : "sparkles").font(.system(size: 40)).foregroundStyle(Theme.stitch)
+                    PurlPose("scarf", height: 96)
                     Text(plan.event.name).font(.system(.title, design: .rounded, weight: .heavy))
                     Text(S.eventLevels(done)).font(.system(.headline, design: .rounded))
                     Text(Content.shared.collectibles[plan.event.prize].name).font(.system(.subheadline, design: .rounded))

@@ -40,7 +40,7 @@ struct DailyView: View {
             .overlay {
                 VStack(spacing: 4) {
                     if done {
-                        if PicCache.has("purl-sleep") { Pic("purl-sleep").frame(width: 100, height: 64).accessibilityHidden(true) }   // asleep: back tomorrow
+                        PurlPose(PicCache.has("pose-window") ? "window" : "neutral", height: 78)     // Purl at her window: back tomorrow
                         Text(S.dailyDone).font(.system(.subheadline, design: .rounded, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     } else {
                         Text(title).font(.system(.title3, design: .rounded, weight: .heavy)).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)

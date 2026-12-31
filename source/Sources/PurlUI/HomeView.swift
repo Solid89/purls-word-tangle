@@ -132,7 +132,8 @@ struct HomeView: View {
             if PicCache.has("purl-rug") {
                 HStack(alignment: .bottom) {
                     Pic("shelf-unit").frame(width: 78).padding(.trailing, 6)
-                    Pic("purl-rug").frame(maxWidth: 240)
+                    if PicCache.has("pose-basket") { PurlPose("basket", height: 150).frame(maxWidth: 240) }
+                    else { Pic("purl-rug").frame(maxWidth: 240) }
                     Pic("pouf-yellow").frame(width: 70).padding(.leading, 4)
                 }
                 .padding(.horizontal, 12).padding(.top, 70).padding(.bottom, 12)

@@ -135,4 +135,42 @@ extension View {
         modifier(PurlScreenModifier(title: title, gear: gear, art: art))
     }
 }
+
+/// Purl in one of her poses (neutral, wave, think, happy, sad, surprised, yarn, basket, window, scarf). Falls back to the
+/// drawn stand-in if the art is missing. Poses are still pictures; nothing is baked into them.
+struct PurlPose: View {
+    let pose: String
+    var height: CGFloat = 100
+    init(_ pose: String, height: CGFloat = 100) { self.pose = pose; self.height = height }
+    var body: some View {
+        Pic("pose-" + pose) { PurlStandIn().scaleEffect(height / 130) }
+            .frame(height: height).accessibilityHidden(true)
+    }
+}
+
+/// "Out of hints / checks": a small card with Purl instead of a system alert.
+struct OutOfCard: View {
+    let hint: Bool
+    let more: () -> Void
+    let close: () -> Void
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45).ignoresSafeArea().onTapGesture(perform: close)
+            StitchedCard(radius: 24) {
+                VStack(spacing: 10) {
+                    PurlPose(hint ? "sad" : "think", height: 96)
+                    Text(hint ? S.outOfHints : S.outOfChecks).font(.system(.title3, design: .rounded, weight: .heavy))
+                    Text(S.outBody).font(.system(.subheadline, design: .rounded)).multilineTextAlignment(.center)
+                    HStack(spacing: 12) {
+                        Button(S.ok, action: close).buttonStyle(.bordered)
+                        Button(S.getMore, action: more).buttonStyle(.borderedProminent)
+                    }
+                }
+                .foregroundStyle(Theme.ink).frame(maxWidth: 300)
+            }
+            .padding(24)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
 #endif

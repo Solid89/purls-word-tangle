@@ -105,10 +105,11 @@ struct PuzzleBody: View {
         .onKeyPress(phases: .down) { press in keyboard(press) }
         .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
         .overlay { if !app.profile.hasSeen(Seen.worldsTutorial) && !play.session.isWon { WorldsTutorial { app.update { $0.markSeen(Seen.worldsTutorial) } } } }
-        .alert(play.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { play.outOf != nil }, set: { if !$0 { play.outOf = nil } })) {
-            Button(S.getMore) { play.outOf = nil; app.go(.store) }
-            Button(S.ok, role: .cancel) { play.outOf = nil }
-        } message: { Text(S.outBody) }
+        .overlay {
+            if play.outOf != nil {
+                OutOfCard(hint: play.outKind == .hint, more: { play.outOf = nil; app.go(.store) }, close: { play.outOf = nil })
+            }
+        }
     }
 
     var boardView: some View {
@@ -432,7 +433,7 @@ struct WinCard: View {
             Color.black.opacity(0.45).ignoresSafeArea()
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
-                    PurlStandIn(cheer: true).scaleEffect(0.7).frame(height: 84)
+                    PurlPose(a?.rosette == true ? "surprised" : "happy", height: 96)
                     Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
                     Pic("rope-knot").frame(width: 44, height: 44).accessibilityHidden(true)           // the thread tied off: the level is finished
                     HStack(spacing: 6) {
