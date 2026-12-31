@@ -93,6 +93,17 @@ public final class AppModel {
     public func back() { if !path.isEmpty { path.removeLast() } }
     public func home() { path.removeAll() }
 
+    /// The model to start the app with. Launch with the argument `-purlShowcase` (Xcode scheme or `xcrun simctl launch`) to
+    /// get a ready-made mid-game demo save for screenshots; it lives in memory only and never touches the real save.
+    public static func forLaunch() -> AppModel {
+        if ProcessInfo.processInfo.arguments.contains("-purlShowcase") {
+            let m = AppModel(store: nil)
+            m.update { $0 = Profile.showcase() }
+            return m
+        }
+        return AppModel(store: defaultStore())
+    }
+
     /// The standard save folder for the app.
     public static func defaultStore() -> ProfileStore? {
         guard let base = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
