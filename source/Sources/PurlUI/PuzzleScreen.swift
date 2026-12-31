@@ -78,8 +78,8 @@ struct PuzzleBody: View {
     @State private var size = CGSize(width: 390, height: 800)
     @FocusState private var typing: Bool
 
-    /// iPad in landscape: the board on the left, the keys and buttons on the right (the approved iPad layout).
-    private var wide: Bool { size.width > 700 && size.width > size.height * 1.1 }
+    /// Landscape (iPad, and now iPhone too): the board on the left, the keys and buttons on the right (the approved iPad layout).
+    private var wide: Bool { size.width > size.height * 1.1 }
     private var big: Bool { size.width > 700 }
 
     var body: some View {
@@ -89,7 +89,10 @@ struct PuzzleBody: View {
             if wide {
                 HStack(alignment: .top, spacing: 18) {
                     boardView.frame(maxWidth: .infinity)
-                    VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }.frame(maxWidth: 560)
+                    ScrollView(.vertical, showsIndicators: false) {      // on a short iPhone screen the right side can scroll
+                        VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }
+                    }
+                    .frame(maxWidth: big ? 560 : 430)
                 }
             } else {
                 boardView
@@ -114,7 +117,7 @@ struct PuzzleBody: View {
 
     var boardView: some View {
         GeometryReader { geo in
-            let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count), cap: big ? 84 : 52)
+            let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count), cap: big ? 84 : (wide ? 40 : 52))
             ScrollView(.vertical, showsIndicators: false) {
                 Board(play: play, layout: layout)
                     .frame(width: geo.size.width, height: layout.height)
