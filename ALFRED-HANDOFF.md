@@ -18,18 +18,18 @@ Each is loaded by name with `Pic("name")`, which draws a plain fallback if a fil
 - **Hub icons:** `icon-daily`, `icon-home`, `icon-map`, `icon-worlds`
 
 ## Store product IDs (`StoreCatalog` in `source/Sources/PurlCore/Store.swift`)
-Prefix every ID with `purl.wordtangle.`. Prices are the listed US prices only; the store shows local prices from StoreKit. Nothing is submitted or priced in App Store Connect yet; that is Kelvin's word.
+Prefix every ID with `com.gettribune.purl.`. Prices are the listed US prices only; the store shows local prices from StoreKit. Nothing is submitted or priced in App Store Connect yet; that is Kelvin's word.
 
 | ID | Name | Kind | Listed |
 |---|---|---|---|
-| `purl.wordtangle.buttons.500` | 500 Buttons | consumable | $0.99 |
-| `purl.wordtangle.buttons.1500` | 1,500 Buttons | consumable | $2.99 |
-| `purl.wordtangle.buttons.4000` | 4,000 Buttons | consumable | $5.99 |
-| `purl.wordtangle.hintscheck.10` | 10 Hints + 10 Checks | consumable | $1.99 |
-| `purl.wordtangle.starter` | Starter Bundle | non-consumable | $2.99 |
-| `purl.wordtangle.pack.seasonalhome` | Seasonal Home | non-consumable | $1.99 |
-| `purl.wordtangle.pack.outfits` | Purl Outfits | non-consumable | $1.99 |
-| `purl.wordtangle.supporter` | Cozy Supporter Bundle | non-consumable | $5.99 |
+| `com.gettribune.purl.buttons.500` | 500 Buttons | consumable | $0.99 |
+| `com.gettribune.purl.buttons.1500` | 1,500 Buttons | consumable | $2.99 |
+| `com.gettribune.purl.buttons.4000` | 4,000 Buttons | consumable | $5.99 |
+| `com.gettribune.purl.hintscheck.10` | 10 Hints + 10 Checks | consumable | $1.99 |
+| `com.gettribune.purl.starter` | Starter Bundle | non-consumable | $2.99 |
+| `com.gettribune.purl.pack.seasonalhome` | Seasonal Home | non-consumable | $1.99 |
+| `com.gettribune.purl.pack.outfits` | Purl Outfits | non-consumable | $1.99 |
+| `com.gettribune.purl.supporter` | Cozy Supporter Bundle | non-consumable | $5.99 |
 
 Restore Purchases is on the Store and Settings screens. It restores the cosmetics and badges of the one-time products (buttons and hints are never given twice).
 

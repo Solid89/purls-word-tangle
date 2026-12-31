@@ -42,11 +42,11 @@ final class ProfileMergeTests: XCTestCase {
     }
     func testPurchasesAndAchievementsUnion() {
         var a = phone(), b = ipad()
-        a.purchases.entitlements = ["purl.wordtangle.pack.outfits"]; a.purchases.handled = ["t1"]
-        b.purchases.entitlements = ["purl.wordtangle.supporter"]; b.purchases.handled = ["t2"]
+        a.purchases.entitlements = ["com.gettribune.purl.pack.outfits"]; a.purchases.handled = ["t1"]
+        b.purchases.entitlements = ["com.gettribune.purl.supporter"]; b.purchases.handled = ["t2"]
         a.stats.claimed = ["x"]; b.stats.claimed = ["y"]; a.stats.earned = 40; b.stats.earned = 10
         let m = ProfileMerge.merge(a, b)
-        XCTAssertEqual(Set(m.purchases.entitlements), ["purl.wordtangle.pack.outfits", "purl.wordtangle.supporter"])
+        XCTAssertEqual(Set(m.purchases.entitlements), ["com.gettribune.purl.pack.outfits", "com.gettribune.purl.supporter"])
         XCTAssertEqual(Set(m.purchases.handled), ["t1", "t2"])
         XCTAssertEqual(Set(m.stats.claimed), ["x", "y"]); XCTAssertEqual(m.stats.earned, 40)
     }

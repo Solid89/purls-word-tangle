@@ -25,7 +25,7 @@ public enum Entitlement {
 }
 
 public enum StoreCatalog {
-    public static let prefix = "purl.wordtangle."
+    public static let prefix = "com.gettribune.purl."
     public static let all: [StoreProduct] = [
         .init(id: prefix + "buttons.500", name: "500 Buttons", blurb: "A little pile of buttons.", kind: .consumable, usd: "$0.99", buttons: 500, hints: 0, checks: 0, entitlements: []),
         .init(id: prefix + "buttons.1500", name: "1,500 Buttons", blurb: "A good handful.", kind: .consumable, usd: "$2.99", buttons: 1500, hints: 0, checks: 0, entitlements: []),
