@@ -38,8 +38,9 @@ final class RenderTests: XCTestCase {
             try render(name, NavigationStack { PuzzleScreen(app: a, world: w, level: lv) }.environment(a), size: CGSize(width: 393, height: 852))
         }
         let l = AppModel(store: nil)
-        l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20] }
+        l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial) }
         try render("puzzle-landscape", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 852, height: 393))
+        try render("puzzle-landscape-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 1180, height: 820))
     }
 
     /// The title page, the Daily screen (done and not done) and Settings, to look at the new art.
