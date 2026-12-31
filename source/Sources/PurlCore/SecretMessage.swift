@@ -178,13 +178,8 @@ public struct SecretPuzzle: Sendable {
         let start = from.flatMap { order.firstIndex(of: $0) } ?? 0
         let ring = (Array(order[start...]) + Array(order[..<start])).filter { left.contains($0) }
         if from == nil {
-            // start on the symbol that appears most often among the empty ones
-            let empties = left.filter { state.val[$0] == nil }
-            let best = Set(empties).max { a, b in
-                let ca = left.filter { $0 == a }.count, cb = left.filter { $0 == b }.count
-                return ca == cb ? (order.firstIndex(of: a)! > order.firstIndex(of: b)!) : ca < cb
-            }
-            state.sel = best ?? left[0]
+            // start on the first empty square in reading order (the first letter of the sentence still to solve)
+            state.sel = left.first { state.val[$0] == nil } ?? left[0]
         } else {
             state.sel = ring.first { state.val[$0] == nil } ?? (left.contains(state.sel) ? state.sel : (ring.first ?? state.sel))
         }

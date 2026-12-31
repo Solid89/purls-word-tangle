@@ -147,4 +147,14 @@ final class MessageDailyTests: XCTestCase {
         XCTAssertEqual(p.messages, before)                       // the story message's own state is untouched
         XCTAssertNil(p.finishMessageDaily(plan, puzzle: pz))     // pays once
     }
+
+    func testEveryMessageStartsOnItsFirstOpenSquare() {
+        for (i, m) in Content.shared.messages.enumerated() {
+            let p = SecretPuzzle(m)
+            let open: [Character] = p.open()
+            let empty: [Character] = open.filter { p.state.val[$0] == nil }
+            let expected: Character = empty.first ?? open.first ?? p.state.sel
+            XCTAssertEqual(p.state.sel, expected, "message \(i)")
+        }
+    }
 }
