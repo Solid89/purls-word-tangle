@@ -3,7 +3,7 @@ import Foundation
 /// What the game reports to Game Center. Game Center **mirrors** the in-game achievements (they stay as designed) and
 /// ranks three leaderboards. IDs here must match what is created in App Store Connect (listed in ALFRED-HANDOFF.md).
 public enum GameCenterPlan {
-    public static let prefix = "purl.wordtangle"
+    public static let prefix = "com.gettribune.purl"
     public static func achievementID(_ id: String) -> String { "\(prefix).ach.\(id)" }
 
     public enum Board: String, CaseIterable, Sendable {

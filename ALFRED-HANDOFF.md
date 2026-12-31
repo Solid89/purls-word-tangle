@@ -44,8 +44,8 @@ Signing keys, passwords, the support email (added at submission), and anything a
 ## Game Center (App Store Connect + Xcode)
 - **Capability:** add *Game Center* to the app target (entitlement `com.apple.developer.game-center`). The game signs in quietly and never waits on it; if the player is signed out nothing is shown.
 - **Leaderboards (3, all classic, score format Integer, sort High to Low, best score):**
-  - `purl.wordtangle.lb.totalstars` — Total stars
-  - `purl.wordtangle.lb.beststreak` — Longest daily streak
-  - `purl.wordtangle.lb.levels` — Levels completed
-- **Achievements (29):** one per in-game achievement, ID `purl.wordtangle.ach.<id>`, percentage-based (0–100). The in-game list, titles and goals are in `source/Sources/PurlCore/Achievements.swift`; the ids are: first-stitch, bonus-first, rosette-collector, rosette-royalty, secret-keeper, full-wall, every-message, woolly-hollow-done, seven-worlds, star-stitcher, perfect-quilt, three-days, week-of-purl, home-sweet-home, decorator, no-help-needed, winter-week, hundred-rosettes, every-rosette, perfect-world, perfect-everything, thirty-days, hundred-dailies, year-of-seasons, button-jar, big-spender, full-house, collector, unaided. Titles and descriptions can be copied from that file; points and art are your call.
+  - `com.gettribune.purl.lb.totalstars` — Total stars
+  - `com.gettribune.purl.lb.beststreak` — Longest daily streak
+  - `com.gettribune.purl.lb.levels` — Levels completed
+- **Achievements (29):** one per in-game achievement, ID `com.gettribune.purl.ach.<id>`, percentage-based (0–100). The in-game list, titles and goals are in `source/Sources/PurlCore/Achievements.swift`; the ids are: first-stitch, bonus-first, rosette-collector, rosette-royalty, secret-keeper, full-wall, every-message, woolly-hollow-done, seven-worlds, star-stitcher, perfect-quilt, three-days, week-of-purl, home-sweet-home, decorator, no-help-needed, winter-week, hundred-rosettes, every-rosette, perfect-world, perfect-everything, thirty-days, hundred-dailies, year-of-seasons, button-jar, big-spender, full-house, collector, unaided. Titles and descriptions can be copied from that file; points and art are your call.
 - Reporting rules (`PurlCore/GameCenterPlan.swift`, tested): an achievement is reported as soon as it is *reached* (not when its prize is claimed); only new or higher values are ever sent.

@@ -6,7 +6,7 @@ final class GameCenterPlanTests: XCTestCase {
         let r = GameCenterPlan.report(for: Profile())
         XCTAssertEqual(r.achievements.count, Achievements.all.count)
         XCTAssertEqual(Set(r.achievements.keys).count, 29)
-        XCTAssertTrue(r.achievements.keys.allSatisfy { $0.hasPrefix("purl.wordtangle.ach.") })
+        XCTAssertTrue(r.achievements.keys.allSatisfy { $0.hasPrefix("com.gettribune.purl.ach.") })
         XCTAssertTrue(r.achievements.values.allSatisfy { $0 == 0 || $0 <= 100 })
     }
     func testPercentAndScores() {
@@ -30,6 +30,6 @@ final class GameCenterPlanTests: XCTestCase {
     }
     func testBoardIDsAreThePublishedOnes() {
         XCTAssertEqual(GameCenterPlan.Board.allCases.map(\.id),
-                       ["purl.wordtangle.lb.totalstars", "purl.wordtangle.lb.beststreak", "purl.wordtangle.lb.levels"])
+                       ["com.gettribune.purl.lb.totalstars", "com.gettribune.purl.lb.beststreak", "com.gettribune.purl.lb.levels"])
     }
 }

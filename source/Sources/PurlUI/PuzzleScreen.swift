@@ -309,6 +309,7 @@ struct TileView: View {
     let cell: Cell
     let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var still
+    @State private var pop = false      // the little bounce when a square locks in (a ripple along the word)
 
     var body: some View {
         let p = play.puzzle, m = play.model
@@ -346,7 +347,15 @@ struct TileView: View {
         .buttonStyle(SquashStyle(quiet: false))
         .modifier(Shake(t: bad && !still ? 1 : 0))
         .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
+        .scaleEffect(pop ? 1.14 : 1)
+        .onChange(of: locked) { _, now in
+            guard now, !still else { return }
+            let wait = Double(cell.i) * 0.06                                   // each square a beat after the one before it
+            withAnimation(.spring(response: 0.22, dampingFraction: 0.4).delay(wait)) { pop = true }
+            Task { try? await Task.sleep(nanoseconds: UInt64((wait + 0.2) * 1_000_000_000)); withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { pop = false } }
+        }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
+        .sensoryFeedback(.success, trigger: locked) { _, now in now && cell.i == 0 }     // one buzz per word, not one per square
         .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
     }
@@ -439,6 +448,7 @@ struct WinCard: View {
         let stars = play.session.puzzle.state.stars
         ZStack {
             Color.black.opacity(0.45).ignoresSafeArea()
+            if a?.rosette == true && !still { Burst().offset(y: -120) }                       // buttons burst out for a rosette
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
                     PurlPose(a?.rosette == true ? "surprised" : "happy", height: 96)
