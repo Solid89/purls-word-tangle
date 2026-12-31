@@ -38,6 +38,7 @@ public struct PurlRootView: View {
         }
         .environment(model)
         .tint(Theme.stitch)
+        .task { model.startGameCenter() }
         #if canImport(UserNotifications)
         .task { if model.profile.settings.reminders { Reminders.refresh(enabled: true, profile: model.profile) }; model.syncMusic() }
         .onChange(of: model.profile.lastDaily) { _, _ in if model.profile.settings.reminders { Reminders.refresh(enabled: true, profile: model.profile) } }

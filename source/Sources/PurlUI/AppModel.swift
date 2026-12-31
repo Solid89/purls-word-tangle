@@ -27,6 +27,9 @@ public final class AppModel {
     #if canImport(AVFoundation)
     @ObservationIgnored public let audio = SoundPlayer()
     #endif
+    #if canImport(GameKit)
+    @ObservationIgnored private let gameCenter = GameCenterManager()
+    #endif
     #if canImport(StoreKit)
     /// StoreKit 2 wiring; made on first use.
     @ObservationIgnored public lazy var shop = StoreManager(app: self)
@@ -58,7 +61,19 @@ public final class AppModel {
         persist()
     }
 
-    private func persist() { profile.stamp = Date().timeIntervalSince1970; store?.save(profile) }
+    private func persist() {
+        profile.stamp = Date().timeIntervalSince1970; store?.save(profile)
+        #if canImport(GameKit)
+        if store != nil { gameCenter.submit(profile) }     // only new or higher values are sent
+        #endif
+    }
+
+    /// Sign in to Game Center (quietly) once the game is on screen.
+    @MainActor public func startGameCenter() {
+        #if canImport(GameKit)
+        gameCenter.start()
+        #endif
+    }
 
     /// A sound effect, if the sound toggle is on.
     @MainActor public func sfx(_ s: Sfx, index: Int = 0, volume: Float = 1) {
