@@ -5,6 +5,7 @@ import PurlCore
 /// The one view the app hosts:  `PurlRootView(model: AppModel(store: AppModel.defaultStore()))`.
 public struct PurlRootView: View {
     @State private var model: AppModel
+    @State private var onTitle = true
     public init(model: AppModel) { _model = State(initialValue: model) }
 
     public var body: some View {
@@ -36,6 +37,7 @@ public struct PurlRootView: View {
                     }
                 }
         }
+        .overlay { if onTitle { TitleView { withAnimation(.easeOut(duration: 0.25)) { onTitle = false } }.transition(.opacity) } }
         .environment(model)
         .tint(Theme.stitch)
         .task { model.startGameCenter() }

@@ -92,6 +92,8 @@ enum S {
     static var privacyBody: String { t("privacy.body", "Purl works fully offline. There is no account, no ads and no tracking. Your progress stays on your device, with optional iCloud sync between your own devices. Reminders are local notifications only.") }
     static var purchaseTitle: String { t("purchase.title", "Purchases") }
     static var purchaseBody: String { t("purchase.body", "Every world, level, message and daily puzzle is free. Purchases are optional, one-time and handled by Apple. There are no subscriptions. Refunds are handled by Apple.") }
+    static var gameTitle: String { t("game.title", "Purl's Word Tangle") }
+    static var play: String { t("play", "Play") }
     static var aboutLine: String { t("about.line", "Purl's Word Tangle") }
     static var pause: String { t("pause", "Pause") }
     static var resume: String { t("resume", "Resume") }

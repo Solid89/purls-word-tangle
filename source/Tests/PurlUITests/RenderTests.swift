@@ -39,6 +39,16 @@ final class RenderTests: XCTestCase {
         }
     }
 
+    /// The title page, the Daily screen (done and not done) and Settings, to look at the new art.
+    func testTitleDailyAndSettingsRender() throws {
+        let a = AppModel(store: nil)
+        a.update { p in p.streak = 4; p.best = 6; p.ladderDay = 3; p.ladderClaimed = true; p.buttons = 300 }
+        let size = CGSize(width: 393, height: 852)
+        try render("title", TitleView { }.environment(a), size: size)
+        try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
+        try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
+    }
+
     /// The Map, Home and level path with a mid-game save, so the art on them can be looked at (scroll views draw blank in a render,
     /// so these draw the content inside them).
     func testMapHomeAndLevelPathRender() throws {
