@@ -2,6 +2,9 @@
 
 Prepared Dec 31, 2026. Nothing here is uploaded or submitted; App Store Connect work is Kelvin's word.
 
+## `APP-STORE-LISTING-FINAL.md`
+The listing copy with Kelly's Dec 31 rulings applied (copy only; the approved original in `design-assets/` is untouched).
+
 ## `PrivacyInfo.xcprivacy` (for Alfred: add to the app target)
 Apple requires a privacy manifest. This one says: no tracking, no tracking domains, **no data collected**, and one
 "required reason" API, **UserDefaults (reason CA92.1: the app's own settings and Game Center report state)**.
@@ -18,7 +21,7 @@ The code uses UserDefaults in `GameCenterManager.swift` only. If a new library o
 
 ## Policy text vs the build (Kelly's file `design-assets/POLICIES.md` is untouched)
 - It already covers local progress with optional iCloud sync, local notifications, Apple-handled purchases and no third-party analytics.
-- **Not mentioned:** **Game Center.** Suggested one-line addition for the privacy section: "Game Center: if you are signed in to Game Center, your
+- **Game Center line, ruled Dec 31:** added to the in-app copy (`Policies.md`); **`design-assets/POLICIES.md` still needs the same line (Kelly's file).** The line: "Game Center: if you are signed in to Game Center, your
   achievements and scores are shared with Apple's Game Center under your Game Center profile. You can turn this off in iOS Settings."
   (Whenever Kelly rules, I re-sync the in-app copy `Policies.md`, as before.)
 - The support email is still to be added at submission.

@@ -10,6 +10,7 @@ Purl's Word Tangle is designed to be played fully offline. We do not collect, se
 - **No third-party analytics** beyond Apple's built-in crash reports and App Store Connect statistics, which Apple provides to us in aggregate.
 - **Notifications are local.** Daily reminders are scheduled on your device only; we never send push notifications and never see them.
 - **Purchases** are processed by Apple through the App Store. We never see your payment details.
+- **Game Center:** if you are signed in to Game Center, your achievements and scores are shared with Apple's Game Center under your Game Center profile. You can turn this off in iOS Settings.
 - **Children:** the game contains no chat, no user-generated content sharing, and no data collection.
 
 ## Purchase Policy
