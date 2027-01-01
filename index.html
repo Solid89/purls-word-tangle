@@ -298,25 +298,36 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #fRed{left:12px;top:40px;z-index:55;display:none;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 .f-gear{right:14px;top:38px}
 
-/* intro screens: loading and main page (same layout as the Swift app, from Kelly's mockup) */
+/* intro screens: loading and main page (same layout as the Swift app, from Kelly's new felt mockup; all words are live text) */
 #front .fx{container-type:size;overflow:hidden;padding:0;display:none}
 #front .fk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(543px,100cqw,calc(100cqh*1086/1448));height:auto;max-width:none}
 #front .fs{position:absolute;inset:0;--sw:min(100cqw,calc(100cqh*.463))}
-#front .pc{position:absolute;top:calc(var(--y)*100%);width:calc(var(--w)*var(--sw));height:auto;max-width:none;transform:translate(-50%,-50%) rotate(var(--r,0deg));filter:drop-shadow(0 calc(var(--sw)*.016) calc(var(--sw)*.02) rgba(0,0,0,.6))}
-#front .pc.hh{height:calc(var(--h)*var(--sw))}
+#front .pc{position:absolute;top:calc(var(--y)*100%);width:calc(var(--w)*var(--sw));height:auto;max-width:none;transform:translate(-50%,-50%) rotate(var(--r,0deg));filter:drop-shadow(0 calc(var(--sw)*.014) calc(var(--sw)*.018) rgba(0,0,0,.55))}
 #front .pc.s{left:calc(50% - var(--sw)/2 + var(--x)*var(--sw))}
 #front .pc.l{left:calc(var(--x)*var(--sw))}
 #front .pc.r{left:calc(100% - var(--x)*var(--sw))}
-#front .f-ltxt{position:absolute;left:50%;top:calc(var(--y)*100%);transform:translate(-50%,-50%);width:calc(var(--sw)*.84);text-align:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.06);line-height:1.1;text-shadow:0 2px 3px rgba(0,0,0,.45)}
-#front .f-say{font-weight:600;font-size:calc(var(--sw)*.048)}
-#front .f-bar2{position:absolute;left:50%;top:calc(var(--y)*100%);transform:translate(-50%,-50%);width:calc(var(--sw)*.84);height:calc(var(--sw)*.08);border-radius:999px;background:rgba(0,0,0,.3);border:calc(var(--sw)*.006) dashed rgba(250,235,209,.55);box-sizing:border-box;box-shadow:0 3px 4px rgba(0,0,0,.3)}
-#front .f-bar2 i{position:absolute;left:3%;top:7%;height:86%;width:0;border-radius:999px;background:url(img/p-rope-h.webp) repeat-x left center/auto 100%;box-shadow:0 2px 3px rgba(0,0,0,.4);animation:fFill 1.8s ease-in-out forwards}
-#front .f-bar2 img{position:absolute;top:50%;width:calc(var(--sw)*.17);height:auto;max-width:none;margin-top:calc(var(--sw)*-.055);left:calc(3% - var(--sw)*.075);animation:fBall 1.8s ease-in-out forwards;filter:drop-shadow(0 calc(var(--sw)*.012) calc(var(--sw)*.015) rgba(0,0,0,.5))}
-@keyframes fFill{to{width:94%}}@keyframes fBall{to{left:calc(97% - var(--sw)*.075)}}
-@media (prefers-reduced-motion:reduce){#front .f-bar2 i{animation:none!important;width:94%}#front .f-bar2 img{animation:none!important;left:calc(97% - var(--sw)*.075)}}
-#front .f-play2{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.02) calc(var(--sw)*.022) rgba(0,0,0,.6))}
-#front .f-play2 img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#front .f-play2 img.pw{left:23%;top:15%;width:54%;height:70%;object-fit:contain}
+#front .pl{aspect-ratio:648/470;container-type:inline-size}
+#front .pl>img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+#front .pl>img.d{width:auto;height:auto}
+#front .t1{position:absolute;inset:0;margin:0;font-weight:800;line-height:1;white-space:nowrap;-webkit-text-stroke:.35cqw rgba(60,30,10,.22);paint-order:stroke fill}
+#front .t1 span{position:absolute;display:block;text-align:center;text-shadow:0 .8cqw 0 rgba(60,30,10,.28)}
+#front .t1 .a{left:17%;width:62%;top:10.5cqw;font-size:18.5cqw;color:#1B857D;font-style:italic;transform:rotate(-3deg)}
+#front .t1 .b{left:13%;width:72%;top:29cqw;font-size:26cqw;display:flex!important;justify-content:space-between;letter-spacing:0}
+#front .t1 .b i{font-style:normal}
+#front .t1 .b i:nth-child(1){color:#E0641E}#front .t1 .b i:nth-child(2){color:#E5A120}#front .t1 .b i:nth-child(3){color:#EE7A6C}#front .t1 .b i:nth-child(4){color:#188A80}
+#front .t1 .c{left:25%;width:44%;top:49.5cqw;font-size:12.5cqw;color:#1B857D;letter-spacing:.05em}
+#front .f-ltxt{position:absolute;left:50%;top:calc(var(--y)*100%);transform:translate(-50%,-50%);width:calc(var(--sw)*.84);text-align:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.06);line-height:1.1;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+#front .f-say{font-size:calc(var(--sw)*.048);font-weight:700}
+#front .f-tray{position:absolute;left:50%;top:calc(var(--y)*100%);transform:translate(-50%,-50%);width:calc(var(--sw)*.8);aspect-ratio:655/84;filter:drop-shadow(0 calc(var(--sw)*.012) calc(var(--sw)*.014) rgba(0,0,0,.5))}
+#front .f-tray>img{position:absolute;left:0;top:0;width:100%;height:100%}
+#front .f-tray i{position:absolute;left:3.36%;top:21.4%;height:48.8%;width:6.1%;border-radius:999px;background:url(img/h-fill.webp) left center/auto 100% repeat-x;animation:fFill 1.8s ease-in-out forwards}
+#front .f-tray .yb{left:2.7%;top:-13.1%;width:27.6%;height:auto;animation:fBall 1.8s ease-in-out forwards;filter:drop-shadow(0 calc(var(--sw)*.01) calc(var(--sw)*.012) rgba(0,0,0,.5))}
+@keyframes fFill{to{width:84.4%}}@keyframes fBall{to{left:81.1%}}
+@media (prefers-reduced-motion:reduce){#front .f-tray i{animation:none!important;width:84.4%}#front .f-tray .yb{animation:none!important;left:81.1%}}
+#front .f-play2{position:absolute;left:50%;top:87.8%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.02) calc(var(--sw)*.022) rgba(0,0,0,.6));border:0;background:none;padding:0;cursor:pointer}
+#front .f-play2>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#front .f-play2 .pw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.13);text-shadow:0 .04em 0 rgba(90,20,10,.45)}
+#front .f-play2 .pw::before{content:"";display:inline-block;border-left:.62em solid #FAEBD1;border-top:.4em solid transparent;border-bottom:.4em solid transparent;margin-right:.22em}
 #front .f-play2:active{transform:translate(-50%,-50%) scale(.95)}
 </style>
 </head>

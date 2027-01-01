@@ -18,11 +18,11 @@ struct LoadingView: View {
             let sw = lay.sw
             ZStack {
                 Text(S.loading).font(.system(size: max(17, sw * 0.06), weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1).position(lay.pt(0.5, 0.755))
-                YarnBar(value: progress ?? p).frame(width: sw * 0.84, height: max(20, sw * 0.08)).position(lay.pt(0.5, 0.80))
-                Text(saying).font(.system(size: max(14, sw * 0.048), weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream)
-                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1).multilineTextAlignment(.center).lineLimit(2)
-                    .frame(width: sw * 0.84).position(lay.pt(0.5, 0.85))
+                    .shadow(color: .black.opacity(0.5), radius: 2, y: 1).position(lay.pt(0.5, 0.835))
+                TrayBar(value: progress ?? p).frame(width: sw * 0.8, height: sw * 0.8 * 84 / 655).position(lay.pt(0.5, 0.878))
+                Text(saying).font(.system(size: max(14, sw * 0.048), weight: .bold, design: .rounded)).foregroundStyle(Theme.cream)
+                    .shadow(color: .black.opacity(0.5), radius: 2, y: 1).multilineTextAlignment(.center).lineLimit(2)
+                    .frame(width: sw * 0.84).position(lay.pt(0.5, 0.93))
             }
         }
         .accessibilityElement(children: .combine).accessibilityLabel("\(S.loading) \(saying)")
@@ -35,37 +35,36 @@ struct LoadingView: View {
     }
 }
 
-/// A strand of yarn that fills from the left: a dark groove, then Kelly's twisted red rope laid end to end along it, with a ball of
-/// her coral yarn riding the end. The rope tile is a picture; the groove is drawn in code, so it scales to any screen. The fill is
-/// also a shape (length), never colour alone.
-struct YarnBar: View {
+/// The loading bar, from Kelly's art: her empty felt tray, her orange rope filling it from the left (clipped to a rounded end, so it is
+/// always a clean strand), and her orange yarn ball riding the end. Numbers are in the art's own pixels (tray 655 x 84).
+struct TrayBar: View {
     var value: Double
     var body: some View {
         GeometryReader { geo in
-            let h = geo.size.height, w = geo.size.width
+            let u = geo.size.width / 655
             let v = min(1, max(0, value))
-            let fill = max(h, w * v)
-            let rope = h * 0.86
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.black.opacity(0.28)).overlay(Capsule().stroke(Theme.cream.opacity(0.55), style: StrokeStyle(lineWidth: max(2, h * 0.1), dash: [h * 0.5, h * 0.35])).padding(h * 0.08))
-                ropeFill(width: fill - h * 0.1, height: rope).padding(.leading, h * 0.11)
-                // the end of the strand is a real ball of Kelly's coral yarn, riding the fill
-                Pic("n-yarn-coral").frame(width: h * 2.1).shadow(color: .black.opacity(0.5), radius: h * 0.16, y: h * 0.12)
-                    .offset(x: min(w - h * 2.1, fill - h * 1.05), y: 0)
+            let fillW = (40 + 513 * v) * u
+            ZStack(alignment: .topLeading) {
+                Pic("h-tray", stretch: true).frame(width: 655 * u, height: 84 * u)
+                ropeFill(u: u).frame(width: 553 * u, height: 41 * u, alignment: .leading).clipped()
+                    .mask(alignment: .leading) { Capsule().frame(width: fillW, height: 41 * u) }
+                    .offset(x: 22 * u, y: 18 * u)
+                    .shadow(color: .black.opacity(0.35), radius: u * 2, y: u)
+                Pic("h-yarn", stretch: true).frame(width: 181 * u, height: 124 * u)
+                    .shadow(color: .black.opacity(0.5), radius: u * 6, y: u * 4)
+                    .offset(x: (18 + 513 * v) * u, y: -11 * u)
             }
         }
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func ropeFill(width: CGFloat, height: CGFloat) -> some View {
+    @ViewBuilder private func ropeFill(u: CGFloat) -> some View {
         #if canImport(ImageIO)
-        if let cg = PicCache.image("n-rope-h") {
-            Image(decorative: cg, scale: CGFloat(cg.height) / height).resizable(resizingMode: .tile)
-                .frame(width: max(height, width), height: height).clipShape(Capsule())
-                .shadow(color: .black.opacity(0.4), radius: height * 0.08, y: height * 0.06)
-        } else { Capsule().fill(Theme.stitch).frame(width: max(height, width), height: height) }
+        if let cg = PicCache.image("h-fill") {
+            Image(decorative: cg, scale: 1).resizable().frame(width: 607 * u, height: 41 * u)
+        } else { Color(red: 0.85, green: 0.38, blue: 0.13) }
         #else
-        Capsule().fill(Theme.stitch).frame(width: max(height, width), height: height)
+        Color(red: 0.85, green: 0.38, blue: 0.13)
         #endif
     }
 }

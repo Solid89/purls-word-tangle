@@ -3,21 +3,31 @@
 (function () {
   const stage = document.getElementById('stage'); if (!stage || typeof game === 'undefined') return;
   const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+  // the shared picture of the loading screen and the main page: knit, yarn at the screen edges, the felt placard with LIVE title
+  // lettering, Purl on the rug, the WORD tiles. Numbers are the same as the Swift app's (IntroLayout).
+  const P = (img, m, x, y, w, r = 0) => `<img class="pc ${m}" style="--x:${x};--y:${y};--w:${w};--r:${r}deg" src="img/h-${img}.webp" alt="" draggable="false">`;
+  const scene = (bottom) => `<img class="fk" src="img/p-knit.webp" alt="" draggable="false"><div class="fs">
+    ${[['ball-coral','l',0.10,0.088,0.27],['ball-mustard','r',0.10,0.080,0.23],['ball-teal','l',0.08,0.735,0.26],['ball-orange','r',0.07,0.815,0.21],
+       ['leaf','r',0.21,0.135,0.11,20],['heart-c1','r',0.13,0.20,0.09,12],['heart-c2','l',0.09,0.385,0.10,-12],['heart-o1','r',0.07,0.44,0.10,10],
+       ['fl1','l',0.30,0.185,0.075],['fl2','l',0.07,0.31,0.09],['fl3','r',0.07,0.33,0.10],['fl4','l',0.13,0.56,0.09],['fl5','r',0.09,0.58,0.085],
+       ['fl6','r',0.08,0.95,0.09],['fl7','l',0.08,0.96,0.08],['heart-o2','r',0.13,0.755,0.10,-6]].map(a => P(...a.slice(0,1), a[1], ...a.slice(2))).join('')}
+    <div class="pc s pl" style="--x:0.5;--y:0.165;--w:0.92">
+      <img src="img/h-plate.webp" alt="" draggable="false">
+      <img class="d" style="left:6.9%;top:57.7%;width:14.5%" src="img/h-deco-leaf.webp" alt="" draggable="false">
+      <img class="d" style="left:74%;top:24.5%;width:16.4%" src="img/h-deco-ball.webp" alt="" draggable="false">
+      <img class="d" style="left:27.9%;top:63.4%;width:61.4%" src="img/h-deco-swirl.webp" alt="" draggable="false">
+      <h1 class="t1" aria-label="Purl's Word Tangle"><span class="a">Purl's</span><span class="b"><i>W</i><i>O</i><i>R</i><i>D</i></span><span class="c">TANGLE</span></h1>
+    </div>
+    ${P('rug','s',0.5,0.585,0.98)}${P('cat','s',0.47,0.46,0.6)}${P('tiles','s',0.5,0.685,0.93)}
+    ${bottom}
+  </div>`;
   const front = el(`<div id="front" role="main">
-    <section id="fLoad" class="fp fx" aria-label="Loading">
-      <img class="fk" src="img/p-knit.webp" alt="" draggable="false">
-      <div class="fs"><img class="pc l" style="--x:0.08;--y:0.325;--w:0.27;--r:-8deg" src="img/p-yarn-coral.webp" alt="" draggable="false"><img class="pc r" style="--x:0.06;--y:0.385;--w:0.27;--r:6deg" src="img/p-yarn-purple.webp" alt="" draggable="false"><img class="pc s" style="--x:0.86;--y:0.305;--w:0.19;--r:14deg" src="img/p-hooks.webp" alt="" draggable="false"><img class="pc l" style="--x:0.04;--y:0.585;--w:0.24;--r:0deg" src="img/p-yarn-teal.webp" alt="" draggable="false"><img class="pc r" style="--x:0.03;--y:0.555;--w:0.22;--r:-6deg" src="img/p-yarn-mustard.webp" alt="" draggable="false"><img class="pc l" style="--x:0.1;--y:0.045;--w:0.17;--r:12deg" src="img/p-yarn-coral.webp" alt="" draggable="false"><img class="pc r" style="--x:0.09;--y:0.055;--w:0.17;--r:0deg" src="img/p-flower.webp" alt="" draggable="false"><img class="pc l" style="--x:0.05;--y:0.735;--w:0.12;--r:0deg" src="img/p-strand-purple.webp" alt="" draggable="false"><img class="pc r" style="--x:0.02;--y:0.69;--w:0.3;--r:0deg" src="img/p-strand-coral.webp" alt="" draggable="false"><img class="pc l" style="--x:0.13;--y:0.925;--w:0.15;--r:-10deg" src="img/p-sprig-a.webp" alt="" draggable="false"><img class="pc l" style="--x:0.09;--y:0.965;--w:0.09;--r:-6deg" src="img/p-heart.webp" alt="" draggable="false"><img class="pc r" style="--x:0.16;--y:0.955;--w:0.3;--r:0deg" src="img/p-strand-coral.webp" alt="" draggable="false"><img class="pc s hh" style="--x:0.5;--y:0.155;--w:0.9;--r:0deg;--h:0.5233" src="img/p-cloud.webp" alt="" draggable="false"><img class="pc s" style="--x:0.5;--y:0.16;--w:0.7;--r:0deg" src="img/p-title.webp" alt="" draggable="false"><img class="pc s hh" style="--x:0.5;--y:0.485;--w:0.92;--r:0deg;--h:0.5704" src="img/p-rug.webp" alt="" draggable="false"><img class="pc s" style="--x:0.47;--y:0.375;--w:0.47;--r:0deg" src="img/p-purl.webp" alt="" draggable="false"><img class="pc s" style="--x:0.245;--y:0.555;--w:0.17;--r:-8deg" src="img/p-tile-w.webp" alt="" draggable="false"><img class="pc s" style="--x:0.415;--y:0.563;--w:0.17;--r:5deg" src="img/p-tile-o.webp" alt="" draggable="false"><img class="pc s" style="--x:0.585;--y:0.555;--w:0.17;--r:-5deg" src="img/p-tile-r.webp" alt="" draggable="false"><img class="pc s" style="--x:0.755;--y:0.563;--w:0.17;--r:8deg" src="img/p-tile-d.webp" alt="" draggable="false">
-        <div class="f-ltxt" style="--y:.755">Loading...</div>
-        <div class="f-bar2" style="--y:.8"><i id="fFill"></i><img id="fBall" src="img/p-yarn-coral.webp" alt="" draggable="false"></div>
-        <div class="f-ltxt f-say" id="fSay" style="--y:.85"></div>
-      </div>
-    </section>
-    <section id="fTitle" class="fp fx" aria-label="Purl's Word Tangle">
-      <img class="fk" src="img/p-knit.webp" alt="" draggable="false">
-      <div class="fs"><img class="pc l" style="--x:0.08;--y:0.325;--w:0.27;--r:-8deg" src="img/p-yarn-coral.webp" alt="" draggable="false"><img class="pc r" style="--x:0.06;--y:0.385;--w:0.27;--r:6deg" src="img/p-yarn-purple.webp" alt="" draggable="false"><img class="pc s" style="--x:0.86;--y:0.305;--w:0.19;--r:14deg" src="img/p-hooks.webp" alt="" draggable="false"><img class="pc l" style="--x:0.04;--y:0.585;--w:0.24;--r:0deg" src="img/p-yarn-teal.webp" alt="" draggable="false"><img class="pc r" style="--x:0.03;--y:0.555;--w:0.22;--r:-6deg" src="img/p-yarn-mustard.webp" alt="" draggable="false"><img class="pc l" style="--x:0.1;--y:0.045;--w:0.17;--r:12deg" src="img/p-yarn-coral.webp" alt="" draggable="false"><img class="pc r" style="--x:0.09;--y:0.055;--w:0.17;--r:0deg" src="img/p-flower.webp" alt="" draggable="false"><img class="pc l" style="--x:0.05;--y:0.735;--w:0.12;--r:0deg" src="img/p-strand-purple.webp" alt="" draggable="false"><img class="pc r" style="--x:0.02;--y:0.69;--w:0.3;--r:0deg" src="img/p-strand-coral.webp" alt="" draggable="false"><img class="pc l" style="--x:0.13;--y:0.925;--w:0.15;--r:-10deg" src="img/p-sprig-a.webp" alt="" draggable="false"><img class="pc l" style="--x:0.09;--y:0.965;--w:0.09;--r:-6deg" src="img/p-heart.webp" alt="" draggable="false"><img class="pc r" style="--x:0.16;--y:0.955;--w:0.3;--r:0deg" src="img/p-strand-coral.webp" alt="" draggable="false"><img class="pc s hh" style="--x:0.5;--y:0.155;--w:0.9;--r:0deg;--h:0.5233" src="img/p-cloud.webp" alt="" draggable="false"><img class="pc s" style="--x:0.5;--y:0.16;--w:0.7;--r:0deg" src="img/p-title.webp" alt="" draggable="false"><img class="pc s hh" style="--x:0.5;--y:0.485;--w:0.92;--r:0deg;--h:0.5704" src="img/p-rug.webp" alt="" draggable="false"><img class="pc s" style="--x:0.47;--y:0.375;--w:0.47;--r:0deg" src="img/p-purl.webp" alt="" draggable="false"><img class="pc s" style="--x:0.245;--y:0.555;--w:0.17;--r:-8deg" src="img/p-tile-w.webp" alt="" draggable="false"><img class="pc s" style="--x:0.415;--y:0.563;--w:0.17;--r:5deg" src="img/p-tile-o.webp" alt="" draggable="false"><img class="pc s" style="--x:0.585;--y:0.555;--w:0.17;--r:-5deg" src="img/p-tile-r.webp" alt="" draggable="false"><img class="pc s" style="--x:0.755;--y:0.563;--w:0.17;--r:8deg" src="img/p-tile-d.webp" alt="" draggable="false">
-        <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><img class="pw" src="img/p-play-word.webp" alt="" draggable="false"></button>
-      </div>
-    </section>
+    <section id="fLoad" class="fp fx" aria-label="Loading">${scene(`
+        <div class="f-ltxt" style="--y:.835">Loading...</div>
+        <div class="f-tray" style="--y:.878"><img src="img/h-tray.webp" alt="" draggable="false"><i id="fFill"></i><img class="yb" id="fBall" src="img/h-yarn.webp" alt="" draggable="false"></div>
+        <div class="f-ltxt f-say" id="fSay" style="--y:.93"></div>`)}</section>
+    <section id="fTitle" class="fp fx" aria-label="Purl's Word Tangle">${scene(`
+        <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><span class="pw">Play</span></button>`)}</section>
     <section id="fHub" class="fp">
       <button id="fGear" class="f-round f-gear" type="button" aria-label="Settings"><img src="img/f-gear.webp" alt="" draggable="false"></button>
       <div class="f-plaque"><h1>Purl's Word Tangle</h1></div>

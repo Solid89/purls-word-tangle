@@ -40,45 +40,32 @@ struct IntroLayout {
 
 struct Piece: Identifiable {
     enum Edge { case stage, left, right }
-    let art: String, x: CGFloat, y: CGFloat, w: CGFloat, tilt: Double, edge: Edge, h: CGFloat?
-    var id: String { "\(art)\(x)\(y)" }
-    init(_ art: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, tilt: Double = 0, edge: Edge = .stage, h: CGFloat? = nil) {
-        self.art = art; self.x = x; self.y = y; self.w = w; self.tilt = tilt; self.edge = edge; self.h = h
+    let art: String, x: CGFloat, y: CGFloat, w: CGFloat, tilt: Double, edge: Edge
+    var id: String { "\(art)\(x)\(y)\(edge)" }
+    init(_ art: String, _ edge: Edge, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, tilt: Double = 0) {
+        self.art = art; self.x = x; self.y = y; self.w = w; self.tilt = tilt; self.edge = edge
     }
 }
 
 extension IntroLayout {
-    /// Yarn and trimmings at the screen edges. Nothing here sits on the placard, Purl, the WORD tiles or the bottom slot.
+    /// Yarn and trimmings at the screen edges (partly cropped, like the mockup). Same numbers as the web game (front.js).
     static let edgePieces: [Piece] = [
-        Piece("n-yarn-coral", 0.08, 0.325, 0.27, tilt: -8, edge: .left),
-        Piece("n-yarn-purple", 0.06, 0.385, 0.27, tilt: 6, edge: .right),
-        Piece("n-hooks", 0.86, 0.305, 0.19, tilt: 14),
-        Piece("n-yarn-teal", 0.04, 0.585, 0.24, edge: .left),
-        Piece("n-yarn-mustard", 0.03, 0.555, 0.22, tilt: -6, edge: .right),
-        Piece("n-yarn-coral", 0.10, 0.045, 0.17, tilt: 12, edge: .left),
-        Piece("n-flower", 0.09, 0.055, 0.17, edge: .right),
-        Piece("n-strand-purple", 0.05, 0.735, 0.12, edge: .left),
-        Piece("n-strand-coral", 0.02, 0.69, 0.30, edge: .right),
-        Piece("n-sprig-a", 0.13, 0.925, 0.15, tilt: -10, edge: .left),
-        Piece("n-heart", 0.09, 0.965, 0.09, tilt: -6, edge: .left),
-        Piece("n-strand-coral", 0.16, 0.955, 0.30, edge: .right),
+        Piece("h-ball-coral", .left, 0.10, 0.088, 0.27), Piece("h-ball-mustard", .right, 0.10, 0.080, 0.23),
+        Piece("h-ball-teal", .left, 0.08, 0.735, 0.26), Piece("h-ball-orange", .right, 0.07, 0.815, 0.21),
+        Piece("h-leaf", .right, 0.21, 0.135, 0.11, tilt: 20), Piece("h-heart-c1", .right, 0.13, 0.20, 0.09, tilt: 12),
+        Piece("h-heart-c2", .left, 0.09, 0.385, 0.10, tilt: -12), Piece("h-heart-o1", .right, 0.07, 0.44, 0.10, tilt: 10),
+        Piece("h-fl1", .left, 0.30, 0.185, 0.075), Piece("h-fl2", .left, 0.07, 0.31, 0.09), Piece("h-fl3", .right, 0.07, 0.33, 0.10),
+        Piece("h-fl4", .left, 0.13, 0.56, 0.09), Piece("h-fl5", .right, 0.09, 0.58, 0.085), Piece("h-fl6", .right, 0.08, 0.95, 0.09),
+        Piece("h-fl7", .left, 0.08, 0.96, 0.08), Piece("h-heart-o2", .right, 0.13, 0.755, 0.10, tilt: -6),
     ]
-    /// The centre column: placard and title, the rug, Purl, and the four WORD tiles across the front of the rug.
+    /// The centre column: the felt placard (drawn separately, with live lettering), the rug, Purl and the WORD tiles.
     static let columnPieces: [Piece] = [
-        Piece("n-cloud", 0.5, 0.155, 0.90, h: 0.90 / 1.72),
-        Piece("n-title", 0.5, 0.16, 0.70),
-        Piece("n-rug", 0.5, 0.485, 0.92, h: 0.92 * 0.62),
-        Piece("n-purl", 0.47, 0.375, 0.47),
-        Piece("n-tile-w", 0.245, 0.555, 0.17, tilt: -8),
-        Piece("n-tile-o", 0.415, 0.563, 0.17, tilt: 5),
-        Piece("n-tile-r", 0.585, 0.555, 0.17, tilt: -5),
-        Piece("n-tile-d", 0.755, 0.563, 0.17, tilt: 8),
+        Piece("h-rug", .stage, 0.5, 0.585, 0.98), Piece("h-cat", .stage, 0.47, 0.46, 0.60), Piece("h-tiles", .stage, 0.5, 0.685, 0.93),
     ]
+    static let plate = Piece("h-plate", .stage, 0.5, 0.165, 0.92)
     func frame(_ p: Piece) -> (size: CGSize, at: CGPoint) {
         let w = p.w * sw
-        let art = p.art
-        let aspect: CGFloat = IntroLayout.aspects[art] ?? 1
-        let h = p.h.map { $0 * sw } ?? w * aspect
+        let h = w * (IntroLayout.aspects[p.art] ?? 1)
         switch p.edge {
         case .stage: return (CGSize(width: w, height: h), pt(p.x, p.y))
         case .left: return (CGSize(width: w, height: h), CGPoint(x: p.x * sw, y: p.y * screen.height))
@@ -87,11 +74,47 @@ extension IntroLayout {
     }
     /// Height / width of each picture (from the files), so they are never squashed.
     static let aspects: [String: CGFloat] = [
-        "n-yarn-coral": 405.0 / 640, "n-yarn-purple": 640.0 / 598, "n-hooks": 640.0 / 474, "n-yarn-teal": 483.0 / 640,
-        "n-yarn-mustard": 409.0 / 640, "n-flower": 519.0 / 640, "n-strand-purple": 640.0 / 238, "n-strand-coral": 303.0 / 640,
-        "n-sprig-a": 606.0 / 640, "n-heart": 582.0 / 640, "n-title": 0.5, "n-purl": 1100.0 / 998,
-        "n-tile-w": 591.0 / 640, "n-tile-o": 588.0 / 640, "n-tile-r": 589.0 / 640, "n-tile-d": 591.0 / 640,
+        "h-plate": 470.0 / 648, "h-cat": 646.0 / 624, "h-rug": 299.0 / 683, "h-tiles": 315.0 / 675,
+        "h-ball-coral": 288.0 / 181, "h-ball-mustard": 218.0 / 137, "h-ball-teal": 312.0 / 167, "h-ball-orange": 131.0 / 152,
+        "h-leaf": 66.0 / 67, "h-heart-c1": 50.0 / 52, "h-heart-c2": 62.0 / 66, "h-heart-o1": 62.0 / 63, "h-heart-o2": 55.0 / 58,
+        "h-fl1": 37.0 / 38, "h-fl2": 44.0 / 45, "h-fl3": 48.0 / 50, "h-fl4": 44.0 / 45, "h-fl5": 42.0 / 42, "h-fl6": 44.0 / 45, "h-fl7": 39.0 / 40,
+        "h-tray": 84.0 / 655, "h-yarn": 124.0 / 181,
     ]
+}
+
+/// Kelly's blank felt placard with the title as LIVE text on it (so it can change and be translated), plus her leaf, yarn ball and
+/// swirl laid back where they were on her art.
+struct PlacardView: View {
+    let width: CGFloat
+    var body: some View {
+        let pw = width, ph = width * 470.0 / 648
+        let ink = Color(red: 0.106, green: 0.522, blue: 0.49)
+        ZStack(alignment: .topLeading) {
+            Pic("h-plate", stretch: true).frame(width: pw, height: ph)
+            Pic("h-deco-leaf").frame(width: pw * 0.145, height: pw * 0.145 * 118 / 94).offset(x: pw * 0.069, y: ph * 0.577)
+            Pic("h-deco-ball").frame(width: pw * 0.164, height: pw * 0.164 * 99 / 106).offset(x: pw * 0.74, y: ph * 0.245)
+            Pic("h-deco-swirl").frame(width: pw * 0.614, height: pw * 0.614 * 141 / 398).offset(x: pw * 0.279, y: ph * 0.634)
+            Group {
+                Text(S.titleA).font(.system(size: pw * 0.185, weight: .heavy, design: .rounded)).italic().foregroundStyle(ink)
+                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.62, height: pw * 0.185).rotationEffect(.degrees(-3))
+                    .offset(x: pw * 0.17, y: pw * 0.105)
+                HStack(spacing: 0) {
+                    ForEach(Array(S.titleB.enumerated()), id: \.offset) { i, ch in
+                        if i > 0 { Spacer(minLength: 0) }
+                        Text(String(ch)).foregroundStyle([Color(red: 0.878, green: 0.392, blue: 0.118), Color(red: 0.898, green: 0.631, blue: 0.125),
+                                                           Color(red: 0.933, green: 0.478, blue: 0.424), Color(red: 0.094, green: 0.541, blue: 0.502)][i % 4])
+                    }
+                }
+                .font(.system(size: pw * 0.26, weight: .heavy, design: .rounded)).lineLimit(1).frame(width: pw * 0.72, height: pw * 0.26)
+                .offset(x: pw * 0.13, y: pw * 0.29)
+                Text(S.titleC).font(.system(size: pw * 0.125, weight: .heavy, design: .rounded)).tracking(pw * 0.006).foregroundStyle(ink)
+                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.44, height: pw * 0.125).offset(x: pw * 0.25, y: pw * 0.495)
+            }
+            .shadow(color: Color(red: 0.24, green: 0.12, blue: 0.04).opacity(0.28), radius: 0, y: pw * 0.008)
+        }
+        .frame(width: pw, height: ph, alignment: .topLeading)
+        .accessibilityElement(children: .ignore).accessibilityLabel(S.title).accessibilityAddTraits(.isHeader)
+    }
 }
 
 /// The shared composition of the loading screen and the main page. `bottom` draws whatever sits low on the screen (the loading bar
@@ -106,28 +129,29 @@ struct IntroStage<Bottom: View>: View {
                 // the reader ignores the safe area, so its size is the whole screen and its insets say where the safe area is
                 let lay = IntroLayout(screen: geo.size, safe: geo.safeAreaInsets)
                 ZStack(alignment: .topLeading) {
-                    ForEach(IntroLayout.edgePieces + IntroLayout.columnPieces) { p in
-                        let f = lay.frame(p)
-                        Pic(p.art, stretch: p.h != nil).frame(width: f.size.width, height: f.size.height)
-                            .rotationEffect(.degrees(p.tilt))
-                            .shadow(color: .black.opacity(0.55), radius: lay.sw * 0.02, y: lay.sw * 0.016)
-                            .position(f.at)
-                    }
+                    ForEach(IntroLayout.edgePieces) { p in piece(p, lay) }
+                    let pf = lay.frame(IntroLayout.plate)
+                    PlacardView(width: pf.size.width).shadow(color: .black.opacity(0.55), radius: lay.sw * 0.018, y: lay.sw * 0.014).position(pf.at)
+                    ForEach(IntroLayout.columnPieces) { p in piece(p, lay) }
                     bottom(lay)
                 }
                 .frame(width: lay.screen.width, height: lay.screen.height, alignment: .topLeading)
                 .accessibilityElement(children: .contain)
             }
             .ignoresSafeArea()
-            .overlay(alignment: .top) {
-                // the placard's live name for VoiceOver (the lettering on it is Kelly's art)
-                Color.clear.frame(height: 1).accessibilityElement().accessibilityLabel(S.title).accessibilityAddTraits(.isHeader)
-            }
         }
+    }
+
+    private func piece(_ p: Piece, _ lay: IntroLayout) -> some View {
+        let f = lay.frame(p)
+        return Pic(p.art, stretch: true).frame(width: f.size.width, height: f.size.height)
+            .rotationEffect(.degrees(p.tilt))
+            .shadow(color: .black.opacity(0.55), radius: lay.sw * 0.018, y: lay.sw * 0.014)
+            .position(f.at)
     }
 }
 
-/// The big red Play button: Kelly's blank coral patch with her Play lettering on it. The label names it for VoiceOver.
+/// The big red Play button: Kelly's blank coral patch with LIVE "Play" lettering on it (and a triangle). The label names it for VoiceOver.
 struct PlayPatchButton: View {
     let lay: IntroLayout
     let action: () -> Void
@@ -136,14 +160,17 @@ struct PlayPatchButton: View {
         Button(action: action) {
             ZStack {
                 Pic("n-play-patch", stretch: true) { Capsule().fill(Theme.stitch) }
-                Pic("n-play-word") { Text(S.play).font(.system(size: w * 0.14, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream) }
-                    .frame(width: w * 0.54, height: w / 3.1 * 0.7)
+                HStack(spacing: w * 0.03) {
+                    Image(systemName: "play.fill").font(.system(size: w * 0.12, weight: .heavy))
+                    Text(S.play).font(.system(size: w * 0.17, weight: .heavy, design: .rounded))
+                }
+                .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.45), radius: 0, y: w * 0.012)
             }
             .frame(width: w, height: w / 3.1)
         }
         .buttonStyle(SquashStyle())
         .accessibilityLabel(S.play)
-        .position(lay.pt(0.5, 0.80))
+        .position(lay.pt(0.5, 0.878))
     }
 }
 #endif
