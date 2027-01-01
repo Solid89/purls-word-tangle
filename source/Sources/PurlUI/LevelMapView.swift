@@ -293,15 +293,24 @@ struct GiggleEffect: ViewModifier {
         return (wobble, hop)
     }
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { GiggleBody(active: active, inner: content) }
+}
+
+struct GiggleBody<Inner: View>: View {
+    let active: Bool
+    let inner: Inner
+
+    var body: some View {
         if active {
-            TimelineView(.animation) { timeline in
-                let p = Self.pose(at: timeline.date)
-                content.rotationEffect(Angle.degrees(p.angle)).scaleEffect(p.scale)
-            }
+            TimelineView(.animation) { timeline in wobble(timeline.date) }
         } else {
-            content
+            inner
         }
+    }
+
+    func wobble(_ date: Date) -> some View {
+        let p = GiggleEffect.pose(at: date)
+        return inner.rotationEffect(Angle.degrees(p.angle)).scaleEffect(p.scale)
     }
 }
 #endif
