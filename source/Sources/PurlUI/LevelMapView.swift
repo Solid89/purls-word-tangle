@@ -55,16 +55,10 @@ struct LevelMapView: View {
     static let deco: [(String, CGFloat, CGFloat, CGFloat, CGFloat)] = [
         ("m-d1", 427, 0, 503, 66),
         ("m-d2", 626, 144, 666, 184),
-        ("m-d4", 110, 289, 236, 477),
-        ("m-d5", 60, 327, 146, 416),
-        ("m-d6", 149, 399, 234, 483),
-        ("m-d7", 10, 449, 131, 807),
-        ("m-d8", 120, 561, 226, 655),
+        ("m-d6", 149, 464, 234, 548),
         ("m-d9b", 512, 678, 596, 760),
-        ("m-d10", 145, 773, 230, 857),
-        ("m-d11", 0, 904, 119, 1067),
+        ("m-d10", 145, 813, 230, 897),
         ("m-d12", 587, 926, 672, 1010),
-        ("m-d13", 419, 1013, 544, 1227),
         ("m-d14", 130, 1204, 221, 1293),
         ("m-d15", 606, 1220, 658, 1271)
     ]
@@ -75,16 +69,8 @@ struct LevelMapView: View {
     @State var calendarOpen = false          // the calendar's two cards
     @State var awardsOpen = false            // the awards folder
 
-    /// Four felt things round the ribbon in each world after the first: (picture, left, top, width) on the mockup.
-    static let around: [[(String, CGFloat, CGFloat, CGFloat)]] = [
-        [],
-        [("c-birdhouse", 14, 272, 208), ("c-shroom", -6, 614, 204), ("c-teddy", -8, 880, 216), ("c-gnome", 454, 998, 206)],
-        [("c-lolly", 16, 272, 208), ("c-cupcake", -6, 614, 208), ("c-gumball", -6, 874, 212), ("c-pie", 442, 1008, 224)],
-        [("c-sunny", 14, 272, 212), ("c-can", -10, 628, 218), ("c-cactus", -8, 880, 214), ("c-beehive", 448, 1002, 212)],
-        [("c-globe", 14, 272, 208), ("c-mitten", 0, 620, 196), ("c-penguin", -6, 882, 212), ("c-snowman", 450, 994, 212)],
-        [("c-clock", 14, 272, 208), ("c-gramo", -8, 478, 208), ("c-robot", -6, 878, 212), ("c-lantern", 454, 998, 204)],
-    ]
-    private static let yarnOnly: Set<String> = ["m-d4", "m-d7", "m-d8", "m-d11", "m-d13"]      // the first world's loose yarn
+    /// Kelly's felt things stand here round the ribbon (left, top on the mockup; each is 168 across). See `Felt.things`.
+    static let spots: [(CGFloat, CGFloat)] = [(34, 292), (14, 634), (14, 900), (470, 1018)]
     private static let flowers: Set<String> = ["m-d1", "m-d6", "m-d9b", "m-d10"]               // and the purple pieces that turn green where the knit is pink or purple
 
     /// The world whose colours the page wears: the one being played. After a world's last level the page keeps its colours until the paw is stamped.
@@ -100,11 +86,12 @@ struct LevelMapView: View {
                 ZStack(alignment: .topLeading) {                                                // the world's own knit and things
                     MapKnit(screen: geo.size, world: world)
                     ForEach(Array(Self.deco.enumerated()), id: \.offset) { _, d in
-                        if world == 0 || !Self.yarnOnly.contains(d.0) {
-                            piece(d.0, g.rect(d.1, d.2, d.3, d.4)).hueRotation(.degrees((world == 2 || world == 5) && Self.flowers.contains(d.0) ? 110 : 0))
-                        }
+                        piece(d.0, g.rect(d.1, d.2, d.3, d.4)).hueRotation(.degrees((world == 2 || world == 5) && Self.flowers.contains(d.0) ? 110 : 0))
                     }
-                    ForEach(Array(Self.around[world].enumerated()), id: \.offset) { _, d in piece(d.0, g.rect(d.1, d.2, d.1 + d.3, d.2 + d.3)) }
+                    ForEach(Array(Felt.things(world, level: min(app.profile.prog[world], Profile.pathLevels - 1)).enumerated()), id: \.offset) { i, name in
+                        let x = Self.spots[i].0, y: CGFloat = i == 1 && currentLevel == Self.soon ? 498 : Self.spots[i].1        // at the very end the second one makes room for the sign
+                        piece(name, g.rect(x, y, x + 168, y + 168))
+                    }
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading).id(world).transition(.opacity)
                 path(g)

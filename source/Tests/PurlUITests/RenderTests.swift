@@ -100,6 +100,7 @@ final class RenderTests: XCTestCase {
             let b = AppModel(store: nil); b.update { p in for i in 0..<w { p.prog[i] = 50 }; p.prog[w] = w == 1 ? 0 : 23 }
             try render("levels-w\(w)", LevelMapView(flat: true).environment(b), size: CGSize(width: 393, height: 852))
         }
+        for w in 0..<6 { for lv in stride(from: 0, to: 50, by: 10) { for n in Felt.things(w, level: lv) { XCTAssertTrue(PicCache.has(n), n) } } }
         let e = AppModel(store: nil); e.update { $0.prog = [50, 50, 50, 50, 50, 50, 0] }
         try render("levels-end", LevelMapView(flat: true).environment(e), size: CGSize(width: 393, height: 852))
         // back from a win, halfway: the paw is in, the next lock is open and its circle has turned coral

@@ -21,7 +21,7 @@ struct NineSlice: View {
     }
 }
 
-/// Each world has its own colours: the same felt pieces, dyed (wood green, candy pink, clay orange, ice blue, brass purple).
+/// Each world has its own colours: the same felt pieces, dyed (wood green, candy pink, clay brown, ice blue, brass purple).
 /// The first world keeps Kelly's teal and coral.
 enum Felt {
     static let keys = ["wool", "wood", "candy", "clay", "ice", "brass"]
@@ -29,6 +29,12 @@ enum Felt {
     static func art(_ name: String, _ w: Int) -> String {
         guard w > 0, w < keys.count, let part = parts[name] else { return name }
         return "p-w-\(keys[w])-\(part)"
+    }
+    /// Kelly's felt things, a set for each world: four at a time, and another four every ten levels, until all have been seen.
+    private static let counts = [11, 8, 6, 9, 10, 9]
+    static func things(_ w: Int, level: Int) -> [String] {
+        guard keys.indices.contains(w) else { return [] }
+        return (0..<4).map { "p-w-\(keys[w])-t\((level / 10 * 4 + $0) % counts[w])" }
     }
     static func knit(_ w: Int) -> String { w > 0 && w < keys.count ? "m-knit-w\(w)" : "m-knit-big" }
 }

@@ -27,7 +27,7 @@
     tut.querySelectorAll('li span').forEach((e, i) => { e.textContent = [v.tipA, v.tipB, v.tipC][i]; }); tut.setAttribute('aria-label', v.tipH);
   };
   // a world's own felt: the knit is dyed here, once, at the size of the screen, the ribbon and frames are dyed pictures (img/p-w-*). The first world, and anything without a set, keeps Kelly's teal and coral
-  const DYE = [null, '#58701C', '#B02C68', '#B5521E', '#1F62B4', '#6A3E8E'], CORNER = [null, ['shroom', 'boat'], ['cupcake', 'lolly'], ['snail', 'cactus'], ['igloo', 'mitten'], ['clock', 'lantern']];
+  const DYE = [null, '#58701C', '#B02C68', '#6E4630', '#1F62B4', '#6A3E8E'];
   const knit = document.createElement('canvas'), raw = new Image(); knit.className = 'knit'; knit.setAttribute('aria-hidden', 'true'); let dyed = '';
   const dye = (el, w) => { // one picture for both screens: it goes to the one that is shown
     if (!w) { if (knit.parentNode && el.contains(knit)) knit.remove(); return; }
@@ -38,11 +38,14 @@
     c.globalCompositeOperation = 'color'; c.fillStyle = DYE[w]; c.fillRect(0, 0, knit.width, knit.height);
   };
   addEventListener('resize', () => { const on = knit.parentNode; if (on) dye(on.closest('#felt,#fMap'), +knit.dataset.w); });
+  // Kelly's felt things, a set for each world: four at a time, and another four every ten levels, until all have been seen
+  const THINGS = [11, 8, 6, 9, 10, 9];
+  window.feltThings = (w, lv) => [0, 1, 2, 3].map((i) => im(`w-${W[w].k}-t${(Math.floor(lv / 10) * 4 + i) % THINGS[w]}`));
   window.feltWorld = (el, w) => {
     w = DYE[w] ? w : 0; dye(el, w); if (el.dataset.w === String(w)) return false; el.dataset.w = w;
     ['rib', 'board', 'bar', 'card'].forEach((n) => { if (w) el.style.setProperty('--' + n, `url(${im(`w-${W[w].k}-${n}`)})`); else el.style.removeProperty('--' + n); }); return true;
   };
-  const wear = (w) => { if (!window.feltWorld(box, w)) return; const c = CORNER[+box.dataset.w]; ['orange', 'spool'].forEach((n, i) => { box.querySelector('.dz.' + n).src = c ? `img/c-${c[i]}.webp` : im('tu-' + n); }); };
+  let worn = ''; const wear = (w, lv) => { window.feltWorld(box, w); w = +box.dataset.w; const now = w + '/' + Math.floor(lv / 10); if (now === worn) return; worn = now; const c = w ? window.feltThings(w, lv) : [im('tu-orange'), im('tu-spool')]; ['orange', 'spool'].forEach((n, i) => { box.querySelector('.dz.' + n).src = c[i]; }); };
   document.body.insertBefore(box, stage);
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
   let strips = {}, V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
@@ -174,7 +177,7 @@
     } setTimeout(idle, 1500 + Math.random() * 900);
   })();
   function paint() {
-    const p = S.p, d = S.dp; wear(S.w); q('.w-world').textContent = V.world; q('.w-lv').textContent = d ? (d.t ? 'Event' : 'Daily') : 'Level ' + numOf(S.w, S.lv);
+    const p = S.p, d = S.dp; wear(S.w, S.dp ? 0 : S.lv); q('.w-world').textContent = V.world; q('.w-lv').textContent = d ? (d.t ? 'Event' : 'Daily') : 'Level ' + numOf(S.w, S.lv);
     const lit = V.live ? V.live.filter((x) => x.i < 3 && x.on).length : 3; q('.w-stars').innerHTML = d ? '' : [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < lit ? '' : 'off'}">`).join('');
     q('.w-bal b').textContent = V.coins; q('.w-clue h1').textContent = V.title; q('.w-clue p').textContent = p.msg || M.L.s || ''; 
     const fx = p.fx, news = fx && fx.n !== fxN && !calm, todo = [];
