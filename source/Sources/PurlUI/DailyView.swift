@@ -147,16 +147,15 @@ struct CalendarCards: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(S.weekDays[i] + (ok ? ", " + S.goalDone : now ? ", " + S.todayWord : ""))
     }
 
-    /// One of the seven bonuses: today's is gold in a red frame, the ones already had are darker with a check.
+    /// One of the seven bonuses: today's is gold in a red frame until it is claimed; the ones already had are dimmed, with a check.
     private func bonus(_ i: Int, _ c: CGFloat) -> some View {
         let p = app.profile, n = i + 1
-        let got = n < p.ladderDay || (n == p.ladderDay && p.ladderClaimed), now = n == p.ladderDay, wide = i == 6
+        let got = n < p.ladderDay || (n == p.ladderDay && p.ladderClaimed), now = n == p.ladderDay && !got, wide = i == 6
         let xs: [CGFloat] = [126, 307, 487.5, 668, 126, 307, 577.5]
-        let w: CGFloat = wide ? 347 : now ? 178 : 165, h: CGFloat = now && !wide ? 166 : 152
+        let w: CGFloat = wide ? (now ? 366 : 347) : now ? 178 : 165, h: CGFloat = now ? 166 : 152
         let (icon, label) = Self.prize(Profile.ladder[i])
         return ZStack {
-            if now && wide { RoundedRectangle(cornerRadius: 34 * c).fill(Color(red: 0.82, green: 0.18, blue: 0.1)).frame(width: 359 * c, height: 164 * c) }
-            Pic(wide ? "p-cal-bgift" : now ? "p-cal-bnow" : "p-cal-bday", stretch: true).frame(width: w * c, height: h * c)
+            Pic(now ? (wide ? "p-cal-bgold" : "p-cal-bnow") : wide ? "p-cal-bgift" : "p-cal-bday", stretch: true).frame(width: w * c, height: h * c)
             if let icon { Pic(icon).frame(width: 66 * c, height: 64 * c).offset(y: -19 * c) }
             words(label, 30 * c).lineLimit(1).frame(width: (w - 30) * c).offset(y: 40 * c)
         }

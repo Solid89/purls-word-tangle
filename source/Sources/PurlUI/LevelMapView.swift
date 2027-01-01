@@ -138,7 +138,7 @@ struct LevelMapView: View {
 
     // MARK: the level path
 
-    static let pitch: CGFloat = 158.2           // canvas pixels between one level and the next
+    static let pitch: CGFloat = 204           // canvas pixels between one level and the next
 
     /// The levels on this page: the twenty path levels, then a bonus level only once its stars have opened it.
     private var levels: [Int] {
@@ -149,39 +149,42 @@ struct LevelMapView: View {
     private var currentLevel: Int { min(app.profile.prog[world], Profile.pathLevels - 1) }
     static let windowBefore = 5, windowExtra = 5      // finished levels to scroll back to; locked levels reach this many past the top of the screen
 
+    /// The ribbon. The current level rests 60% of the way down. Pulled back, the oldest level stops at 72%; pulled on, the fifth level
+    /// ahead stops at 35%. Past that the page stretches like a rubber band, and ribbon and circles are drawn a whole window further both
+    /// ways, so its ends are never seen.
     @ViewBuilder func path(_ g: MapGeo) -> some View {
-        let pitch = Self.pitch * g.k
-        let list = levels, cur = currentLevel
-        let scrollH = g.y0 + 1214 * g.k + 26 * g.k
-        let above = Int((0.6 * scrollH / pitch).rounded(.up)) + Self.windowExtra      // the levels that fit above the current one, and five beyond the screen
-        let lo = max(0, cur - Self.windowBefore), hi = min(list.count - 1, cur + above)
-        let shown = Array(list[lo...hi])
-        let barTop = g.y0 + 1214 * g.k
-        let topPad = g.y0 + 380 * g.k
-        let under: CGFloat = 26 * g.k                // the ribbon runs a little under the felt bar, as in the mockup
-        let total = topPad + CGFloat(shown.count) * pitch + under
+        let pitch: CGFloat = Self.pitch * g.k
+        let list = levels, cur = currentLevel, last = list.count - 1
+        let window: CGFloat = g.y0 + (1214 + 26) * g.k          // it runs a little under the felt bar, as in the mockup
+        let lo = max(0, cur - Self.windowBefore), hi = min(last, cur + Self.windowExtra)
+        let home: CGFloat = -CGFloat(cur) * pitch - 0.6 * window
+        let top: CGFloat = min(home, -CGFloat(hi) * pitch - 0.35 * window)
+        let end: CGFloat = max(home, -CGFloat(lo) * pitch - 0.72 * window)
+        let slack: CGFloat = end - top, total: CGFloat = slack + window
+        let far = Int((0.75 * window / pitch).rounded(.up)) + 1
+        let shown = Array(list[max(0, lo - far)...min(last, hi + far)])
+        let rest: (Int) -> CGFloat = { lv in min(slack, max(0, -CGFloat(lv) * pitch - 0.6 * window - top)) }
         let content = ZStack(alignment: .topLeading) {
-            ribbon(g, height: total)
-            centreLine(g, height: total)
-            ForEach(Array(shown.enumerated()), id: \.element) { i, lv in
-                node(lv, g).position(x: g.x0 + 333.5 * g.k, y: total - under - (CGFloat(i) + 0.5) * pitch).id(lv)
-            }
+            ribbon(g, height: total + 2 * window).offset(y: -window)
+            centreLine(g, height: total + 2 * window).offset(y: -window)
+            ForEach(shown, id: \.self) { lv in node(lv, g).position(x: g.x0 + 333.5 * g.k, y: -CGFloat(lv) * pitch - top) }
+            ForEach(shown, id: \.self) { lv in Color.clear.frame(width: 1, height: rest(lv) + window).id(lv).allowsHitTesting(false).accessibilityHidden(true) }     // where the page stops for each level
         }
         .frame(width: g.screen.width, height: total, alignment: .topLeading)
         if flat {
-            content.offset(y: barTop + under - total).frame(width: g.screen.width, height: barTop + under, alignment: .topLeading).clipped()
+            content.offset(y: -rest(cur)).frame(width: g.screen.width, height: window, alignment: .topLeading).clipped()
         } else {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) { content }
                     .scrollBounceBehavior(.always, axes: .vertical)          // the rubber band at both ends of the path
-                    .frame(width: g.screen.width, height: barTop + under)
+                    .frame(width: g.screen.width, height: window)
                     .onAppear {
                         let won = app.justWon.flatMap { $0.world == world && !reduceMotion ? $0.level : nil }
-                        proxy.scrollTo(won ?? cur, anchor: UnitPoint(x: 0.5, y: 0.6))
-                        celebrate { proxy.scrollTo(cur, anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                        proxy.scrollTo(won ?? cur, anchor: .bottom)
+                        celebrate { proxy.scrollTo(cur, anchor: .bottom) }
                     }
             }
-            .frame(width: g.screen.width, height: barTop + under, alignment: .top).position(x: g.screen.width / 2, y: (barTop + under) / 2)
+            .frame(width: g.screen.width, height: window, alignment: .top).position(x: g.screen.width / 2, y: window / 2)
         }
     }
 

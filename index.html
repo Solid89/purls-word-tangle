@@ -329,7 +329,9 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #front .f-tray i{position:absolute;left:2.72%;top:22.6%;height:53.8%;width:6.2%;border-radius:999px;background:url(img/h-fill.webp) left center/auto 100% repeat-x;animation:fFill 2.5s ease-in-out forwards}
 #front .f-tray .yb{left:84%;top:.5%;width:24%;height:auto;filter:drop-shadow(0 calc(var(--sw)*.01) calc(var(--sw)*.012) rgba(0,0,0,.5))}
 @keyframes fFill{to{width:87.2%}}
-#fLoad.fadeout{z-index:3;opacity:0;transition:opacity .5s ease}
+#fLoad.fadeout{z-index:3;opacity:0;transition:opacity .3s .38s ease}#fLoad.fadeout :is(.f-tray,.f-say,.f-art){opacity:0;translate:0 6vh;transition:opacity .32s ease-in,translate .36s ease-in}
+#veil{position:fixed;inset:0;z-index:90;display:none;opacity:0;background:#1C4F5B url(img/h-knit-big.webp) center/cover}
+#veil.on{display:block;opacity:1;animation:vIn .22s ease-in}#veil.out{display:block;animation:vOut .4s ease-out forwards}@keyframes vIn{from{opacity:0}}@keyframes vOut{from{opacity:1}to{opacity:0}}
 #front .f-splash{position:absolute;left:50%;top:87.8%;width:0;height:0;pointer-events:none}
 #front .f-splash b{position:absolute;left:0;top:0;width:calc(var(--sw)*.065);height:calc(var(--sw)*.065);margin:calc(var(--sw)*-.0325) 0 0 calc(var(--sw)*-.0325);border-radius:50%;background:var(--c);box-shadow:0 0 0 calc(var(--sw)*.008) rgba(255,255,255,0);animation:fSp .9s ease-out both}
 @keyframes fSp{60%{transform:rotate(var(--a)) translateX(calc(var(--sw)*.34)) scale(.85);opacity:1}0%{transform:rotate(var(--a)) translateX(calc(var(--sw)*.12)) scale(1.1);opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--sw)*.46)) scale(.3);opacity:0}}
@@ -438,11 +440,11 @@ body.felt #fRed{visibility:hidden}
 #fMap .mb:active,#fMap .mi:active{scale:.95;filter:brightness(.94)}
 #fMap #mCount{position:absolute;right:calc(var(--u)*-8);bottom:calc(var(--u)*-8);width:calc(var(--u)*58);height:calc(var(--u)*58);border-radius:50%;background:#E35538;color:#FAEBD1;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*40);font-weight:800;outline:calc(var(--u)*2.5) dashed rgba(250,235,209,.9);outline-offset:calc(var(--u)*-5)}
 /* the scroll area runs from the very top of the device to just under the felt bar */
-#fMap .m-scroll{position:absolute;left:calc(50% - 50cqw);width:100cqw;top:calc(var(--extra)*-1);height:calc(var(--extra) + var(--u)*1240);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:auto;-webkit-overflow-scrolling:touch}
-#fMap .m-scroll::-webkit-scrollbar{display:none}
-#fMap .m-content{position:relative;width:var(--sw);margin-left:calc(50cqw - var(--sw)/2)}
-#fMap .m-rib{position:absolute;left:calc(var(--u)*246);width:calc(var(--u)*182);top:0;bottom:0;background:url(img/m-strip.webp) top left/100% calc(var(--u)*236) repeat-y;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.35))}
-#fMap .m-line{position:absolute;left:calc(var(--u)*337 - 1.75px);top:0;bottom:0;width:0;border-left:calc(var(--u)*3.5) dotted #E8612F}
+#fMap{touch-action:none}
+#fMap .m-scroll{position:absolute;left:calc(50% - 50cqw);width:100cqw;top:calc(var(--extra)*-1);height:calc(var(--extra) + var(--u)*1240);overflow:hidden;overflow:clip;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#fMap .m-content{position:absolute;top:0;left:calc(50cqw - var(--sw)/2);width:var(--sw);height:0;will-change:transform}
+#fMap .m-rib{position:absolute;left:calc(var(--u)*246);width:calc(var(--u)*182);background:url(img/m-strip.webp) top left/100% calc(var(--u)*236) repeat-y;box-shadow:0 0 calc(var(--u)*9) rgba(0,0,0,.4)}
+#fMap .m-line{position:absolute;left:calc(var(--u)*337 - 1.75px);width:0;border-left:calc(var(--u)*3.5) dotted #E8612F}
 #fMap .m-node{position:absolute;left:calc(var(--u)*333.5);width:calc(var(--u)*132);height:calc(var(--u)*114.7);transform:translate(-50%,-50%);border:0;padding:0;background:none;will-change:transform;color:#FAEBD1;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;text-shadow:0 calc(var(--u)*2) 0 rgba(90,20,10,.6)}
 /* the discs' shadows are painted into their pictures: no live shadow or filter, so a tap changes nothing but the disc's size */
 #fMap .m-node::before{content:"";position:absolute;inset:-14.15% -10.11%;background:url(img/m-circle.webp) center/100% 100% no-repeat}
@@ -491,7 +493,7 @@ body.felt #fRed{visibility:hidden}
 #fMap .cc p{left:calc(var(--c)*60);right:calc(var(--c)*60);top:calc(var(--c)*824);text-align:center;font-size:calc(var(--c)*30);line-height:calc(var(--c)*36);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fMap .cc .cb{left:calc(var(--c)*(var(--x) - 82.5));top:calc(var(--c)*(var(--y) - 76));width:calc(var(--c)*165);height:calc(var(--c)*152);font-size:calc(var(--c)*30);font-weight:700;filter:drop-shadow(0 calc(var(--c)*3) calc(var(--c)*5) rgba(90,45,5,.35))}
 #fMap .cc .cb.wide{left:calc(var(--c)*(var(--x) - 173.5));width:calc(var(--c)*347)}#fMap .cc .cb.now:not(.wide){left:calc(var(--c)*(var(--x) - 89));top:calc(var(--c)*(var(--y) - 83));width:calc(var(--c)*178);height:calc(var(--c)*166)}
-#fMap .cc .cb.now.wide{filter:drop-shadow(0 0 calc(var(--c)*3) #D9331B) drop-shadow(0 0 calc(var(--c)*3) #D9331B) drop-shadow(0 0 calc(var(--c)*2) #D9331B)}
+#fMap .cc .cb.now.wide{left:calc(var(--c)*(var(--x) - 183));top:calc(var(--c)*(var(--y) - 83));width:calc(var(--c)*366);height:calc(var(--c)*166)}
 #fMap .cb .ic{position:absolute;left:50%;top:calc(50% - var(--c)*19);width:calc(var(--c)*66);height:calc(var(--c)*64);object-fit:contain;transform:translate(-50%,-50%)}#fMap .cb span{position:absolute;left:0;right:0;top:calc(50% + var(--c)*19);text-align:center;line-height:calc(var(--c)*42);white-space:nowrap}
 #fMap .cc .cb.got{filter:brightness(.8) saturate(.75)}#fMap .cb .ok{position:absolute;right:calc(var(--c)*-4);top:calc(var(--c)*-10);width:calc(var(--c)*52)}
 @media (prefers-reduced-motion:reduce){#fMap .cal,#fMap .cal .cc,#fMap .cal.on .cc{transition:none}}

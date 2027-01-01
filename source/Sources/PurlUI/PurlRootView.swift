@@ -43,7 +43,7 @@ public struct PurlRootView: View {
             case .loading:
                 LoadingView(saying: saying) { withAnimation(.easeInOut(duration: 0.5)) { intro = .main } }.transition(.opacity)
             case .main:
-                MainPageView { withAnimation(.easeOut(duration: 0.25)) { intro = .done } }.transition(.opacity)
+                MainPageView { withAnimation(.easeInOut(duration: 0.5)) { intro = .done } }.transition(.opacity)
             case .done: EmptyView()
             }
         }
