@@ -51,6 +51,6 @@ final class ChoreographyTests: XCTestCase {
             XCTAssertEqual(TilePose.dancing(w, 0), .rest); XCTAssertEqual(TilePose.dancing(w, 0.85), .rest)
             XCTAssertNotEqual(TilePose.dancing(w, 0.3), .rest)
         }
-        XCTAssertEqual(TilePose.arriving(1), .rest); XCTAssertEqual(TilePose.landing(1), .rest); XCTAssertEqual(TilePose.arriving(-1).alpha, 0); XCTAssertEqual(TilePose.landing(-1).alpha, 0)
+        XCTAssertEqual(TilePose.landing(1), .rest); XCTAssertLessThan(TilePose.ropeDelay(row: 0), TilePose.ropeDelay(row: 1)); XCTAssertEqual(TilePose.landing(-1).alpha, 0)
     }
 }

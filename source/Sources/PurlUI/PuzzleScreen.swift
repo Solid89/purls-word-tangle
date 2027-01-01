@@ -317,7 +317,6 @@ struct TileView: View {
         Button { play.tap(cell) } label: {
             TimelineView(.animation(minimumInterval: nil, paused: !play.busy)) { tl in
                 let now: Date = play.busy ? tl.date : .distantFuture
-                let drop = play.arrivedAt.map { TilePose.arriving(now.timeIntervalSince($0) - TilePose.arrivalDelay(cell)) } ?? .rest
                 let land = play.lands[cell].map { TilePose.landing(now.timeIntervalSince($0)) } ?? .rest
                 let coat = self.coat(made: made, locked: locked, now: now)
                 ZStack {
@@ -342,7 +341,7 @@ struct TileView: View {
                     if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
                 }
                 .frame(width: size, height: size)
-                .posed(play.dancing(cell, now), size).posed(drop, size)
+                .posed(play.dancing(cell, now), size)
             }
             .frame(width: size, height: size)
         }

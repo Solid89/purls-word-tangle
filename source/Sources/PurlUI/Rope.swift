@@ -78,7 +78,7 @@ struct RopeBoard: View {
     private func ease(_ t: Double) -> CGFloat { let u = min(1, max(0, t)); return CGFloat(u * u * (3 - 2 * u)) }
 
     private func draw(_ x: Int, _ k: PurlCore.Link, _ now: Date, _ ctx: GraphicsContext) {
-        let born = play.arrivedAt.map { ease((now.timeIntervalSince($0) - TilePose.arrivalDelay(Cell(k.w, k.i)) - 0.26) / 0.32) } ?? 1
+        let born = play.arrivedAt.map { ease((now.timeIntervalSince($0) - TilePose.ropeDelay(row: k.w)) / 0.32) } ?? 1
         guard born > 0 else { return }
         let dyed = Choreography.isDyed(play.puzzle, k), run = play.dyes[x]
         let wet: CGFloat = dyed ? (run.map { ease(now.timeIntervalSince($0.at) / Choreography.hop) } ?? 1) : 0

@@ -30,7 +30,7 @@
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
   let strips = {}, V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
   const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* no haptics here */ } };
-  const ropeImg = {}; [PLAIN, ...ROPES].forEach((n) => { const i = new Image(); i.onload = () => { strips = {}; if (on) wake(); }; i.src = im('rope-' + n); ropeImg[n] = i; });
+  const ropeImg = {}; [PLAIN, ...ROPES].forEach((n) => { const i = new Image(); i.onload = () => { strips = {}; R.forEach((q) => { q.full = q.bare = null; }); if (on) wake(); }; i.src = im('rope-' + n); ropeImg[n] = i; });
 
   function layout() { // squares sized and rows spread to fill the cream card, whatever the screen
     const W = board.clientWidth, H = board.clientHeight, u = parseFloat(getComputedStyle(box).getPropertyValue('--px')) || 1, n = M.n, long = Math.max(...M.ws.slice(0, n).map((t) => t.length), 4);
@@ -47,30 +47,50 @@
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, c.width, c.height); return (strips[n] = c);
   };
   const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-  const held = (r, i, now) => { if (now > dance) return [0, 0]; const e = tile(r, i), m = e && getComputedStyle(e.parts.wn).transform; if (!m || m === 'none') return [0, 0]; const q = new DOMMatrixReadOnly(m); return [q.e, q.f]; };
+  let hops = {}, hopAt = -1; const held = (r, i, now) => { // where its hop has this square just now; asked once a frame, however many ropes hold it
+    if (now > dance) return [0, 0]; if (hopAt !== now) { hopAt = now; hops = {}; } const n = r * 10 + i; if (hops[n]) return hops[n];
+    const e = tile(r, i), m = e && getComputedStyle(e.parts.wn).transform; if (!m || m === 'none') return (hops[n] = [0, 0]); const q = new DOMMatrixReadOnly(m); return (hops[n] = [q.e, q.f]); };
   const ends = (k) => [[k.w, k.i], k.side ? [k.w, k.j] : [k.w + 1, k.j]];
-  function curve(k, now, sway) {
-    const [A, B] = ends(k), oa = held(...A, now), ob = held(...B, now), a = [G.x(...A) + oa[0], G.y(A[0]) + oa[1]], b = [G.x(...B) + ob[0], G.y(B[0]) + ob[1]], m = sway * G.t;
-    const dy = k.side ? G.t * (k.w === 0 && M.n > 1 ? -1.05 : 1.05) : (b[1] - a[1]) / 2, p1 = [a[0] + m, a[1] + dy], p2 = [b[0] + (k.side ? m : -m), k.side ? b[1] + dy : b[1] - dy];
+  function curve(k, oa = [0, 0], ob = [0, 0]) {
+    const [A, B] = ends(k), a = [G.x(...A) + oa[0], G.y(A[0]) + oa[1]], b = [G.x(...B) + ob[0], G.y(B[0]) + ob[1]];
+    const dy = k.side ? G.t * (k.w === 0 && M.n > 1 ? -1.05 : 1.05) : (b[1] - a[1]) / 2, p1 = [a[0], a[1] + dy], p2 = [b[0], k.side ? b[1] + dy : b[1] - dy];
     return (s) => { const r = 1 - s; return [0, 1].map((z) => r * r * r * a[z] + 3 * r * r * s * p1[z] + 3 * r * s * s * p2[z] + s * s * s * b[z]); };
   }
+  // A rope is laid once, slice by slice, into a picture of its own. After that the picture is only moved, stretched and uncovered: laying
+  // every rope again on every frame was far too much for a phone, and the squares stuttered with it.
+  function laid(q, dyed) {
+    const key = dyed ? 'full' : 'bare'; if (q[key]) return q[key]; const k = q.k, pic = strip(dyed ? ROPES[(M.hue[M.root(k.w, k.i)] || 0) % ROPES.length] : PLAIN); if (!pic) return null;
+    const at = curve(k), N = 64, P = []; for (let s = 0; s <= N; s++) P.push(at(s / N)); const wide = G.t * 0.33, xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), f = (v) => Math.floor(v * dpr) / dpr;
+    const x = f(Math.min(...xs) - wide), y = f(Math.min(...ys) - wide), w = Math.ceil((Math.max(...xs) + wide - x) * dpr), h = Math.ceil((Math.max(...ys) + wide * 1.2 - y) * dpr), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = w; c.height = h; g.scale(dpr, dpr); g.translate(-x, -y); g.lineCap = 'butt'; g.lineJoin = 'round'; g.imageSmoothingQuality = 'high';
+    [[1.02, 0.2, 0.2], [0.8, 0.27, 0.22]].forEach(([w, y, o]) => { g.beginPath(); P.forEach((a, i) => g[i ? 'lineTo' : 'moveTo'](a[0], a[1] + wide * y)); g.lineWidth = wide * w; g.strokeStyle = `rgba(70,30,5,${o})`; g.stroke(); });
+    let run = 0; for (let s = 1; s < P.length; s++) {
+      const a = P[s - 1], b = P[s], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.05) continue; const sy = (run * dpr) % pic.height, sh = Math.min(len * dpr + 2, pic.height - sy);
+      g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2); g.drawImage(pic, 0, sy, pic.width, Math.max(1, sh), -wide / 2, 0, wide, len + 1.4); g.restore(); run += len;
+    }
+    return (q[key] = { c, x, y, w, h });
+  }
   function rope(x, now) { // true while it is still moving
-    const q = R[x], k = q.k, grow = ease((now - q.born) / 320), dye = q.dyed ? ease((now - q.from) / 550) : 0, u = (now - q.tug) / 620, sway = u > 0 && u < 1 ? 0.13 * Math.sin(u * Math.PI * 3) * (1 - u) : 0;
-    const plain = strip(PLAIN), full = strip(ROPES[(M.hue[M.root(k.w, k.i)] || 0) % ROPES.length]); if (!plain || !full) return false; if (grow > 0) {
-      const at = curve(k, now, sway), N = 64, P = []; for (let s = 0; s <= N * grow + 0.001; s++) P.push(at(s / N)); if (grow < 1) P.push(at(grow));
-      const wide = G.t * 0.33; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-      [[1.02, 0.2, 0.2], [0.8, 0.27, 0.22]].forEach(([w, y, o]) => { ctx.beginPath(); P.forEach((a, i) => ctx[i ? 'lineTo' : 'moveTo'](a[0], a[1] + wide * y)); ctx.lineWidth = wide * w; ctx.strokeStyle = `rgba(70,30,5,${o})`; ctx.stroke(); });
-      let run = 0; for (let s = 1; s < P.length; s++) {
-        const a = P[s - 1], b = P[s], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.05) continue; const m = (s - 0.5) / N, pic = (q.back ? m > 1 - dye : m < dye) ? full : plain, sy = (run * dpr) % pic.height, sh = Math.min(len * dpr + 2, pic.height - sy);
-        ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2); ctx.drawImage(pic, 0, sy, pic.width, Math.max(1, sh), -wide / 2, 0, wide, len + 1.4); ctx.restore(); run += len;
-      }
-    } return grow < 1 || (q.dyed && dye < 1) || (u < 1 && q.tug > 0);
+    const q = R[x], k = q.k, grow = ease((now - q.born) / 320), dye = q.dyed ? ease((now - q.from) / 550) : 0, u = (now - q.tug) / 620, sway = u > 0 && u < 1 ? 0.13 * Math.sin(u * Math.PI * 3) * (1 - u) * G.t : 0, more = grow < 1 || (q.dyed && dye < 1) || (u < 1 && q.tug > 0);
+    if (grow <= 0) return true; const full = dye > 0 && laid(q, true), bare = dye < 1 && laid(q, false); if ((dye > 0 && !full) || (dye < 1 && !bare)) return false;
+    const [A, B] = ends(k), oa = held(...A, now), ob = held(...B, now), ax = G.x(...A), ay = G.y(A[0]), bx = G.x(...B), by = G.y(B[0]), at = curve(k), z = k.side ? 0 : 1;
+    // its two ends go where their squares are, and everything between them follows
+    const t = k.side ? [1 + (ob[0] - oa[0]) / (bx - ax), (ob[1] - oa[1]) / (bx - ax), sway / (G.t * (k.w === 0 && M.n > 1 ? -1.05 : 1.05)), 1] : [1, 0, (ob[0] - oa[0]) / (by - ay), 1 + (ob[1] - oa[1]) / (by - ay)];
+    ctx.save(); ctx.transform(...t, ax + oa[0] - t[0] * ax - t[2] * ay, ay + oa[1] - t[1] * ax - t[3] * ay);
+    const part = (p, s0, s1) => { // the stretch of the rope from s0 to s1
+      if (s1 <= s0) return; const long = z ? p.h : p.w, o = z ? p.y : p.x, away = at(1)[z] >= at(0)[z], px = (s) => (s <= 0 ? (away ? 0 : long) : s >= 1 ? (away ? long : 0) : Math.round((at(s)[z] - o) * dpr)), c0 = Math.min(px(s0), px(s1)), c1 = Math.max(px(s0), px(s1));
+      const cut = (a, b, dx) => { if (b > a) z ? ctx.drawImage(p.c, 0, a, p.w, b - a, p.x + dx, p.y + a / dpr, p.w / dpr, (b - a) / dpr) : ctx.drawImage(p.c, a, 0, b - a, p.h, p.x + a / dpr, p.y, (b - a) / dpr, p.h / dpr); };
+      if (!z || !sway) return cut(c0, c1, 0); const n = 24, e = long / n; // plucked: it swings one way above the middle and the other way below it
+      for (let i = 0; i < n; i++) { const a = Math.max(c0, Math.round(i * e)), b = Math.min(c1, Math.round((i + 1) * e)), v = Math.min(1, Math.max(0, (p.y + (a + b) / 2 / dpr - ay) / (by - ay))); cut(a, b, sway * 3 * v * (1 - v) * (1 - 2 * v)); }
+    };
+    if (dye >= 1) part(full, 0, grow); else if (q.back) { part(bare, 0, Math.min(grow, 1 - dye)); if (full) part(full, 1 - dye, grow); } else { if (full) part(full, 0, Math.min(grow, dye)); part(bare, dye, grow); }
+    ctx.restore(); return more;
   }
   // now and then a bead runs along a dyed rope. It is drawn right after its own rope, so a rope that crosses over that one crosses over the bead too.
   let bead = null, was = null, dirty = true;
   function spot(now) {
     if (!bead) return null; const u = (now - bead.t0) / 2200, q = R[bead.i]; if (u >= 1 || !q || !q.dyed) { bead = null; dirty = true; return null; } if (u <= 0) return { skip: true };
-    const s = ease(u), p = curve(q.k, now, 0)(0.2 + 0.6 * (bead.up ? 1 - s : s)); return { x: p[0], y: p[1], z: G.t * 0.15 * Math.min(1, 0.3 + Math.min(u, 1 - u) * 14), c: bead.c };
+    const s = ease(u), [A, B] = ends(q.k), p = curve(q.k, held(...A, now), held(...B, now))(0.2 + 0.6 * (bead.up ? 1 - s : s)); return { x: p[0], y: p[1], z: G.t * 0.15 * Math.min(1, 0.3 + Math.min(u, 1 - u) * 14), c: bead.c };
   }
   function dot({ x, y, z, c }) { const g = ctx.createRadialGradient(x - z * 0.32, y - z * 0.44, 0, x - z * 0.32, y - z * 0.44, z * 1.5); [[0, '#fff'], [0.09, '#fff'], [0.46, c], [0.7, c], [1, 'rgb(90,35,15)']].forEach(([s, v]) => g.addColorStop(s, v)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, z, 0, 7); ctx.fill(); }
   function frame(now) {
@@ -84,7 +104,7 @@
     dirty = busy; was = next; if (busy || bead) raf = requestAnimationFrame(frame);
   }
   const wake = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
-  function canvas() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); strips = {}; dirty = true; if (!raf) frame(performance.now()); }
+  function canvas() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); strips = {}; R.forEach((q) => { q.full = q.bare = null; }); dirty = true; if (!raf) frame(performance.now()); }
   const right = (k) => S.p.won || game.lock(M, S.p, k.w, k.i);                              // given, hinted, or in a word that is finished and right
   function dyeAll(fx) { // a rope is dyed only when its letter is given or one of its words is finished and right
     const now = performance.now(), fresh = R.filter((q) => !q.dyed && right(q.k)); R.forEach((q) => { if (q.dyed && !right(q.k)) { q.dyed = false; wake(); } }); if (!fresh.length) return wake();
@@ -102,22 +122,21 @@
     setTimeout(run, 2600 + Math.random() * 1800);
   })();
   const still = (el) => { if (el.style.animation) el.style.animation = ''; };
-  const at = []; // every square's [row, place], in the order the game lists them
+  let squares = []; const at = []; // every square's [row, place], in the order the game lists them
   function build() {
     at.length = 0; let a = '', b = '';
     M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="fc"><img class="fr" alt="" draggable="false"><b></b><span class="cr"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><span class="go"><img src="${im('t-coral')}" alt="" draggable="false"><b></b></span></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
     tiles.innerHTML = a; bonus.innerHTML = b; box.querySelectorAll('.w-t').forEach((e) => { e.parts = Object.fromEntries(['bg', 'wn', 'fc', 'fr', 'cr', 'go', 'lid'].map((k) => [k, e.querySelector('.' + k)])); }); box.querySelectorAll('.w-fly').forEach((e) => e.remove());
-    layout(); place(); arrive();
+    squares = [...box.querySelectorAll('.w-t')]; layout(); place(); arrive();
   }
-  const wait = (r, i) => 90 + r * 65 + (i % 7) * 22;
-  function arrive() { // the squares drop in one after another, row by row, then each rope runs out from the square above
-    const now = performance.now(); dance = 0; bead = was = null; R = links().map(({ k, x }) => ({ k, x, born: calm ? -1e9 : now + wait(k.w, k.i) + 260, dyed: right(k), from: -1e9, back: false, tug: 0 })); canvas(); wake();
-    if (!calm) { box.classList.add('late'); clearTimeout(box.late); box.late = setTimeout(() => box.classList.remove('late'), 420); }
-    if (!calm) box.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.firstChild.animate([{ scale: 0.3, translate: '0 -60%' }, { scale: 1.09, translate: '0 5%', offset: 0.7 }, { scale: 1, translate: '0 0' }], { duration: 380, delay: wait(r, i), easing: 'ease-out', fill: 'backwards' }); });
+  function arrive() { // the squares are simply there, at their full size, when the page opens; then the ropes run down between them
+    const now = performance.now(); dance = 0; bead = was = null; R = links().map(({ k, x }) => ({ k, x, born: calm ? -1e9 : now + 500 + k.w * 110, dyed: right(k), from: -1e9, back: false, tug: 0 })); canvas(); wake(); fresh = now;
+    const mine = R, coat = (i) => { if (R !== mine || i >= R.length * 2) return; if (dance < performance.now()) { try { laid(R[i % R.length], i >= R.length); } catch (e) { /* drawn when it is needed */ } i++; } setTimeout(coat, i < R.length ? 0 : 60, i); }; coat(0);   // their pictures are made ahead, so none is made while something moves
   }
+  let fresh = 0; document.addEventListener('pageopen', () => { const now = performance.now(); if (on && !calm && now - fresh < 2500) { R.forEach((q) => { q.born = now + 160 + q.k.w * 110; }); wake(); } });
   function place() { tiles.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.style.cssText = `--t:${G.t}px;left:${G.x(r, i)}px;top:${G.y(r)}px`; }); bonus.style.setProperty('--n', M.ws[M.n].length); }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let fxN = 0;
-  const tile = (r, i) => box.querySelector(`.w-t[data-n="${at.findIndex((c) => c[0] === r && c[1] === i)}"]`);
+  const tile = (r, i) => squares[at.findIndex((c) => c[0] === r && c[1] === i)];
   function fly(f) { // a star square's letter flies down into the bonus word
     const a = tile(f.w, f.i), b = tile(M.n, f.j); if (!a || !b) return; const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), z = A.width * 0.72, e = document.createElement('div'); e.className = 'w-fly'; e.textContent = M.ws[M.n][f.j];
     e.style.cssText = `width:${z}px;height:${z}px;font-size:${z * 0.46}px;background-image:url(${im('bigstar')})`; box.appendChild(e);
@@ -149,11 +168,11 @@
       // one tile with three coats: the coloured frame, cream once its letter is settled, coral once its word is. They all move together, so there is never a second tile under it
       if (now) T.fc.querySelectorAll('b').forEach((b) => { if (b.textContent !== now) b.textContent = now; }); const made = !!now && (c.ok || p.won), cream = set && (!made || !!e.cream), secs = (a) => +(/s ([\d.]+)s/.exec(a) || [0, 0])[1];
       const lands = news && now && c.pop !== 'none', turns = news && made && !e.made && c.done !== 'none', pales = news && cream && !e.cream && !lands && e.full;
-      const first = pales ? Math.min(...Object.values(fx.at), 9) % 9 : 0; if (lands || turns || pales) e.style.setProperty('--sd', (turns ? secs(c.done) + 0.16 : lands ? secs(c.pop) + 0.35 : first + 0.2) + 's'); else if (!now) e.style.removeProperty('--sd');
+      const first = pales ? Math.min(...Object.values(fx.at), 9) % 9 : 0; if (lands || turns || pales) e.style.setProperty('--sd', (turns ? secs(c.done) + 0.1 : lands ? secs(c.pop) + 0.35 : first + 0.1) + 's'); else if (!now) e.style.removeProperty('--sd');
       if (e.full && !now) [T.fc, T.wn].forEach(still); if (e.made && !made) still(T.go); if (e.cream && !cream) still(T.cr); e.full = !!now; e.made = made; e.cream = cream;
       [['full', now], ['made', made], ['cream', cream], ['solid', made || cream]].forEach(([k, v]) => e.classList.toggle(k, !!v));
       // a movement starts once, when the game asks for it, and always plays to its end: the next letter never cuts it short
-      if (news) { [[T.fc, now ? c.pop : 'none'], [T.wn, c.idle0 !== 'none' ? c.idle0 : c.win], [T.go, turns ? c.done : 'none'], [T.cr, pales ? `wOn .16s ${first}s both` : 'none'], [T.lid, c.lift]].forEach(([el, a]) => { if (a !== 'none') todo.push([el, a]); }); if (c.at !== undefined && r < M.n) dance = Math.max(dance, performance.now() + (c.at + i * 0.07 + 0.9) * 1000); }
+      if (news) { [[T.fc, now ? c.pop : 'none'], [T.wn, c.idle0 !== 'none' ? c.idle0 : c.win], [T.go, turns ? `wOn .01s ${secs(c.done) + 0.08}s both` : 'none'], [T.cr, pales ? `wOn .01s ${first + 0.08}s both` : 'none'], [T.lid, c.lift]].forEach(([el, a]) => { if (a !== 'none') todo.push([el, a]); }); if (c.at !== undefined && r < M.n) dance = Math.max(dance, performance.now() + (c.at + i * 0.07 + 0.9) * 1000); }
       T.lid.style.display = c.cover ? 'block' : 'none';
       const sel = !p.won && !set && p.sel[0] === r && (p.sel[1] === i || M.mate[r * 10 + p.sel[1]] === i);
       e.classList.toggle('set', set); e.classList.toggle('sel', sel && !lid); e.classList.toggle('wrong', !!p.bad[root] && !lid); e.classList.toggle('cog', cog && !set && !lid); e.classList.toggle('star', c.star && !lid); e.setAttribute('aria-label', c.label);

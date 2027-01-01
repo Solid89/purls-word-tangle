@@ -70,7 +70,7 @@ final class PlayModel {
         }
     }
     /// The level opens: the squares drop in one after another, then the ropes run out between them.
-    @MainActor func arrive(still: Bool) { self.still = still || Self.pictures; guard !self.still, arrivedAt == nil else { return }; arrivedAt = Date(); keepMoving(for: 1.3) }
+    @MainActor func arrive(still: Bool) { self.still = still || Self.pictures; guard !self.still, arrivedAt == nil else { return }; arrivedAt = Date(); keepMoving(for: 1.6) }
 
     /// Starts every movement that the last move asks for, and forgets the ones an undo took back.
     @MainActor private func act(from old: Puzzle) {

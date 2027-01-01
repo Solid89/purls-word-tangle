@@ -101,9 +101,8 @@ public struct TilePose: Equatable, Sendable {
         func mix(_ k: KeyPath<TilePose, Double>) -> Double { p[keyPath: k] + (q[keyPath: k] - p[keyPath: k]) * s }
         return TilePose(x: mix(\.x), y: mix(\.y), turn: mix(\.turn), sx: mix(\.sx), sy: mix(\.sy), alpha: mix(\.alpha))
     }
-    /// The level opens: a square drops in from just above, a little too big, and settles. `t` counts from its own turn.
-    public static func arriving(_ t: Double) -> TilePose { run([(0, TilePose(y: -0.6, sx: 0.3, sy: 0.3, alpha: t < 0 ? 0 : 1)), (0.7, TilePose(y: 0.05, sx: 1.09, sy: 1.09)), (1, .rest)], t / 0.38) }
-    public static func arrivalDelay(_ c: Cell) -> Double { 0.09 + Double(c.w) * 0.065 + Double(c.i % 7) * 0.022 }
+    /// The level opens with every square in place at its full size; then the ropes run down, row by row. When the rope from row `w` starts.
+    public static func ropeDelay(row w: Int) -> Double { 0.45 + Double(w) * 0.11 }
     /// A letter lands in its square: small, then a little too big, then right.
     public static func landing(_ t: Double) -> TilePose { run([(0, TilePose(sx: 0.4, sy: 0.4, alpha: 0)), (0.3, TilePose(sx: 0.77, sy: 0.77)), (0.6, TilePose(sx: 1.14, sy: 1.14)), (1, .rest)], t / 0.42) }
     /// A finished word's dance. Every world has its own.

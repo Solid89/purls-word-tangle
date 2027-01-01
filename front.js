@@ -47,7 +47,12 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, veil = el('<div id="veil" aria-hidden="true"></div>'); let turning = false; document.body.appendChild(veil);
   const page = (change) => {
     if (turning) return; if (calm) return change(); turning = true; veil.className = 'on';
-    setTimeout(() => { try { change(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => { veil.className = 'out'; setTimeout(() => { veil.className = ''; turning = false; }, 420); })); } }, 240);
+    setTimeout(() => {
+      let open = () => { open = () => {}; requestAnimationFrame(() => requestAnimationFrame(() => { veil.className = 'out'; document.dispatchEvent(new Event('pageopen')); setTimeout(() => { veil.className = ''; turning = false; }, 420); })); };
+      try { change(); } finally { // it opens once the new page's pictures are ready to be drawn, and never waits long for them
+        const now = shown === 'map' ? $('fMap') : document.getElementById('felt'), pics = [...now.querySelectorAll('img')].filter((i) => i.src).map((i) => i.decode().catch(() => {})); Promise.all(pics).then(() => open()); setTimeout(() => open(), 700);
+      }
+    }, 240);
   };
   const show = (w) => { shown = w; front.style.display = w ? 'block' : 'none'; title.style.display = w === 'title' ? 'block' : 'none'; load.style.display = w === 'load' ? 'block' : 'none'; hub.style.display = w === 'hub' ? 'flex' : 'none'; mapS.style.display = w === 'map' ? 'block' : 'none'; if (w === 'map') buildMap(); home.style.display = 'none'; sync(); };
   const sync = () => { try { home.style.display = !shown && ['map', 'path', 'play', 'back', 'note', 'home', 'daily', 'end'].includes(game.g().screen) ? 'flex' : 'none'; } catch (e) { /* the game is still starting */ } };
