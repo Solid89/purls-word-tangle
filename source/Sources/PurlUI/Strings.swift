@@ -27,7 +27,7 @@ enum S {
     static var bonusWord: String { t("play.bonus", "Bonus word") }
     static var outOfHints: String { t("play.outHints", "Out of hints") }
     static var outOfChecks: String { t("play.outChecks", "Out of checks") }
-    static var outBody: String { t("play.outBody", "Hints and checks top up to three every day, and you earn them as you play.") }
+    static var outBody: String { t("play.outBody", "Earn more from the daily calendar and the daily clipboard, or get some in the store.") }
     static var ok: String { t("ok", "OK") }
     static var levelDone: String { t("play.done", "Level complete") }
     static var next: String { t("play.next", "Next level") }

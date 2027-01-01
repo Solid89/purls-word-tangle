@@ -141,19 +141,18 @@ public extension Profile {
     /// Whether the back of the quilt can be read yet.
     var isQuiltTurned: Bool { prog[0] >= Self.turnAt }
 
-    /// How many worlds' messages can be read: each waits for the one before it and for its own first five levels.
+    /// How many worlds' messages can be read: each opens after its own first five levels.
     var messageWorldsOpen: Int {
         var n = 1
-        while n < Self.worlds, prog[n] >= Self.turnAt, messages[(n * 10 - 10)..<(n * 10)].allSatisfy({ $0 > 0 }) { n += 1 }
+        while n < Self.worlds, prog[n] >= Self.turnAt { n += 1 }
         return n
     }
 
     /// The message a player may read next in a world (the first one not yet read).
     func nextMessage(world w: Int) -> Int? { (w * 10..<(w * 10 + 10)).first { messages[$0] == 0 } }
 
-    /// How many main levels a player finishes in a world before its next secret message opens (counting 2, 1, 0 on the level page).
-    /// Two levels per message lets all ten messages of a world open within its twenty path levels.
-    public static let levelsPerMessage = 2
+    /// How many main levels a player finishes in a world before its next secret message opens (counting 5, 4 … 0 on the level page).
+    public static let levelsPerMessage = 5
 
     /// The secret message waiting next in a world and how many path levels are left before it opens (0 = open now);
     /// nil when every message in the world has been read. The level page shows a padlock with this countdown, and the
@@ -164,12 +163,12 @@ public extension Profile {
         return (i, max(0, (readHere + 1) * Self.levelsPerMessage - prog[w]))
     }
 
-    /// A message can be opened if it is read already (to read again) or is the next one in an open world.
+    /// A message can be opened if it is read already (to read again) or is the next one in its world and the countdown has run out.
     func canRead(message i: Int) -> Bool {
         guard isQuiltTurned, i >= 0, i < Self.messageCount else { return false }
         let w = i / 10
         guard w < messageWorldsOpen else { return false }
-        return messages[i] > 0 || nextMessage(world: w) == i
+        return messages[i] > 0 || (nextMessage(world: w) == i && secretStatus(world: w)?.left == 0)
     }
 
     /// Record a finished message and pay once. Reading a message again never pays.

@@ -56,7 +56,7 @@
 
   // ---- the main level page (after Play): Kelly's mockup pieces, the straight level path on the knitted ribbon.
   // The page only moves up: finished levels show a paw and are not replayed; 5 levels either side are scrollable.
-  const PITCH = 158.2, BEFORE = 5, EXTRA = 5, PER_MSG = 2;
+  const PITCH = 158.2, BEFORE = 5, EXTRA = 5;
   const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
   // straight onto the board: no old path page and no rolling cloth in between
   const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, go: null, turned: game.sides(s), open: game.opened(s) }); game.start(); } catch (e) { console.error(e); } show(null); };
@@ -90,7 +90,7 @@
     c.querySelectorAll('.m-node.lock,.m-node.fin').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
     const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const el = c.querySelector(`[data-lv="${cur}"]`); if (el) sc.scrollTop = el.offsetTop - sc.clientHeight * 0.6; });
     // the secret-message level: a padlock with a countdown, the envelope once it opens
-    const notes = s.notes || [], nxt = notes.findIndex((x) => !x), k = notes.filter((x) => x > 0).length, left = nxt < 0 ? null : Math.max(0, (k + 1) * PER_MSG - s.prog[w]);
+    const notes = s.notes || [], left = notes.slice(w * 10, w * 10 + 10).every(Boolean) ? null : game.noteLeft(s, w);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';
     $('mCount').textContent = left ? String(left) : ''; $('mCount').style.display = left ? 'flex' : 'none';
     $('mLock').setAttribute('aria-label', left ? `Secret message opens in ${left} levels` : 'Secret messages');

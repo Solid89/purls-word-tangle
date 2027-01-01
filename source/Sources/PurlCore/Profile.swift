@@ -80,9 +80,9 @@ public struct Profile: Codable, Equatable, Sendable {
 
     // MARK: new day
 
-    /// A new date tops hints back up to five and checks to three and readies the next day of the bonus ladder.
+    /// A new date readies the next day of the bonus ladder. Hints and checks are never refilled: they are earned or bought.
     public mutating func newDay(date: String) {
-        if today != date { today = date; hints = max(5, hints); checks = max(3, checks) }
+        if today != date { today = date }
         if ladderClaimed && !ladderOn.isEmpty && ladderOn != date { ladderClaimed = false; ladderDay = ladderDay % 7 + 1 }
     }
 

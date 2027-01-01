@@ -86,10 +86,10 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(p.claimLadder(date: "2026-12-31"), .collectible(20))
     }
 
-    func testNewDayTopsUpHintsAndChecks() {
+    func testNewDayNeverRefillsHintsOrChecks() {
         var p = Profile(); p.hints = 0; p.checks = 1; p.today = "2026-12-28"
         p.newDay(date: "2026-12-29")
-        XCTAssertEqual(p.hints, 5); XCTAssertEqual(p.checks, 3)
+        XCTAssertEqual(p.hints, 0); XCTAssertEqual(p.checks, 1)
         p.hints = 9; p.newDay(date: "2026-12-30"); XCTAssertEqual(p.hints, 9)   // never lowered
     }
 

@@ -527,9 +527,9 @@ class Component extends DCLogic {
   }
   copyCode() { const f = document.getElementById('code'), ok = () => { Sound.play('good'); this.setState({ copied: true }); }; f.focus(); f.setSelectionRange(0, f.value.length); let y = false; try { y = document.execCommand('copy'); } catch (e) { /* the other way is tried next */ } if (y) return ok(); if (navigator.clipboard) navigator.clipboard.writeText(f.value).then(ok, () => {}); } // if neither may copy, the code is left marked to copy by hand
   useCode() { const f = document.getElementById('paste'), g = this.uncode(f.value); f.blur(); if (!g) { Sound.play('no'); return this.setState({ badCode: true }); } this.come = g; this.setState({ menu: 'swap', badCode: false }); }
-  newDay(s) { // a new date tops hints and checks back up to three, and readies the next bonus
+  newDay(s) { // a new date readies the next calendar bonus; hints and checks are only earned or bought, never refilled
     const t = today(), x = {};
-    if (s.on !== t) Object.assign(x, { on: t, hints: Math.max(5, s.hints), checks: Math.max(3, s.checks) });
+    if (s.on !== t) x.on = t;
     if (s.claimed && s.dayOn && s.dayOn !== t) Object.assign(x, { claimed: false, day: (s.day % 7) + 1 });
     return x;
   }
@@ -840,7 +840,8 @@ class Component extends DCLogic {
   // ---- the back of the quilt: secret messages. Every sewn symbol stands for one letter, the same all through a message
   nhold(s) { return s.np && !s.np.won ? { i: s.np.i, val: s.np.val, fixed: s.np.fixed, used: s.np.used, slip: s.np.slip, sel: s.np.sel } : s.nheld; }
   behind(s) { return s.prog[0] >= TURN_AT; } // whether the corner has come loose yet
-  sides(s) { let n = 1; while (n < 7 && s.prog[n] >= TURN_AT && s.notes.slice(n * 10 - 10, n * 10).every(Boolean)) n++; return n; } // how many worlds can be read on the back: each waits for the one before it and for its own first five levels
+  sides(s) { let n = 1; while (n < 7 && s.prog[n] >= TURN_AT) n++; return n; } // how many worlds have messages to read on the back: each opens after its own first five levels
+  noteLeft(s, w) { return Math.max(0, (s.notes.slice(w * 10, w * 10 + 10).filter(Boolean).length + 1) * 5 - s.prog[w]); } // levels still to finish in a world before its next message opens: one message every five levels
   ncells(N) { // every letter of a message with its row and its word
     if (N.cells) return N.cells; const out = []; let word = 0; N.m.forEach((r, row) => { [...r].forEach((c, i) => { if (c === ' ') word++; else out.push({ c, row, word, i }); }); word++; }); return (N.cells = out);
   }
@@ -865,7 +866,8 @@ class Component extends DCLogic {
   }
   nlock(p) { const N = NOTES[p.i], on = { ...p.fixed }; [...N.g].forEach((c) => { on[c] = true; }); const words = N.m.join(' ').split(' '); for (let n = -1; n !== Object.keys(on).length; ) { n = Object.keys(on).length; if (N.w === 5) Object.keys(on).forEach((c) => { if (N.k[N.y[c]]) on[N.y[c]] = true; }); words.forEach((w) => { if ([...w].every((c) => on[c] || p.val[c] === REAL(N, c))) [...w].forEach((c) => { on[c] = true; }); }); } return on; } // a whole word that is right stays
   nopen(p) { const on = this.nlock(p), shut = this.nshut(p); return this.ncells(NOTES[p.i]).filter((x, k) => !on[x.c] && !shut.has(k)).map((x) => x.c); } // squares still to solve, in reading order
-  readNote(i) { this.sweep('roll', 0, () => this.openNote(i), i + 1); }
+  waits(s, i) { return i >= 0 && !s.notes[i] && !(s.nheld && s.nheld.i === i) && this.noteLeft(s, NOTES[i].w) > 0; } // still counting down; one that was already begun can always be finished
+  readNote(i) { if (this.waits(this.g(), i)) return Sound.play('no'); this.sweep('roll', 0, () => this.openNote(i), i + 1); }
   openNote(i) {
     const s = this.g(), N = NOTES[i], h = s.nheld, p = { i, val: {}, fixed: {}, used: 0, slip: false, sel: '', hist: [], bad: {}, msg: '', won: false, fx: { n: 0, hop: {}, pop: '' } }; if (!N) return;
     [...N.g].forEach((c) => { p.val[c] = c; }); if (s.notes[i]) Object.assign(p, { won: true, seen: true, shone: s.notes[i] }); else if (h && h.i === i) Object.assign(p, { val: { ...h.val, ...p.val }, fixed: h.fixed, used: h.used, slip: h.slip });
@@ -921,7 +923,7 @@ class Component extends DCLogic {
   backVals(v, s) {
     const n = this.sides(s), a = (i) => (i * Math.PI) / 5 - Math.PI / 2, all = NOTES.filter((N) => N.w < n).length;
     Object.assign(v, { quiltBack: LAY ? art('back') : A.back, backNote: s.notes.filter(Boolean).length + ' of ' + all, goFront: () => this.turnOver('map'), locked: (wide() ? [[105, 190], [311, 190], [533, 190], [742, 190], [690, 430], [422, 430]] : [[139, 166], [278, 240], [118, 318], [281, 410], [104, 494], [296, 640]]).slice(0, 7 - n).map(([x, y]) => ({ x: x - 45, y: y - 45, img: A['i-lock'], go: () => Sound.play('no') })),
-      rounds: [...Array(n)].map((_, w) => { const at = this.nextNote(s, w), k = w * 10, done = s.notes.slice(k, k + 10).filter(Boolean).length; return { img: A[SIGN[w][1]], x: SPOT[w][0], y: SPOT[w][1], k: SPOT[w][2], mx: w === 1 ? 118 : 136, mate: A['m-' + W[w].k + (this.dressed(s, w) ? '2' : '')], tag: done + '/10', label: at < 0 ? MATES[W[w].k] + '’s messages are all solved. See them at home' : 'Read ' + MATES[W[w].k] + '’s message ' + (at % 10 + 1), an: at < 0 && !(w === 6 && this.unseen(s)) ? 'none' : `bob 1.8s ${-w * 0.8}s ease-in-out infinite`, big: PIC(at < 0 ? k + 9 : at, 0),
+      rounds: [...Array(n)].map((_, w) => { const at = this.nextNote(s, w), k = w * 10, done = s.notes.slice(k, k + 10).filter(Boolean).length; return { img: A[SIGN[w][1]], x: SPOT[w][0], y: SPOT[w][1], k: SPOT[w][2], mx: w === 1 ? 118 : 136, mate: A['m-' + W[w].k + (this.dressed(s, w) ? '2' : '')], tag: this.waits(s, at) ? '🔒 ' + this.noteLeft(s, w) : done + '/10', label: this.waits(s, at) ? MATES[W[w].k] + '’s next message opens in ' + this.noteLeft(s, w) + ' levels' : at < 0 ? MATES[W[w].k] + '’s messages are all solved. See them at home' : 'Read ' + MATES[W[w].k] + '’s message ' + (at % 10 + 1), an: at < 0 && !(w === 6 && this.unseen(s)) ? 'none' : `bob 1.8s ${-w * 0.8}s ease-in-out infinite`, big: PIC(at < 0 ? k + 9 : at, 0),
         go: () => (w === 6 && this.unseen(s) ? this.lookUp() : at < 0 ? this.sweep('drop', 0, () => { this.setState({ room: 3 + w, hung: null }); this.up({ screen: 'home', pick: null }); }) : this.readNote(at)), beads: [...Array(10)].map((_, i) => ({ img: s.notes[k + i] ? PIC(k + i, 0) : '', dot: !s.notes[k + i], x: 86 + 45 * Math.cos(a(i)) - 12, y: 96 + 45 * Math.sin(a(i)) - 12 })) }; }) });
   }
   nplace(N, on) { // where each letter stands across the frame

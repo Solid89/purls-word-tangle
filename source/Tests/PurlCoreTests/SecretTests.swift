@@ -63,16 +63,16 @@ final class SecretTests: XCTestCase {
         let paid = pr.finishMessage(0, puzzle: p)
         XCTAssertEqual(paid?.buttons, 55); XCTAssertEqual(pr.buttons, 55)
         XCTAssertNil(pr.finishMessage(0, puzzle: p)); XCTAssertEqual(pr.buttons, 55)
-        XCTAssertTrue(pr.canRead(message: 1)); XCTAssertTrue(pr.canRead(message: 0))
+        XCTAssertFalse(pr.canRead(message: 1)); XCTAssertTrue(pr.canRead(message: 0))   // the next one waits for five more levels
+        pr.prog[0] = 9; XCTAssertFalse(pr.canRead(message: 1)); pr.prog[0] = 10; XCTAssertTrue(pr.canRead(message: 1))
     }
 
     func testQuiltStaysClosedUntilFiveLevels() {
         var pr = Profile(); XCTAssertFalse(pr.canRead(message: 0))
         pr.prog[0] = 5; XCTAssertTrue(pr.canRead(message: 0))
         XCTAssertEqual(pr.messageWorldsOpen, 1)
-        pr.prog[1] = 5; XCTAssertEqual(pr.messageWorldsOpen, 1)          // still has unread messages in world 1
-        for i in 0..<10 { pr.messages[i] = 2 }
-        XCTAssertEqual(pr.messageWorldsOpen, 2)
+        pr.prog[1] = 4; XCTAssertEqual(pr.messageWorldsOpen, 1)
+        pr.prog[1] = 5; XCTAssertEqual(pr.messageWorldsOpen, 2); XCTAssertTrue(pr.canRead(message: 10))   // no need to read every message of the world before
     }
 
     func testHintsUsedLowerStars() {
