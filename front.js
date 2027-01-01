@@ -23,7 +23,7 @@
     <section id="fTitle" class="fp fx" aria-label="Purl's Word Tangle">${scene(`
         <div class="f-splash" id="fSplash"></div>
         <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><span class="pw">Play</span></button>`)}</section>
-    <section id="fMap" class="fp fx" aria-label="Levels"><div class="mk"></div><div class="ms" id="mStage"><img class="mp" style="--l:63.542%;--t:0.000%;--w:11.310%" src="img/m-d1.webp" alt="" draggable="false"><img class="mp" style="--l:93.155%;--t:10.056%;--w:5.952%" src="img/m-d2.webp" alt="" draggable="false"><img class="mp" style="--l:16.369%;--t:20.182%;--w:18.750%" src="img/m-d4.webp" alt="" draggable="false"><img class="mp" style="--l:8.929%;--t:22.835%;--w:12.798%" src="img/m-d5.webp" alt="" draggable="false"><img class="mp" style="--l:22.173%;--t:27.863%;--w:12.649%" src="img/m-d6.webp" alt="" draggable="false"><img class="mp" style="--l:1.488%;--t:31.355%;--w:18.006%" src="img/m-d7.webp" alt="" draggable="false"><img class="mp" style="--l:17.857%;--t:39.176%;--w:15.774%" src="img/m-d8.webp" alt="" draggable="false"><img class="mp" style="--l:21.577%;--t:53.980%;--w:12.649%" src="img/m-d10.webp" alt="" draggable="false"><img class="mp" style="--l:0.000%;--t:63.128%;--w:17.708%" src="img/m-d11.webp" alt="" draggable="false"><img class="mp" style="--l:87.351%;--t:64.665%;--w:12.649%" src="img/m-d12.webp" alt="" draggable="false"><img class="mp" style="--l:62.351%;--t:70.740%;--w:18.601%" src="img/m-d13.webp" alt="" draggable="false"><img class="mp" style="--l:19.345%;--t:84.078%;--w:13.542%" src="img/m-d14.webp" alt="" draggable="false"><img class="mp" style="--l:90.179%;--t:85.196%;--w:7.738%" src="img/m-d15.webp" alt="" draggable="false"><div class="m-scroll" id="mScroll"><div class="m-content" id="mContent"></div></div><img class="mp" style="--l:69.940%;--t:11.313%;--w:30.060%" src="img/m-d3.webp" alt="" draggable="false"><button id="mWorlds" class="mb" type="button" aria-label="Worlds" style="--l:70.982%;--t:22.137%;--w:22.321%;height:calc(var(--u)*150)"></button><button id="mMsgs" class="mb" type="button" aria-label="Secret Messages" style="--l:63.839%;--t:46.788%;--w:34.524%"><img src="img/m-d9.webp" alt="" draggable="false"></button><button id="mEvent" class="mb" type="button" aria-label="Events" style="--l:0.000%;--t:0.000%;--w:55.952%"><img src="img/m-e1.webp" alt="" draggable="false"></button><button id="mGear" class="mb" type="button" aria-label="Settings" style="--l:75.446%;--t:0.838%;--w:23.958%"><img src="img/m-e2.webp" alt="" draggable="false"></button><div class="m-bar" style="--t:84.777%"><img src="img/m-bar.webp" alt="" draggable="false"><button class="mi" id="mHome" type="button" style="left:calc(var(--u)*192);top:calc(var(--u)*66)"><img src="img/f-home.webp" alt=""><span>Home</span></button><button class="mi" id="mDaily" type="button" style="left:calc(var(--u)*304);top:calc(var(--u)*66)"><img src="img/f-cal.webp" alt=""><span>Daily</span></button><button class="mi" id="mMap" type="button" style="left:calc(var(--u)*416);top:calc(var(--u)*66)"><img src="img/f-pin.webp" alt=""><span>Map</span></button></div></div></section>
+    <section id="fMap" class="fp fx" aria-label="Levels"><div class="mk"></div><div class="ms" id="mStage"><img class="mp" style="--l:63.542%;--t:0.000%;--w:11.310%" src="img/m-d1.webp" alt="" draggable="false"><img class="mp" style="--l:93.155%;--t:10.056%;--w:5.952%" src="img/m-d2.webp" alt="" draggable="false"><img class="mp" style="--l:16.369%;--t:20.182%;--w:18.750%" src="img/m-d4.webp" alt="" draggable="false"><img class="mp" style="--l:8.929%;--t:22.835%;--w:12.798%" src="img/m-d5.webp" alt="" draggable="false"><img class="mp" style="--l:22.173%;--t:27.863%;--w:12.649%" src="img/m-d6.webp" alt="" draggable="false"><img class="mp" style="--l:1.488%;--t:31.355%;--w:18.006%" src="img/m-d7.webp" alt="" draggable="false"><img class="mp" style="--l:17.857%;--t:39.176%;--w:15.774%" src="img/m-d8.webp" alt="" draggable="false"><img class="mp" style="--l:21.577%;--t:53.980%;--w:12.649%" src="img/m-d10.webp" alt="" draggable="false"><img class="mp" style="--l:0.000%;--t:63.128%;--w:17.708%" src="img/m-d11.webp" alt="" draggable="false"><img class="mp" style="--l:87.351%;--t:64.665%;--w:12.649%" src="img/m-d12.webp" alt="" draggable="false"><img class="mp" style="--l:62.351%;--t:70.740%;--w:18.601%" src="img/m-d13.webp" alt="" draggable="false"><img class="mp" style="--l:19.345%;--t:84.078%;--w:13.542%" src="img/m-d14.webp" alt="" draggable="false"><img class="mp" style="--l:90.179%;--t:85.196%;--w:7.738%" src="img/m-d15.webp" alt="" draggable="false"><div class="m-scroll" id="mScroll"><div class="m-content" id="mContent"></div></div><img class="mp" style="--l:69.940%;--t:11.313%;--w:30.060%" src="img/m-d3b.webp" alt="" draggable="false"><div id="mLock" class="mp" role="img" aria-label="Secret message locked" style="--l:70.536%;--t:22.067%;--w:23.512%"><img src="img/m-lock-tile.webp" alt="" draggable="false"><b id="mCount"></b></div><button id="mMsgs" class="mb" type="button" aria-label="Secret message" style="--l:63.839%;--t:46.788%;--w:34.524%;display:none"><img src="img/m-d9.webp" alt="" draggable="false"></button><button id="mEvent" class="mb" type="button" aria-label="Events" style="--l:0.000%;--t:0.000%;--w:55.952%"><img src="img/m-e1.webp" alt="" draggable="false"></button><button id="mGear" class="mb" type="button" aria-label="Settings" style="--l:75.446%;--t:0.838%;--w:23.958%"><img src="img/m-e2.webp" alt="" draggable="false"></button><div class="m-bar" style="--t:84.777%"><img class="m-barimg" src="img/m-bar.webp" alt="" draggable="false"><button id="mWorlds" class="mw" type="button" aria-label="Worlds">Worlds</button><button class="mi" id="mHome" type="button" style="left:calc(var(--u)*179);top:calc(var(--u)*64)"><img src="img/f-home.webp" alt=""><span>Home</span></button><button class="mi" id="mDaily" type="button" style="left:calc(var(--u)*271);top:calc(var(--u)*64)"><img src="img/m-i-calendar.webp" alt=""><span>Daily</span></button><button class="mi" id="mGoals" type="button" style="left:calc(var(--u)*363);top:calc(var(--u)*64)"><img src="img/m-clip.webp" alt=""><span class="cks"><em class="ck" data-i="0"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="1"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="2"><img src="img/m-chk.webp" alt=""></em></span><span>Goals</span></button></div></div></section>
     <section id="fHub" class="fp">
       <button id="fGear" class="f-round f-gear" type="button" aria-label="Settings"><img src="img/f-gear.webp" alt="" draggable="false"></button>
       <div class="f-plaque"><h1>Purl's Word Tangle</h1></div>
@@ -54,28 +54,43 @@
   $('fGear').onclick = to('map', () => game.setState({ menu: 'open' }));
   home.onclick = () => show('map');
 
-  // ---- the main level page (after Play): Kelly's mockup pieces, the straight level path on the knitted ribbon
-  const PITCH = 158.2, NEEDS = [20, 40];
+  // ---- the main level page (after Play): Kelly's mockup pieces, the straight level path on the knitted ribbon.
+  // The page only moves up: finished levels show a paw and are not replayed; 5 levels either side are scrollable.
+  const PITCH = 158.2, BEFORE = 5, AFTER = 5, PER_MSG = 2;
   const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
   const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, screen: 'path', go: null, turned: game.sides(s), open: game.opened(s) }); game.play(); } catch (e) { console.error(e); } show(null); };
+  let lastDone = [false, false, false];
   function buildMap() {
-    const s = game.g(), w = curWorld(), c = $('mContent'), top = 380, n = 22, H = top + n * PITCH + 26;
-    let cur = 19; for (let lv = 0; lv < 20; lv++) if (game.can(s, w, lv) && !s.rate[w][lv]) { cur = lv; break; }
+    const s = game.g(), w = curWorld(), c = $('mContent');
+    const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
+    for (let lv = 20; lv < 22; lv++) if (game.can(s, w, lv) && !(s.rate[w][lv] > 0)) list.push(lv);
+    const isDone = (lv) => lv < 20 ? lv < s.prog[w] : s.rate[w][lv] > 0;
+    const cur = Math.min(s.prog[w], 19), lo = Math.max(0, cur - BEFORE), hi = Math.min(list.length - 1, cur + AFTER), shown = list.slice(lo, hi + 1);
+    const top = 380, H = top + shown.length * PITCH + 26;
     c.style.height = `calc(var(--u)*${H})`;
+    const LOCK = '<img class="lk" src="img/m-lock.webp" alt="">';
     let h = '<div class="m-rib"></div><div class="m-line"></div>';
-    for (let lv = 0; lv < n; lv++) {
-      const can = game.can(s, w, lv), st = Math.min(3, s.rate[w][lv] || 0), bonus = lv >= 20, y = H - 26 - (lv + 0.5) * PITCH;
-      const stars = '\u2605'.repeat(st) + '\u2606'.repeat(3 - st);
-      const inner = can ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b><i>${stars}</i>` : `<svg viewBox="0 0 24 24" width="38%" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><i>${bonus ? NEEDS[lv - 20] + '\u2605' : lv + 1}</i>`;
-      h += `<button class="m-node${can ? '' : ' lock'}${can && lv === cur ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}, ${can ? st + ' of 3 stars' : 'locked'}"${can ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
-    }
+    shown.forEach((lv, i) => {
+      const fin = isDone(lv), bonus = lv >= 20, here = !fin && lv === cur, play = here || (bonus && !fin), y = H - 26 - (i + 0.5) * PITCH;
+      const inner = fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : LOCK;
+      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
+    });
     c.innerHTML = h;
-    c.querySelectorAll('.m-node:not(.lock)').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
+    c.querySelectorAll('.m-node:not(.lock):not(.fin)').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
     const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const el = c.querySelector(`[data-lv="${cur}"]`); if (el) sc.scrollTop = el.offsetTop - sc.clientHeight * 0.6; });
+    // the secret-message level: a padlock with a countdown, the envelope once it opens
+    const notes = s.notes || [], nxt = notes.findIndex((x) => !x), k = notes.filter((x) => x > 0).length, left = nxt < 0 ? null : Math.max(0, (k + 1) * PER_MSG - s.prog[w]);
+    const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';
+    $('mCount').textContent = left ? String(left) : ''; $('mCount').style.display = left ? 'flex' : 'none';
+    $('mLock').setAttribute('aria-label', left ? `Secret message opens in ${left} levels` : 'Secret messages');
+    // the daily objectives: a felt check pops into each box as it is done (today only the Daily puzzle is tracked)
+    const dn = typeof dayNo === 'function' ? dayNo() : 0, dn1 = !!(dn && s.sday >= dn), now = [dn1, false, false];
+    document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
+    lastDone = now;
   }
-  $('mWorlds').onclick = to('map'); $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back');
+  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mWorlds').onclick = to('map');
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
-  $('mHome').onclick = to('home'); $('mDaily').onclick = to('daily'); $('mMap').onclick = to('map');
+  $('mHome').onclick = to('home'); $('mDaily').onclick = to('daily'); $('mGoals').onclick = to('daily');
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }
