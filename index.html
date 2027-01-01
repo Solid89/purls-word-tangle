@@ -273,7 +273,7 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 
 
 /* the title page, hub and red Home button in front of the game */
-#front{position:absolute;inset:0;z-index:60;background:#1C4F5B;display:none;font-family:'Baloo 2','Trebuchet MS',sans-serif;color:#3D1F0E;overflow:hidden}
+#front{position:fixed;inset:0;z-index:60;background:#1C4F5B;display:none;font-family:'Baloo 2','Trebuchet MS',sans-serif;color:#3D1F0E;overflow:hidden}
 #front .fp{position:absolute;inset:0;flex-direction:column;align-items:center;display:none;padding:34px 16px 22px;box-sizing:border-box}
 #front img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 #front button{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;transition:transform .08s}
@@ -302,7 +302,7 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #front .fx{container-type:size;overflow:hidden;padding:0;display:none}
 #front .fk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(543px,100cqw,calc(100cqh*1086/1448));height:auto;max-width:none}
 #front .fs{position:absolute;inset:0;--sw:min(100cqw,calc(100cqh*.463))}
-#front .pc{position:absolute;top:calc(var(--y)*100%);width:calc(var(--w)*var(--sw));height:auto;max-width:none;transform:translate(-50%,-50%) rotate(var(--r,0deg));filter:drop-shadow(0 calc(var(--sw)*.01) calc(var(--sw)*.014) rgba(0,0,0,.38))}
+#front .pc{position:absolute;top:calc(var(--y)*100%);width:calc(var(--w)*var(--sw));height:auto;max-width:none;transform:translate(-50%,-50%) rotate(var(--r,0deg));filter:drop-shadow(0 calc(var(--sw)*.016) calc(var(--sw)*.02) rgba(0,0,0,.6))}
 #front .pc.hh{height:calc(var(--h)*var(--sw))}
 #front .pc.s{left:calc(50% - var(--sw)/2 + var(--x)*var(--sw))}
 #front .pc.l{left:calc(var(--x)*var(--sw))}
@@ -311,10 +311,10 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #front .f-say{font-weight:600;font-size:calc(var(--sw)*.048)}
 #front .f-bar2{position:absolute;left:50%;top:calc(var(--y)*100%);transform:translate(-50%,-50%);width:calc(var(--sw)*.84);height:calc(var(--sw)*.08);border-radius:999px;background:rgba(0,0,0,.3);border:calc(var(--sw)*.006) dashed rgba(250,235,209,.55);box-sizing:border-box;box-shadow:0 3px 4px rgba(0,0,0,.3)}
 #front .f-bar2 i{position:absolute;left:3%;top:10%;height:80%;width:0;border-radius:999px;background:repeating-linear-gradient(115deg,#DB5C45 0 5px,#FD9E84 5px 8px);animation:fFill 1.8s ease-in-out forwards}
-#front .f-bar2 b{position:absolute;top:-6%;height:112%;aspect-ratio:1;border-radius:50%;background:#DB5C45;border:calc(var(--sw)*.008) solid #FD9E84;box-sizing:border-box;left:0;animation:fBall 1.8s ease-in-out forwards;box-shadow:0 3px 4px rgba(0,0,0,.35)}
-@keyframes fFill{to{width:94%}}@keyframes fBall{to{left:calc(97% - var(--sw)*.084)}}
-@media (prefers-reduced-motion:reduce){#front .f-bar2 i{animation:none!important;width:94%}#front .f-bar2 b{animation:none!important;left:calc(97% - var(--sw)*.084)}}
-#front .f-play2{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.012) calc(var(--sw)*.016) rgba(0,0,0,.4))}
+#front .f-bar2 img{position:absolute;top:50%;width:calc(var(--sw)*.17);height:auto;max-width:none;margin-top:calc(var(--sw)*-.055);left:calc(3% - var(--sw)*.075);animation:fBall 1.8s ease-in-out forwards;filter:drop-shadow(0 calc(var(--sw)*.012) calc(var(--sw)*.015) rgba(0,0,0,.5))}
+@keyframes fFill{to{width:94%}}@keyframes fBall{to{left:calc(97% - var(--sw)*.075)}}
+@media (prefers-reduced-motion:reduce){#front .f-bar2 i{animation:none!important;width:94%}#front .f-bar2 img{animation:none!important;left:calc(97% - var(--sw)*.075)}}
+#front .f-play2{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.02) calc(var(--sw)*.022) rgba(0,0,0,.6))}
 #front .f-play2 img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #front .f-play2 img.pw{left:23%;top:15%;width:54%;height:70%;object-fit:contain}
 #front .f-play2:active{transform:translate(-50%,-50%) scale(.95)}

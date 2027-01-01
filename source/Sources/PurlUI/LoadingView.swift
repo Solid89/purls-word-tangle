@@ -59,8 +59,9 @@ struct YarnBar: View {
                         }
                         .frame(width: fill - h * 0.1, height: h * 0.78).padding(.leading, h * 0.11).clipShape(Capsule())
                     }
-                Circle().fill(Theme.stitch).overlay(Circle().stroke(Color(red: 0.99, green: 0.62, blue: 0.52), lineWidth: max(2, h * 0.08)).padding(h * 0.1))
-                    .frame(width: h * 1.05, height: h * 1.05).offset(x: min(w - h * 1.05, fill - h * 0.95))
+                // the end of the strand is a real ball of Kelly's coral yarn, riding the fill
+                Pic("n-yarn-coral").frame(width: h * 2.1).shadow(color: .black.opacity(0.5), radius: h * 0.16, y: h * 0.12)
+                    .offset(x: min(w - h * 2.1, fill - h * 1.05), y: 0)
             }
         }
         .accessibilityHidden(true)

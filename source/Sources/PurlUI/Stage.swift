@@ -110,7 +110,7 @@ struct IntroStage<Bottom: View>: View {
                         let f = lay.frame(p)
                         Pic(p.art, stretch: p.h != nil).frame(width: f.size.width, height: f.size.height)
                             .rotationEffect(.degrees(p.tilt))
-                            .shadow(color: .black.opacity(0.35), radius: lay.sw * 0.014, y: lay.sw * 0.01)
+                            .shadow(color: .black.opacity(0.55), radius: lay.sw * 0.02, y: lay.sw * 0.016)
                             .position(f.at)
                     }
                     bottom(lay)
