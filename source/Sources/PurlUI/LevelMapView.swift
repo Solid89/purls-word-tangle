@@ -121,9 +121,12 @@ struct LevelMapView: View {
     }
 
     func button(_ name: String, _ r: CGRect, _ label: String, giggle: Bool = false, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Pic(name, stretch: true).frame(width: r.width, height: r.height)
-            .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015)
-            .modifier(GiggleEffect(active: giggle && !reduceMotion)) }
+        Button(action: action) {
+            GiggleView(active: giggle && !reduceMotion) {
+                Pic(name, stretch: true).frame(width: r.width, height: r.height)
+                    .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015)
+            }
+        }
             .buttonStyle(SquashStyle()).accessibilityLabel(label).position(x: r.midX, y: r.midY)
     }
 
@@ -280,8 +283,10 @@ struct ObjectivesLabel: View {
 }
 
 /// The envelope's giggle: a quick wobble and little hop, then a rest, over and over while a secret message is waiting.
-struct GiggleEffect: ViewModifier {
+struct GiggleView<Inner: View>: View {
     let active: Bool
+    let inner: Inner
+    init(active: Bool, @ViewBuilder inner: () -> Inner) { self.active = active; self.inner = inner() }
 
     /// Angle (degrees) and scale at a moment of a 2-second loop: 0.6 s of giggling, then rest.
     static func pose(at date: Date) -> (angle: Double, scale: Double) {
@@ -293,13 +298,6 @@ struct GiggleEffect: ViewModifier {
         return (wobble, hop)
     }
 
-    func body(content: Content) -> some View { GiggleBody(active: active, inner: content) }
-}
-
-struct GiggleBody<Inner: View>: View {
-    let active: Bool
-    let inner: Inner
-
     var body: some View {
         if active {
             TimelineView(.animation) { timeline in wobble(timeline.date) }
@@ -309,7 +307,7 @@ struct GiggleBody<Inner: View>: View {
     }
 
     func wobble(_ date: Date) -> some View {
-        let p = GiggleEffect.pose(at: date)
+        let p = Self.pose(at: date)
         return inner.rotationEffect(Angle.degrees(p.angle)).scaleEffect(p.scale)
     }
 }
