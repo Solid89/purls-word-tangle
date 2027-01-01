@@ -68,7 +68,7 @@
   const at = []; // every square's [row, place], in the order the game lists them
   function build() {
     at.length = 0; let a = '', b = '';
-    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="pp"><b></b></span><span class="fc"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><img class="st" src="${im('star')}" alt=""><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
+    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="pp"><b></b></span><span class="fc"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
     tiles.innerHTML = a; bonus.innerHTML = b; layout(); place(); ropes();
   }
   function place() { tiles.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.style.cssText = `--t:${G.t}px;left:${G.x(r, i)}px;top:${G.y(r)}px`; }); bonus.style.setProperty('--n', M.ws[M.n].length); }
@@ -101,9 +101,12 @@
       const n = +e.dataset.n, [r, i] = at[n], c = V.cells[n], root = M.root(r, i), lid = game.shut(M, p, r, i) && !p.won, set = !lid && !!c.v && (p.won || game.lock(M, p, r, i)), cog = !!M.cog[root];
       const art = 't-f' + (r >= M.n ? 0 : FRAMES[r % 3][i % 5]), T = e.parts || (e.parts = Object.fromEntries(['bg', 'wn', 'pp', 'fc', 'lid'].map((k) => [k, e.querySelector('.' + k)]))), now = lid ? '' : c.v;
       if (T.bg.dataset.a !== art) { T.bg.dataset.a = art; T.bg.src = im(art); }
-      T.pp.firstChild.textContent = now; T.fc.lastChild.textContent = now;
+      T.pp.firstChild.textContent = now; T.fc.lastChild.textContent = now; const made = set && c.ok; turn = +(/s ([\d.]+)s/.exec(c.done) || [0, 0])[1];
+      const dye = () => { e.classList.toggle('made', e.made); const a = e.made ? 't-coral' : 't-cream'; if (T.fc.dataset.a !== a) { T.fc.dataset.a = a; T.fc.firstChild.src = im(a); } };   // a finished word is coral, each square in its turn
+      if (e.made !== made) { const wait = made && e.whole && turn; e.made = made; if (wait) setTimeout(dye, turn * 1000); else dye(); }
       // the game's own movements: a letter pops in (or rises, on the moon), a finished word dances in its world's way, ice melts, seeds sprout, cogs turn
-      move(T.pp, c.pop); move(T.wn, c.idle0 !== 'none' ? c.idle0 : c.win); if (!set) { e.whole = false; move(T.fc, 'none'); } else if (!e.whole) { e.whole = true; move(T.fc, c.ok && c.done !== 'none' ? c.done : c.pop); }   // a square that was already whole stays whole while it dances
+      move(T.pp, c.pop); move(T.wn, c.idle0 !== 'none' ? c.idle0 : c.win); if (!set) { e.whole = false; [T.fc, T.bg, T.pp].forEach((k) => move(k, 'none')); } else if (!e.whole) { // the frame turns into the finished tile in one step, in its turn along the word: there is never a second tile under the one that dances
+        e.whole = true; move(T.fc, `wOn .01s ${turn}s both`); [T.bg, T.pp].forEach((k) => move(k, `wOff .01s ${turn}s both`)); }
       move(T.lid, c.lift); T.lid.style.display = c.cover ? 'block' : 'none';
       const sel = !p.won && !set && p.sel[0] === r && (p.sel[1] === i || M.mate[r * 10 + p.sel[1]] === i);
       e.classList.toggle('set', set); e.classList.toggle('sel', sel && !lid); e.classList.toggle('wrong', !!p.bad[root] && !lid); e.classList.toggle('cog', cog && !set && !lid); e.classList.toggle('star', c.star && !lid); e.setAttribute('aria-label', c.label);

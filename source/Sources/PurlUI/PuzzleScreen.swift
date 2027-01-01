@@ -362,6 +362,7 @@ struct TileView: View {
         let shut = p.shut(cell.w, cell.i) && !p.state.won
         let cog = m.cog[r]
         let locked = p.lock(cell.w, cell.i)
+        let made = locked && (p.state.won || p.ok(cell.w))                                // part of a finished word
         let selected = !p.state.won && p.state.sel == cell && !locked
         let bad = p.state.bad.contains(r)
         let value = shut ? nil : p.value(cell.w, cell.i)
@@ -370,7 +371,7 @@ struct TileView: View {
         let tileH = size * 0.92
         Button { play.tap(cell) } label: {
             ZStack {
-                Pic(tileArt(locked: locked, shut: shut)) {
+                Pic(made ? "p-t-coral" : tileArt(locked: locked, shut: shut)) {
                     RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
                 }
                 .frame(width: size, height: tileH)
@@ -383,7 +384,7 @@ struct TileView: View {
                 if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
                 else if let value {
                     Text(String(value)).font(.system(size: size * 0.52, weight: .heavy, design: .rounded))
-                        .foregroundStyle(letterColour(locked: locked, bad: bad)).shadow(color: .black.opacity(locked ? 0 : 0.35), radius: 0, y: 1)
+                        .foregroundStyle(letterColour(locked: locked && !made, bad: bad)).shadow(color: .black.opacity(locked && !made ? 0 : 0.35), radius: 0, y: 1)
                         .id(value).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
                 }
                 if inBonus && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
