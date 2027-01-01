@@ -105,10 +105,10 @@ struct PlacardView: View {
                                                            Color(red: 0.933, green: 0.478, blue: 0.424), Color(red: 0.094, green: 0.541, blue: 0.502)][i % 4])
                     }
                 }
-                .font(.system(size: pw * 0.26, weight: .heavy, design: .rounded)).lineLimit(1).frame(width: pw * 0.72, height: pw * 0.26)
-                .offset(x: pw * 0.13, y: pw * 0.29)
+                .font(.system(size: pw * 0.215, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).frame(width: pw * 0.72, height: pw * 0.25)
+                .offset(x: pw * 0.13, y: pw * 0.295)
                 Text(S.titleC).font(.system(size: pw * 0.125, weight: .heavy, design: .rounded)).tracking(pw * 0.006).foregroundStyle(ink)
-                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.44, height: pw * 0.125).offset(x: pw * 0.25, y: pw * 0.495)
+                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.44, height: pw * 0.125).offset(x: pw * 0.25, y: pw * 0.52)
             }
             .shadow(color: Color(red: 0.24, green: 0.12, blue: 0.04).opacity(0.28), radius: 0, y: pw * 0.008)
         }
