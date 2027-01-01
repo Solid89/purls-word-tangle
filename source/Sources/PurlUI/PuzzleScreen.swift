@@ -26,7 +26,7 @@ struct BoardLayout {
     var height: CGFloat { y(rows.count - 1) + tile / 2 }
 }
 
-/// Yarn colours: colour plus a stitch pattern, so a joined thread is never told apart by colour alone.
+/// Yarn colours.
 enum Yarn {
     /// Same order as `RopeArt.names`: red, teal, purple, gold, pink, green, blue, orange.
     static let colours: [Color] = [
@@ -34,9 +34,7 @@ enum Yarn {
         Color(red: 0.95, green: 0.70, blue: 0.12), Color(red: 0.93, green: 0.42, blue: 0.62), Color(red: 0.52, green: 0.65, blue: 0.15),
         Color(red: 0.25, green: 0.45, blue: 0.80), Color(red: 0.95, green: 0.50, blue: 0.10),
     ]
-    static let dashes: [[CGFloat]] = [[], [10, 5], [2, 6], [14, 4, 2, 4], [], [8, 3], [3, 3], [12, 3, 3, 3]]
     static func colour(_ hue: Int) -> Color { colours[hue % colours.count] }
-    static func dash(_ hue: Int) -> [CGFloat] { dashes[hue % dashes.count] }
 }
 
 struct PuzzleScreen: View {
@@ -119,13 +117,14 @@ struct PuzzleBody: View {
                 boardCard
                 BonusTray(play: play, layout: layout)
                 message
-                if !play.session.isWon { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 44); actions }
+                if !finished { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 44); actions }
             }
         }
         .frame(maxWidth: big && !wide ? 720 : .infinity)
         .padding(.horizontal, 8).padding(.vertical, 6)
         .background(GeometryReader { g in Color.clear.onAppear { size = g.size }.onChange(of: g.size) { _, s in size = s } })
-        .focusable().focused($typing).onAppear { typing = true }
+        .overlayPreferenceValue(TileSpots.self) { StarFlights(play: play, spots: $0) }
+        .focusable().focused($typing).onAppear { typing = true; play.arrive(still: still) }
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in keyboard(press) }
         .task {
@@ -134,7 +133,7 @@ struct PuzzleBody: View {
                 if !still && !needsTutorial { play.idle() }
             }
         }
-        .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
+        .overlay { if finished { WinCard(play: play, world: world, level: level) } }
         .overlay { if needsTutorial { WorldsTutorial(world: world) { app.update { $0.markSeen(WorldsTutorial.id(world)) } } } }
         .overlay {
             if play.outOf != nil {
@@ -143,8 +142,11 @@ struct PuzzleBody: View {
         }
     }
 
+    /// Won, and the last word has danced: now the card may come up.
+    var finished: Bool { play.session.isWon && !play.busy }
+
     var rightColumn: some View {
-        VStack(spacing: big ? 34 : 8) { message; if !play.session.isWon { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 38); actions } }
+        VStack(spacing: big ? 34 : 8) { message; if !finished { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 38); actions } }
     }
 
     /// The big cream felt card the word rows sit on.
@@ -264,10 +266,7 @@ struct Board: View {
 
     var body: some View {
         ZStack {
-            ForEach(Array(play.model.links.filter { $0.w < play.model.n }.enumerated()), id: \.offset) { _, k in
-                YarnThread(path: yarnPath(k), hue: RopeArt.order[(play.model.hue[play.model.root(k.w, k.i)] ?? 0) % 8], set: play.puzzle.lineIsOut(k), rope: true, ropeWidth: max(11, layout.tile * 0.3))
-            }
-            .allowsHitTesting(false)
+            RopeBoard(play: play, layout: layout)
             ForEach(Array(play.model.rows.prefix(play.model.n).enumerated()), id: \.offset) { w, row in
                 ForEach(Array(row.enumerated()), id: \.offset) { i, _ in
                     idler(Cell(w, i))
@@ -280,66 +279,6 @@ struct Board: View {
     func idler(_ c: Cell) -> some View {
         GiggleBurst(since: play.giggling == c ? play.giggledAt : nil) { TileView(play: play, cell: c, size: layout.tile) }
     }
-
-    /// Matching letters in neighbouring rows are ALWAYS joined; the rope runs from one square's middle to the other's, under the squares.
-    func yarnPath(_ k: PurlCore.Link) -> Path {
-        var path = Path()
-        if k.side {
-            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j), y: layout.y(k.w))
-            // a double letter: a loop hanging under the two squares (over them in the first row)
-            let dy = layout.tile * (k.w == 0 && layout.rows.count > 1 ? -1.05 : 1.05)
-            path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: a.y + dy), control2: CGPoint(x: b.x, y: b.y + dy))
-        } else {
-            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1))
-            let mid = (a.y + b.y) / 2
-            path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: mid), control2: CGPoint(x: b.x, y: mid))
-        }
-        return path
-    }
-}
-
-struct YarnPath: Shape {
-    let path: Path
-    func path(in rect: CGRect) -> Path { path }
-}
-
-/// One joined thread: a thin line always, and when its letter is set the bold stitch is pulled along it from the
-/// top square to the bottom one. Reduce Motion shows it at once.
-struct YarnThread: View {
-    let path: Path, hue: Int, set: Bool
-    var rope = false
-    var ropeWidth: CGFloat = 12
-    private var bleed: CGFloat { ropeWidth * 4 }       // the drawing reaches past the rows, so a loop on the last row is not cut off
-    @State private var pulled: CGFloat?
-    @Environment(\.accessibilityReduceMotion) private var still
-
-    var body: some View {
-        let colour = Yarn.colour(hue), dash = Yarn.dash(hue)
-        ZStack {
-            #if canImport(ImageIO)
-            if rope { RopeStroke(path: path.offsetBy(dx: bleed, dy: bleed), hue: hue, upTo: pulled ?? 1, width: ropeWidth).padding(-bleed).shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2) }
-            else { thin(colour, dash); bold(colour, dash) }
-            #else
-            thin(colour, dash); bold(colour, dash)
-            #endif
-        }
-        .onChange(of: set) { _, now in
-            if !now { pulled = nil; return }
-            if still { pulled = nil; return }
-            pulled = 0.5                                              // the rope is pulled tight along itself
-            withAnimation(.easeOut(duration: 0.4)) { pulled = 1 }
-        }
-    }
-}
-
-extension YarnThread {
-    func thin(_ colour: Color, _ dash: [CGFloat]) -> some View {
-        YarnPath(path: path).stroke(colour.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
-    }
-    func bold(_ colour: Color, _ dash: [CGFloat]) -> some View {
-        YarnPath(path: path).trim(from: 0, to: pulled ?? (set ? 1 : 0))
-            .stroke(colour, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
-    }
 }
 
 /// A short side-to-side wobble: a wrong square shakes its head once.
@@ -349,12 +288,18 @@ struct Shake: GeometryEffect {
     func effectValue(size: CGSize) -> ProjectionTransform { ProjectionTransform(CGAffineTransform(translationX: 6 * sin(t * .pi * 4), y: 0)) }
 }
 
+extension View {
+    /// Draws a square where the dance puts it.
+    func posed(_ p: TilePose, _ size: CGFloat) -> some View {
+        scaleEffect(x: CGFloat(p.sx), y: CGFloat(p.sy)).rotationEffect(.degrees(p.turn)).offset(x: CGFloat(p.x) * size, y: CGFloat(p.y) * size).opacity(p.alpha)
+    }
+}
+
 struct TileView: View {
     let play: PlayModel
     let cell: Cell
     let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var still
-    @State private var pop = false      // the little bounce when a square locks in (a ripple along the word)
 
     var body: some View {
         let p = play.puzzle, m = play.model
@@ -370,53 +315,61 @@ struct TileView: View {
         let inBonus = cell.w < m.n && m.rows[m.n].contains(m.rows[cell.w][cell.i])       // this letter is in the bonus word too
         let tileH = size * 0.92
         Button { play.tap(cell) } label: {
-            ZStack {
-                Pic(made ? "p-t-coral" : tileArt(locked: locked, shut: shut)) {
-                    RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
+            TimelineView(.animation(minimumInterval: nil, paused: !play.busy)) { tl in
+                let now: Date = play.busy ? tl.date : .distantFuture
+                let drop = play.arrivedAt.map { TilePose.arriving(now.timeIntervalSince($0) - TilePose.arrivalDelay(cell)) } ?? .rest
+                let land = play.lands[cell].map { TilePose.landing(now.timeIntervalSince($0)) } ?? .rest
+                let coat = self.coat(made: made, locked: locked, now: now)
+                ZStack {
+                    felt(shut ? "tile-wrapped" : frameArt, shut: shut, tileH)
+                    if selected {
+                        RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: tileH * 1.1)
+                            .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: tileH * 1.1))
+                            .shadow(color: Ink.orange.opacity(0.55), radius: size * 0.1)
+                    }
+                    if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
+                    else if let value {
+                        ZStack {                                                          // the letter comes with its whole tile; frame, cream and coral are coats of that one tile
+                            felt(coat, shut: false, tileH)
+                            Text(String(value)).font(.system(size: size * 0.52, weight: .heavy, design: .rounded))
+                                .foregroundStyle(letterColour(locked: coat == "p-t-cream", bad: bad)).shadow(color: .black.opacity(coat == "p-t-cream" ? 0 : 0.35), radius: 0, y: 1)
+                        }
+                        .posed(land, size)
+                    }
+                    if inBonus && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
+                    if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
+                    if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
                 }
-                .frame(width: size, height: tileH)
-                .feltShadow(size / 70, strength: 0.8)
-                if selected {
-                    RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: tileH * 1.1)
-                        .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: tileH * 1.1))
-                        .shadow(color: Ink.orange.opacity(0.55), radius: size * 0.1)
-                }
-                if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
-                else if let value {
-                    Text(String(value)).font(.system(size: size * 0.52, weight: .heavy, design: .rounded))
-                        .foregroundStyle(letterColour(locked: locked && !made, bad: bad)).shadow(color: .black.opacity(locked && !made ? 0 : 0.35), radius: 0, y: 1)
-                        .id(value).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
-                }
-                if inBonus && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
-                if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
-                if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
+                .frame(width: size, height: size)
+                .posed(play.dancing(cell, now), size).posed(drop, size)
             }
             .frame(width: size, height: size)
-            .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
         }
+        .anchorPreference(key: TileSpots.self, value: .bounds) { [cell: $0] }
         .buttonStyle(SquashStyle(quiet: false))
         .modifier(Shake(t: bad && !still ? 1 : 0))
         .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
-        .scaleEffect(pop ? 1.14 : 1).rotationEffect(.degrees(pop ? (cell.i % 2 == 0 ? -12 : 12) : 0)).offset(y: pop ? -size * 0.28 : 0)     // the word's little dance
-        .onChange(of: locked) { _, now in
-            guard now, !still else { return }
-            let wait = Double(cell.i) * 0.06                                   // each square a beat after the one before it
-            withAnimation(.spring(response: 0.22, dampingFraction: 0.4).delay(wait)) { pop = true }
-            Task { try? await Task.sleep(nanoseconds: UInt64((wait + 0.2) * 1_000_000_000)); withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { pop = false } }
-        }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
         .sensoryFeedback(.success, trigger: locked) { _, now in now && cell.i == 0 }     // one buzz per word, not one per square
         .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
     }
 
-    /// Kelly's tiles: a set letter sits on cream felt, an empty square is a coloured frame, a shut one stays wrapped.
-    func tileArt(locked: Bool, shut: Bool) -> String {
-        if shut { return "tile-wrapped" }
-        if locked { return "p-t-cream" }
+    /// Kelly's tiles: a typed letter sits in its coloured frame, a settled one on cream, a finished word is coral (each square in its turn along the word).
+    func coat(made: Bool, locked: Bool, now: Date) -> String {
+        if made, now >= (play.words[cell.w] ?? .distantPast).addingTimeInterval(Double(cell.i) * Choreography.beat + 0.12) { return "p-t-coral" }
+        if locked, !made || play.words[cell.w] == nil || settledBefore, now >= (play.pales[cell] ?? .distantPast) { return "p-t-cream" }
+        return frameArt
+    }
+    /// A given letter, or one settled by another word, was already cream before its own word was finished.
+    private var settledBefore: Bool { play.puzzle.state.fixed.contains(play.model.root(cell.w, cell.i)) || play.pales[cell] != nil }
+    var frameArt: String {
         if cell.w >= play.model.n { return "p-t-f0" }                                // the bonus squares are all coral
         let rows = [[6, 3, 0, 1, 2], [1, 3, 2, 6, 0], [0, 3, 1, 2, 6]]               // gold, coral, teal, purple and blue, as in the mockup
         return "p-t-f\(rows[cell.w % 3][cell.i % 5])"
+    }
+    func felt(_ art: String, shut: Bool, _ tileH: CGFloat) -> some View {
+        Pic(art) { RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: art == "p-t-cream", shut: shut)) }.frame(width: size, height: tileH).feltShadow(size / 70, strength: 0.8)
     }
 
     /// Brown ink on cream felt; cream letters in the dark hole of an empty frame.

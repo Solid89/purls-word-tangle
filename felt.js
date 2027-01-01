@@ -4,7 +4,7 @@
 (function () {
   const stage = document.getElementById('stage'); if (!stage || typeof game === 'undefined' || !game.renderVals) return;
   const FRAMES = [[6, 3, 0, 1, 2], [1, 3, 2, 6, 0], [0, 3, 1, 2, 6]];                       // gold, coral, teal, purple, blue, as in the mockup
-  const ROPES = ['gold', 'teal', 'red', 'purple', 'blue', 'green', 'pink', 'orange'];
+  const ROPES = ['red', 'teal', 'purple', 'blue', 'pink', 'green', 'orange'], PLAIN = 'gold';       // a rope is plain jute until its letter is right, then it is dyed
   const im = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const box = document.createElement('section'); box.id = 'felt'; box.setAttribute('aria-label', 'Puzzle');
   box.innerHTML = `<div class="fw"><header><button class="w-home" type="button" aria-label="Home"><img src="img/f-home.webp" alt=""></button>
@@ -12,7 +12,7 @@
       <div class="w-bal"><img src="${im('coin')}" alt=""><b></b></div></header>
     <div class="w-clue"><h1></h1><p></p></div>
     <div class="w-board"><canvas aria-hidden="true"></canvas><div class="w-tiles"></div></div>
-    <div class="w-tray"><button class="w-star" type="button"><img src="${im('bigstar')}" alt=""></button><div class="w-bonus"></div><div class="w-pay"><img src="${im('coin')}" alt=""><b></b></div></div>
+    <div class="w-tray"><button class="w-star" type="button"><img src="${im('bigstar')}" alt=""></button><div class="w-bonus"></div><img class="w-tick" src="${im('i-check')}" alt=""><div class="w-pay"><img src="${im('coin')}" alt=""><b></b></div></div>
     <div class="w-keys"></div>
     <img class="dz orange" src="${im('tu-orange')}" alt=""><img class="dz spool" src="${im('tu-spool')}" alt=""><div class="w-tools">${[['hint', 'bulb'], ['undo', 'undo'], ['check', 'check']].map(([t, i]) => `<button type="button" data-t="${t}"><img class="ic" src="${im('i-' + i)}" alt=""><u></u></button>`).join('')}</div></div>`;
   // the tutorial page (Kelly's mockup): the same page for every world, only the words change
@@ -27,9 +27,9 @@
   };
   document.body.insertBefore(box, stage);
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
-  let V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
+  let strips = {}, V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
   const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* no haptics here */ } };
-  const ropeImg = {}; ROPES.forEach((n) => { const i = new Image(); i.onload = () => on && ropes(); i.src = im('rope-' + n); ropeImg[n] = i; });
+  const ropeImg = {}; [PLAIN, ...ROPES].forEach((n) => { const i = new Image(); i.onload = () => { strips = {}; if (on) wake(); }; i.src = im('rope-' + n); ropeImg[n] = i; });
 
   function layout() { // squares sized and rows spread to fill the cream card, whatever the screen
     const W = board.clientWidth, H = board.clientHeight, u = parseFloat(getComputedStyle(box).getPropertyValue('--px')) || 1, n = M.n, long = Math.max(...M.ws.slice(0, n).map((t) => t.length), 4);
@@ -38,38 +38,68 @@
     G = { W, H, t, x: (r, i) => W / 2 + (i - (M.ws[r].length - 1) / 2) * (t + gap), y: (r) => top + r * pitch };
   }
   const links = () => M.links.map((k, x) => ({ k, x })).filter((q) => q.k.w < M.n);
-  function rope(c, d, k, sway) { // the straight rope picture, laid along the curve in thin slices
-    const wide = G.t * 0.33, pic = ropeImg[ROPES[(M.hue[M.root(k.w, k.i)] || 0) % 8]]; if (!pic.naturalWidth) return;
-    const a = [G.x(k.w, k.i), G.y(k.w)], b = k.side ? [G.x(k.w, k.j), G.y(k.w)] : [G.x(k.w + 1, k.j), G.y(k.w + 1)], m = sway * G.t;
-    const dy = k.side ? G.t * (k.w === 0 && M.n > 1 ? -1.05 : 1.05) : (b[1] - a[1]) / 2, p1 = [a[0] + m, a[1] + dy + (k.side ? m * 0.5 : 0)], p2 = [b[0] + (k.side ? m : -m), (k.side ? b[1] + dy + m * 0.5 : b[1] - dy)];
-    const on = (s) => { const r = 1 - s; return [0, 1].map((z) => r * r * r * a[z] + 3 * r * r * s * p1[z] + 3 * r * s * s * p2[z] + s * s * s * b[z]); };
-    const N = 90, sc = pic.naturalWidth / wide, L = pic.naturalHeight; let dist = 0, prev = on(0);
-    const o = tmp.getContext('2d'); tmp.width = c.canvas.width; tmp.height = c.canvas.height; o.scale(d, d);
-    for (let s = 1; s <= N; s++) {
-      const p = on(s / N), len = Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (len < 0.05) continue; const sy = (dist * sc) % L, sh = Math.min(len * sc + 1.5, L - sy);
-      o.save(); o.translate(prev[0], prev[1]); o.rotate(Math.atan2(p[1] - prev[1], p[0] - prev[0]) - Math.PI / 2); o.drawImage(pic, 0, sy, pic.naturalWidth, Math.max(1, sh), -wide / 2, 0, wide, len + 1.2); o.restore();
-      dist += len; prev = p;
-    }
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = 'rgba(60,25,5,.45)'; c.shadowBlur = wide * 0.35 * d; c.shadowOffsetY = wide * 0.22 * d; c.drawImage(tmp, 0, 0); c.restore();
+  // ---- the ropes. Every rope is laid along its curve in short slices. It grows when the level opens, is dyed from the letter that was
+  // found to the one it reaches, and its ends are held by their squares: when a square hops, the rope goes with it, so an end never shows.
+  let R = [], raf = 0, dance = 0, ctx = null, dpr = 1;
+  const strip = (n) => { // the rope picture once, at the size it is drawn in
+    if (strips[n]) return strips[n]; const pic = ropeImg[n]; if (!pic.naturalWidth) return null; const w = Math.max(2, Math.round(G.t * 0.33 * dpr)), c = document.createElement('canvas'); c.width = w; c.height = Math.round(pic.naturalHeight * w / pic.naturalWidth);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, c.width, c.height); return (strips[n] = c);
+  };
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const held = (r, i, now) => { if (now > dance) return [0, 0]; const e = tile(r, i), m = e && getComputedStyle(e.parts.wn).transform; if (!m || m === 'none') return [0, 0]; const q = new DOMMatrixReadOnly(m); return [q.e, q.f]; };
+  const ends = (k) => [[k.w, k.i], k.side ? [k.w, k.j] : [k.w + 1, k.j]];
+  function curve(k, now, sway) {
+    const [A, B] = ends(k), oa = held(...A, now), ob = held(...B, now), a = [G.x(...A) + oa[0], G.y(A[0]) + oa[1]], b = [G.x(...B) + ob[0], G.y(B[0]) + ob[1]], m = sway * G.t;
+    const dy = k.side ? G.t * (k.w === 0 && M.n > 1 ? -1.05 : 1.05) : (b[1] - a[1]) / 2, p1 = [a[0] + m, a[1] + dy], p2 = [b[0] + (k.side ? m : -m), k.side ? b[1] + dy : b[1] - dy];
+    return (s) => { const r = 1 - s; return [0, 1].map((z) => r * r * r * a[z] + 3 * r * r * s * p1[z] + 3 * r * s * s * p2[z] + s * s * s * b[z]); };
   }
-  const tmp = document.createElement('canvas'), sheet = (el) => { const d = Math.min(3, devicePixelRatio || 1); el.width = G.W * d; el.height = G.H * d; const c = el.getContext('2d'); c.scale(d, d); return [c, d]; };
-  let tug = {}, tugging = 0;                                                                // rope number -> when its letter starts along it
-  function ropes() { if (!G) return; const [c, d] = sheet(cv); links().forEach((q) => rope(c, d, q.k, 0)); }
-  function pull(list) { // a letter runs along these ropes: each one is tugged, swings and settles
-    const t0 = performance.now(); list.forEach(([x, wait]) => { tug[x] = t0 + wait * 1000; }); cancelAnimationFrame(tugging);
-    const rest = document.createElement('canvas'), [rc, rd] = sheet(rest), moving = links().filter((q) => tug[q.x] !== undefined); links().filter((q) => tug[q.x] === undefined).forEach((q) => rope(rc, rd, q.k, 0));
-    const was = sig, step = (t) => {
-      if (!on || sig !== was) { tug = {}; return; } const [c, d] = sheet(cv); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(rest, 0, 0); c.restore(); let busy = false;
-      moving.forEach((q) => { const s = (t - tug[q.x]) / 750; if (s < 1) busy = true; rope(c, d, q.k, s > 0 && s < 1 ? 0.34 * Math.sin(s * Math.PI * 5) * (1 - s) * (1 - s) : 0); });
-      if (busy) tugging = requestAnimationFrame(step); else { tug = {}; ropes(); }
-    }; tugging = requestAnimationFrame(step);
+  function rope(x, now) { // true while it is still moving
+    const q = R[x], k = q.k, grow = ease((now - q.born) / 320), dye = q.dyed ? ease((now - q.from) / 550) : 0, u = (now - q.tug) / 620, sway = u > 0 && u < 1 ? 0.13 * Math.sin(u * Math.PI * 3) * (1 - u) : 0;
+    const plain = strip(PLAIN), full = strip(ROPES[(M.hue[M.root(k.w, k.i)] || 0) % ROPES.length]); if (!plain || !full) return false; if (grow > 0) {
+      const at = curve(k, now, sway), N = 64, P = []; for (let s = 0; s <= N * grow + 0.001; s++) P.push(at(s / N)); if (grow < 1) P.push(at(grow));
+      const wide = G.t * 0.33; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+      [[1.02, 0.2, 0.2], [0.8, 0.27, 0.22]].forEach(([w, y, o]) => { ctx.beginPath(); P.forEach((a, i) => ctx[i ? 'lineTo' : 'moveTo'](a[0], a[1] + wide * y)); ctx.lineWidth = wide * w; ctx.strokeStyle = `rgba(70,30,5,${o})`; ctx.stroke(); });
+      let run = 0; for (let s = 1; s < P.length; s++) {
+        const a = P[s - 1], b = P[s], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.05) continue; const m = (s - 0.5) / N, pic = (q.back ? m > 1 - dye : m < dye) ? full : plain, sy = (run * dpr) % pic.height, sh = Math.min(len * dpr + 2, pic.height - sy);
+        ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2); ctx.drawImage(pic, 0, sy, pic.width, Math.max(1, sh), -wide / 2, 0, wide, len + 1.4); ctx.restore(); run += len;
+      }
+    } return grow < 1 || (q.dyed && dye < 1) || (u < 1 && q.tug > 0);
   }
-  const move = (el, a) => { a = a || 'none'; if (el.dataset.m !== a) { el.dataset.m = a; el.style.animation = a; } };
+  function frame(now) { raf = 0; if (!on || !G || !ctx) return; ctx.clearRect(0, 0, G.W, G.H); let busy = now < dance; R.forEach((_, x) => { if (rope(x, now)) busy = true; }); if (busy) raf = requestAnimationFrame(frame); }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  function canvas() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); strips = {}; if (!raf) frame(performance.now()); }
+  const right = (k) => S.p.won || game.lock(M, S.p, k.w, k.i);                              // given, hinted, or in a word that is finished and right
+  function dyeAll(fx) { // a rope is dyed only when its letter is given or one of its words is finished and right
+    const now = performance.now(), fresh = R.filter((q) => !q.dyed && right(q.k)); R.forEach((q) => { if (q.dyed && !right(q.k)) { q.dyed = false; wake(); } }); if (!fresh.length) return wake();
+    if (!fx || calm) { fresh.forEach((q) => { q.dyed = true; q.from = -1e9; }); return wake(); }
+    const reach = {}, queue = []; Object.entries(fx.at || {}).forEach(([r, t]) => [...M.ws[r]].forEach((_, i) => { if (+r < M.n) { reach[r * 10 + i] = t; queue.push(+r * 10 + i); } }));
+    const go = (q, t, back) => { q.dyed = true; q.back = back; q.from = now + t * 1000; };
+    fresh.forEach((q) => { const f = (fx.links || {})[q.x]; if (f) go(q, f.d || 0, !!f.back); });                                     // the letter just typed takes its colour along with it
+    queue.sort((a, b) => reach[a] - reach[b]); while (queue.length) { const c = queue.shift(); fresh.forEach((q) => { if (q.dyed) return; const [a, b] = ends(q.k).map(([r, i]) => r * 10 + i), to = a === c ? b : b === c ? a : null; if (to === null) return; go(q, reach[c], b === c); if (reach[to] === undefined) { reach[to] = reach[c] + 0.55; queue.push(to); } }); }
+    fresh.forEach((q) => { if (!q.dyed) go(q, 0, false); }); wake();
+  }
+  // now and then a bead runs along a dyed rope, as in the first build
+  const INK = { red: '#E2503F', teal: '#1FA39B', purple: '#8E55C9', blue: '#3C78CF', pink: '#E8639A', green: '#79A62B', orange: '#F0822A' }; let lastBead = -1;
+  (function bead() {
+    const now = performance.now(), all = on && !calm && !tip && S && !S.p.won && !raf && !document.hidden && document.getElementById('front').style.display === 'none' ? R.filter((q) => q.dyed && !q.k.side && q.from < now - 900 && q.x !== lastBead) : [], q = all[Math.floor(Math.random() * all.length)];
+    if (q) {
+      lastBead = q.x; const at = curve(q.k, 1e12, 0), up = Math.random() < 0.5, z = G.t * 0.3, e = document.createElement('i'), c = INK[ROPES[(M.hue[M.root(q.k.w, q.k.i)] || 0) % ROPES.length]]; e.className = 'w-bead'; e.style.cssText = `width:${z}px;height:${z}px;background:radial-gradient(circle at 34% 28%,#fff 0 9%,${c} 46%,${c} 70%,rgba(60,20,5,.55) 100%)`; cv.after(e);
+      const K = [...Array(25)].map((_, n) => { const s = ease(n / 24), p = at(0.2 + 0.6 * (up ? 1 - s : s)); return { transform: `translate(${p[0] - z / 2}px,${p[1] - z / 2}px) scale(${n === 0 || n === 24 ? 0.3 : 1})` }; }); e.animate(K, { duration: 2200 }).onfinish = () => e.remove();
+    } setTimeout(bead, 2600 + Math.random() * 1800);
+  })();
+  const still = (el) => { if (el.style.animation) el.style.animation = ''; };
   const at = []; // every square's [row, place], in the order the game lists them
   function build() {
     at.length = 0; let a = '', b = '';
-    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="pp"><b></b></span><span class="fc"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
-    tiles.innerHTML = a; bonus.innerHTML = b; layout(); place(); ropes();
+    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="fc"><img class="fr" alt="" draggable="false"><b></b><span class="cr"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><span class="go"><img src="${im('t-coral')}" alt="" draggable="false"><b></b></span></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
+    tiles.innerHTML = a; bonus.innerHTML = b; box.querySelectorAll('.w-t').forEach((e) => { e.parts = Object.fromEntries(['bg', 'wn', 'fc', 'fr', 'cr', 'go', 'lid'].map((k) => [k, e.querySelector('.' + k)])); }); box.querySelectorAll('.w-bead,.w-fly').forEach((e) => e.remove());
+    layout(); place(); arrive();
+  }
+  const wait = (r, i) => 90 + r * 65 + (i % 7) * 22;
+  function arrive() { // the squares drop in one after another, row by row, then each rope runs out from the square above
+    const now = performance.now(); dance = 0; R = links().map(({ k, x }) => ({ k, x, born: calm ? -1e9 : now + wait(k.w, k.i) + 260, dyed: right(k), from: -1e9, back: false, tug: 0 })); canvas(); wake();
+    if (!calm) { box.classList.add('late'); clearTimeout(box.late); box.late = setTimeout(() => box.classList.remove('late'), 420); }
+    if (!calm) box.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.firstChild.animate([{ scale: 0.3, translate: '0 -60%' }, { scale: 1.09, translate: '0 5%', offset: 0.7 }, { scale: 1, translate: '0 0' }], { duration: 380, delay: wait(r, i), easing: 'ease-out', fill: 'backwards' }); });
   }
   function place() { tiles.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.style.cssText = `--t:${G.t}px;left:${G.x(r, i)}px;top:${G.y(r)}px`; }); bonus.style.setProperty('--n', M.ws[M.n].length); }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let fxN = 0;
@@ -97,24 +127,28 @@
     const p = S.p, d = S.dp; q('.w-world').textContent = V.world; q('.w-lv').textContent = d || S.lv > 19 ? (d ? (d.t ? 'Event' : 'Daily') : 'Star level') : 'Level ' + (S.lv + 1);
     const lit = V.live ? V.live.filter((x) => x.i < 3 && x.on).length : 3; q('.w-stars').innerHTML = d ? '' : [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < lit ? '' : 'off'}">`).join('');
     q('.w-bal b').textContent = V.coins; q('.w-clue h1').textContent = V.title; q('.w-clue p').textContent = p.msg || M.L.s || ''; 
+    const fx = p.fx, news = fx && fx.n !== fxN && !calm, todo = [];
     box.querySelectorAll('.w-t').forEach((e) => {
-      const n = +e.dataset.n, [r, i] = at[n], c = V.cells[n], root = M.root(r, i), lid = game.shut(M, p, r, i) && !p.won, set = !lid && !!c.v && (p.won || game.lock(M, p, r, i)), cog = !!M.cog[root];
-      const art = 't-f' + (r >= M.n ? 0 : FRAMES[r % 3][i % 5]), T = e.parts || (e.parts = Object.fromEntries(['bg', 'wn', 'pp', 'fc', 'lid'].map((k) => [k, e.querySelector('.' + k)]))), now = lid ? '' : c.v;
-      if (T.bg.dataset.a !== art) { T.bg.dataset.a = art; T.bg.src = im(art); }
-      T.pp.firstChild.textContent = now; T.fc.lastChild.textContent = now; const made = set && c.ok; turn = +(/s ([\d.]+)s/.exec(c.done) || [0, 0])[1];
-      const dye = () => { e.classList.toggle('made', e.made); const a = e.made ? 't-coral' : 't-cream'; if (T.fc.dataset.a !== a) { T.fc.dataset.a = a; T.fc.firstChild.src = im(a); } };   // a finished word is coral, each square in its turn
-      if (e.made !== made) { const wait = made && e.whole && turn; e.made = made; if (wait) setTimeout(dye, turn * 1000); else dye(); }
-      // the game's own movements: a letter pops in (or rises, on the moon), a finished word dances in its world's way, ice melts, seeds sprout, cogs turn
-      move(T.pp, c.pop); move(T.wn, c.idle0 !== 'none' ? c.idle0 : c.win); if (!set) { e.whole = false; [T.fc, T.bg, T.pp].forEach((k) => move(k, 'none')); } else if (!e.whole) { // the frame turns into the finished tile in one step, in its turn along the word: there is never a second tile under the one that dances
-        e.whole = true; move(T.fc, `wOn .01s ${turn}s both`); [T.bg, T.pp].forEach((k) => move(k, `wOff .01s ${turn}s both`)); }
-      move(T.lid, c.lift); T.lid.style.display = c.cover ? 'block' : 'none';
+      const n = +e.dataset.n, [r, i] = at[n], c = { ...V.cells[n], at: fx ? fx.at[at[n][0]] : undefined }, root = M.root(r, i), lid = game.shut(M, p, r, i) && !p.won, set = !lid && !!c.v && (p.won || game.lock(M, p, r, i)), cog = !!M.cog[root];
+      const art = 't-f' + (r >= M.n ? 0 : FRAMES[r % 3][i % 5]), T = e.parts, now = lid ? '' : c.v;
+      if (T.bg.dataset.a !== art) { T.bg.dataset.a = art; T.bg.src = T.fr.src = im(art); }
+      // one tile with three coats: the coloured frame, cream once its letter is settled, coral once its word is. They all move together, so there is never a second tile under it
+      if (now) T.fc.querySelectorAll('b').forEach((b) => { if (b.textContent !== now) b.textContent = now; }); const made = !!now && (c.ok || p.won), cream = set && (!made || !!e.cream), secs = (a) => +(/s ([\d.]+)s/.exec(a) || [0, 0])[1];
+      const lands = news && now && c.pop !== 'none', turns = news && made && !e.made && c.done !== 'none', pales = news && cream && !e.cream && !lands && e.full;
+      const first = pales ? Math.min(...Object.values(fx.at), 9) % 9 : 0; if (lands || turns || pales) e.style.setProperty('--sd', (turns ? secs(c.done) + 0.16 : lands ? secs(c.pop) + 0.35 : first + 0.2) + 's'); else if (!now) e.style.removeProperty('--sd');
+      if (e.full && !now) [T.fc, T.wn].forEach(still); if (e.made && !made) still(T.go); if (e.cream && !cream) still(T.cr); e.full = !!now; e.made = made; e.cream = cream;
+      [['full', now], ['made', made], ['cream', cream], ['solid', made || cream]].forEach(([k, v]) => e.classList.toggle(k, !!v));
+      // a movement starts once, when the game asks for it, and always plays to its end: the next letter never cuts it short
+      if (news) { [[T.fc, now ? c.pop : 'none'], [T.wn, c.idle0 !== 'none' ? c.idle0 : c.win], [T.go, turns ? c.done : 'none'], [T.cr, pales ? `wOn .16s ${first}s both` : 'none'], [T.lid, c.lift]].forEach(([el, a]) => { if (a !== 'none') todo.push([el, a]); }); if (c.at !== undefined && r < M.n) dance = Math.max(dance, performance.now() + (c.at + i * 0.07 + 0.9) * 1000); }
+      T.lid.style.display = c.cover ? 'block' : 'none';
       const sel = !p.won && !set && p.sel[0] === r && (p.sel[1] === i || M.mate[r * 10 + p.sel[1]] === i);
       e.classList.toggle('set', set); e.classList.toggle('sel', sel && !lid); e.classList.toggle('wrong', !!p.bad[root] && !lid); e.classList.toggle('cog', cog && !set && !lid); e.classList.toggle('star', c.star && !lid); e.setAttribute('aria-label', c.label);
     });
-    const fx = p.fx; if (fx && fx.n !== fxN && !calm) {
-      const ls = Object.entries(fx.links || {}).filter(([x]) => M.links[x] && M.links[x].w < M.n).map(([x, f]) => [+x, f.d || 0]); if (ls.length) pull(ls);
-      (fx.fly || []).forEach((f) => fly(f));
-    } fxN = fx ? fx.n : 0;
+    if (todo.length) { todo.forEach(([el]) => { el.style.animation = 'none'; }); void box.offsetWidth; todo.forEach(([el, a]) => { el.style.animation = a; }); }
+    dyeAll(news ? fx : null);
+    if (news) { Object.entries(fx.links || {}).forEach(([x, f]) => { const q = R.find((z) => z.x === +x); if (q && !q.dyed) q.tug = performance.now() + (f.d || 0) * 1000; }); (fx.fly || []).forEach((f) => fly(f)); wake(); }
+    fxN = fx ? fx.n : 0;
+    q('.w-tick').classList.toggle('on', !!V.bonusDone);
     q('.w-pay').style.visibility = V.worth ? 'visible' : 'hidden'; q('.w-pay b').textContent = V.worth ? '+' + V.extraPay : ''; q('.w-star').setAttribute('aria-label', V.bonusLabel);
     const mode = V.sweets && V.sweets.length ? 'sweet' : V.rocks && V.rocks.length ? 'rock' : 'abc', list = mode === 'sweet' ? [V.sweets] : mode === 'rock' ? [V.rocks.slice(0, Math.ceil(V.rocks.length / 2)), V.rocks.slice(Math.ceil(V.rocks.length / 2))] : [V.k1, V.k2, V.k3];
     const ks = mode + list.map((l) => l.length).join(); if (ks !== keySig) { keySig = ks; keys.className = 'w-keys ' + mode; keys.innerHTML = list.map((l, r) => `<div>${l.map((_, i) => `<button type="button" data-r="${r}" data-i="${i}"></button>`).join('')}</div>`).join(''); }
@@ -131,7 +165,7 @@
     if (b.classList.contains('w-star')) return V.guess();
     if (b.classList.contains('w-home')) return document.getElementById('fRed').click();
   });
-  const again = () => { if (on) { layout(); place(); ropes(); } };
+  const again = () => { if (on && (board.clientWidth !== G.W || board.clientHeight !== G.H)) { layout(); place(); canvas(); wake(); } };
   new ResizeObserver(again).observe(board);
   function show(v) {
     const s = game.g(), now = !!(v.isPlay && s.p && v.cells); if (now !== on) { on = now; document.body.classList.toggle('felt', on); if (!on) sig = ''; }

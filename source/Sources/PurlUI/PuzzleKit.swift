@@ -118,11 +118,17 @@ struct BonusTray: View {
             HStack(spacing: layout.gap) {
                 ForEach(0..<len, id: \.self) { i in TileView(play: play, cell: Cell(n, i), size: sq) }
             }
-            VStack(spacing: 0) {
-                Pic("p-coin").frame(width: layout.tile * 0.4, height: layout.tile * 0.4).feltShadow(0.5)
-                Text("+\(len * Pay.earlyBonusLetter)").font(.system(size: max(13, layout.tile * 0.34), weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.85, green: 0.28, blue: 0.17))
+            Group {
+                if play.puzzle.ok(n) { Pic("p-i-check").frame(width: layout.tile * 0.72, height: layout.tile * 0.72).feltShadow(0.5).transition(.scale) }
+                else {
+                    VStack(spacing: 0) {
+                        Pic("p-coin").frame(width: layout.tile * 0.4, height: layout.tile * 0.4).feltShadow(0.5)
+                        Text("+\(len * Pay.earlyBonusLetter)").font(.system(size: max(13, layout.tile * 0.34), weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color(red: 0.85, green: 0.28, blue: 0.17))
+                    }
+                }
             }
+            .animation(.spring(response: 0.35, dampingFraction: 0.5), value: play.puzzle.ok(n))
             .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 16)
         }
         .frame(height: layout.tile * 1.35 + 14)

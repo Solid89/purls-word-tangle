@@ -44,6 +44,13 @@ final class RenderTests: XCTestCase {
         try render("tutorial-ice", WorldsTutorial(world: 4, settled: true) {}.environment(l), size: CGSize(width: 393, height: 852))
         try render("tutorial-ipad", WorldsTutorial(world: 0, settled: true) {}.environment(l), size: CGSize(width: 1194, height: 834))
         try render("puzzle-first", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 393, height: 852))
+        // halfway through: VEST has an E (plain ropes), then COFFEE is finished (its ropes are dyed, its squares coral)
+        if let play = PlayModel(app: l, world: 0, level: 1) {
+            play.still = true; play.tap(Cell(1, 1)); play.type("E")
+            try render("play-plain", PuzzleBody(play: play, world: 0, level: 1).environment(l).background(Theme.deepTeal), size: CGSize(width: 393, height: 852))
+            play.tap(Cell(0, 1)); play.type("O")
+            try render("play-dyed", PuzzleBody(play: play, world: 0, level: 1).environment(l).background(Theme.deepTeal), size: CGSize(width: 393, height: 852))
+        }
         try render("puzzle-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 820, height: 1180))
         try render("puzzle-landscape", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 852, height: 393))
         try render("puzzle-landscape-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 1180, height: 820))

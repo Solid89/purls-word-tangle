@@ -357,10 +357,12 @@ body.felt #fRed{visibility:hidden}
 /* the shadow is part of the moving tile: iPhones draw a live filter shadow wrongly while something moves inside it */
 #felt .w-t .wn::before{content:"";position:absolute;inset:4% 3% 3%;border-radius:calc(var(--t)*.2);box-shadow:0 calc(var(--t)*.045) calc(var(--t)*.05) rgba(70,30,5,.5),0 calc(var(--t)*.09) calc(var(--t)*.1) rgba(70,30,5,.32)}
 #felt .w-t:active{filter:none}@keyframes wOn{from{opacity:0}to{opacity:1}}@keyframes wOff{from{opacity:1}to{opacity:0}}
-#felt .w-t>.sp,#felt .w-t .wn,#felt .w-t .pp,#felt .w-t .fc,#felt .w-t :is(.bg,.lid,.fc img){position:absolute;inset:0;width:100%;height:100%;display:block}
-#felt .w-t .fc{display:none}@media (prefers-reduced-motion:reduce){#felt .w-t.set :is(.bg,.pp){opacity:0}}#felt .w-t.set .fc{display:block}
+#felt .w-t>.sp,#felt .w-t .wn,#felt .w-t :is(.fc,.cr,.go),#felt .w-t :is(.bg,.lid,.fc img){position:absolute;inset:0;width:100%;height:100%;display:block}
+#felt .w-t :is(.fc,.cr,.go){display:none}#felt .w-t.full .fc,#felt .w-t.cream .cr,#felt .w-t.made .go{display:block}#felt .w-t.solid :is(.bg,.fr){opacity:0;transition:opacity 0s var(--sd,0s)}
+#felt .w-t.sel::after{transition:opacity .15s}#felt.late .w-t.sel::after{opacity:0}
+#felt .w-bead{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}#felt .w-tick{position:absolute;right:calc(var(--u)*-6);top:50%;width:calc(var(--u)*76);translate:0 -50%;scale:0;pointer-events:none}#felt .w-tick.on{scale:1;transition:scale .35s cubic-bezier(.3,1.7,.5,1) .3s}
 #felt .w-t b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.56);font-weight:800;line-height:1;color:#FFF1D8;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#felt .w-t .fc b{color:#5A2814;text-shadow:none;font-size:calc(var(--t)*.62)}#felt .w-t.made .fc b{color:#FFF1D8;text-shadow:0 1px 2px rgba(90,20,5,.65)}
+#felt .w-t .cr b{color:#5A2814;text-shadow:none;font-size:calc(var(--t)*.62)}#felt .w-t .go b{font-size:calc(var(--t)*.62);color:#FFF1D8;text-shadow:0 1px 2px rgba(90,20,5,.65)}
 #felt .w-fly{position:fixed;left:0;top:0;z-index:5;opacity:0;pointer-events:none;background:center/100% 100% no-repeat;color:#5A2814;font-weight:800;display:flex;align-items:center;justify-content:center}
 #felt .w-t .st{display:none;position:absolute;right:-6%;top:-9%;width:32%;height:auto}#felt .w-t.star .st{display:block}
 #felt .w-t.sel::after{content:"";position:absolute;inset:-7%;border-radius:calc(var(--t)*.24);border:calc(var(--t)*.045) solid #F2901E;box-shadow:inset 0 0 0 calc(var(--t)*.04) #fff,0 0 calc(var(--t)*.16) rgba(255,175,60,.9)}
