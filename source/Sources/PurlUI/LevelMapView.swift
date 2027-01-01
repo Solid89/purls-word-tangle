@@ -187,12 +187,12 @@ struct LevelMapView: View {
     }
 
     /// Back from a win: the finished level gets its paw, then the next lock shakes, opens and falls away, and its circle turns coral.
-    private func celebrate(_ glide: @escaping () -> Void) {
+    @MainActor private func celebrate(_ glide: @escaping @MainActor () -> Void) {
         guard let won = app.justWon else { return }
         if reduceMotion { app.justWon = nil; return }
         step = 0
         Task { @MainActor in
-            func at(_ wait: Double, _ s: Int, _ move: Animation, _ sound: Sfx?) async -> Bool {
+            @MainActor func at(_ wait: Double, _ s: Int, _ move: Animation, _ sound: Sfx?) async -> Bool {
                 try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)); guard app.justWon == won else { return false }
                 withAnimation(move) { step = s }; if let sound { app.sfx(sound) }; return true
             }

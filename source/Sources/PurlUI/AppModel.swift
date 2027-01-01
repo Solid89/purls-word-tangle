@@ -76,7 +76,7 @@ public final class AppModel {
     }
 
     /// The level just won for the first time: the level page then plays its paw and the next lock opening, once.
-    public struct Won: Equatable { public let world: Int, level: Int }
+    public struct Won: Equatable, Sendable { public let world: Int, level: Int }
     public var justWon: Won?
 
     /// A sound effect, if the sound toggle is on.
