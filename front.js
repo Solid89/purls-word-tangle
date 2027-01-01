@@ -56,7 +56,7 @@
 
   // ---- the main level page (after Play): Kelly's mockup pieces, the straight level path on the knitted ribbon.
   // The page only moves up: finished levels show a paw and are not replayed; 5 levels either side are scrollable.
-  const PITCH = 158.2, BEFORE = 5, AFTER = 5, PER_MSG = 2;
+  const PITCH = 158.2, BEFORE = 5, EXTRA = 5, PER_MSG = 2;
   const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
   const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, screen: 'path', go: null, turned: game.sides(s), open: game.opened(s) }); game.play(); } catch (e) { console.error(e); } show(null); };
   let lastDone = [false, false, false];
@@ -65,7 +65,7 @@
     const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
     for (let lv = 20; lv < 22; lv++) if (game.can(s, w, lv) && !(s.rate[w][lv] > 0)) list.push(lv);
     const isDone = (lv) => lv < 20 ? lv < s.prog[w] : s.rate[w][lv] > 0;
-    const cur = Math.min(s.prog[w], 19), lo = Math.max(0, cur - BEFORE), hi = Math.min(list.length - 1, cur + AFTER), shown = list.slice(lo, hi + 1);
+    const cur = Math.min(s.prog[w], 19), lo = Math.max(0, cur - BEFORE), W = innerWidth, Hh = innerHeight, sw = Math.min(W, Hh * 0.4693), u = sw / 672, scH = Math.max(0, Hh - sw * 2.131) + 1240 * u, above = Math.ceil(0.6 * scH / (PITCH * u)) + EXTRA, hi = Math.min(list.length - 1, cur + above), shown = list.slice(lo, hi + 1);
     const top = 380, H = top + shown.length * PITCH + 26;
     c.style.height = `calc(var(--u)*${H})`;
     const LOCK = '<img class="lk" src="img/m-lock.webp" alt="">';

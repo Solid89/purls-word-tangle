@@ -96,7 +96,7 @@ struct LevelMapView: View {
     @ViewBuilder func secretTile(_ g: MapGeo) -> some View {
         let st = app.profile.secretStatus(world: world)
         if let st, st.left == 0 {
-            button("m-d9", g.rect(429, 670, 661, 964), S.messages) { app.go(.secret(st.index)) }
+            button("m-d9", g.rect(429, 670, 661, 964), S.messages, giggle: true) { app.go(.secret(st.index)) }
                 .overlay { Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
                     .frame(width: 250 * g.k, height: 250 * g.k).scaleEffect(pulse && !reduceMotion ? 1.06 : 1).position(x: g.x0 + 545 * g.k, y: g.y0 + 812 * g.k).allowsHitTesting(false) }
         } else {
@@ -120,9 +120,10 @@ struct LevelMapView: View {
             .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015).accessibilityHidden(true)
     }
 
-    func button(_ name: String, _ r: CGRect, _ label: String, _ action: @escaping () -> Void) -> some View {
+    func button(_ name: String, _ r: CGRect, _ label: String, giggle: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Pic(name, stretch: true).frame(width: r.width, height: r.height)
-            .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015) }
+            .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015)
+            .modifier(GiggleEffect(active: giggle && !reduceMotion)) }
             .buttonStyle(SquashStyle()).accessibilityLabel(label).position(x: r.midX, y: r.midY)
     }
 
@@ -137,12 +138,14 @@ struct LevelMapView: View {
     private func done(_ lv: Int) -> Bool { lv < Profile.pathLevels ? lv < app.profile.prog[world] : app.profile.rate[world][lv] > 0 }
     /// The level to play now. The page only moves up: finished levels are not played again.
     private var currentLevel: Int { min(app.profile.prog[world], Profile.pathLevels - 1) }
-    static let windowBefore = 5, windowAfter = 5      // how many finished / coming levels the player can scroll to
+    static let windowBefore = 5, windowExtra = 5      // finished levels to scroll back to; locked levels reach this many past the top of the screen
 
     @ViewBuilder func path(_ g: MapGeo) -> some View {
         let pitch = Self.pitch * g.k
         let list = levels, cur = currentLevel
-        let lo = max(0, cur - Self.windowBefore), hi = min(list.count - 1, cur + Self.windowAfter)
+        let scrollH = g.y0 + 1214 * g.k + 26 * g.k
+        let above = Int((0.6 * scrollH / pitch).rounded(.up)) + Self.windowExtra      // the levels that fit above the current one, and five beyond the screen
+        let lo = max(0, cur - Self.windowBefore), hi = min(list.count - 1, cur + above)
         let shown = Array(list[lo...hi])
         let barTop = g.y0 + 1214 * g.k
         let topPad = g.y0 + 380 * g.k
@@ -273,6 +276,25 @@ struct ObjectivesLabel: View {
             }
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// The envelope's giggle: a quick wobble and little hop, then a rest, over and over while a secret message is waiting.
+struct GiggleEffect: ViewModifier {
+    let active: Bool
+    struct Pose { var angle = 0.0, scale = 1.0 }
+    func body(content: Content) -> some View {
+        if active {
+            content.keyframeAnimator(initialValue: Pose(), repeating: true) { v, p in v.rotationEffect(.degrees(p.angle)).scaleEffect(p.scale) } keyframes: { _ in
+                KeyframeTrack(\.angle) {
+                    CubicKeyframe(-9, duration: 0.09); CubicKeyframe(9, duration: 0.12); CubicKeyframe(-7, duration: 0.12)
+                    CubicKeyframe(6, duration: 0.11); CubicKeyframe(-3, duration: 0.1); CubicKeyframe(0, duration: 0.1); LinearKeyframe(0, duration: 1.3)
+                }
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(1.1, duration: 0.15); CubicKeyframe(1.05, duration: 0.3); CubicKeyframe(1, duration: 0.2); LinearKeyframe(1, duration: 1.3)
+                }
+            }
+        } else { content }
     }
 }
 #endif
