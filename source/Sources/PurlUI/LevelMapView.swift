@@ -242,9 +242,9 @@ struct LevelMapView: View {
         return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(world, lv)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: disc)
-                    .saturation(red ? 1 : 0.15).brightness(red ? 0 : -0.28)
+                    .saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72))
                 if here && !(opening && step < 6) {
-                    Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
+                    Ellipse().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
                         .frame(width: d * 1.16, height: disc * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
                         .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } }
                 }
@@ -257,7 +257,7 @@ struct LevelMapView: View {
                         Pic("m-lock-loop", stretch: true).rotationEffect(.degrees(step >= 4 ? 24 : 0), anchor: UnitPoint(x: 0.79, y: 0.44)).offset(y: step >= 4 ? -10 * g.k : 0)
                         Pic("m-lock-body", stretch: true)
                     }
-                    .frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+                    .frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72)).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
                     .modifier(Shake(t: step >= 3 ? 1.5 : 0)).rotationEffect(.degrees(step >= 5 ? 38 : 0)).offset(x: step >= 5 ? 18 * g.k : 0, y: step >= 5 ? 80 * g.k : 0).opacity(step >= 5 ? 0 : 1).offset(y: up)
                     number(lv, g).offset(y: up).scaleEffect(step >= 6 ? 1 : 0.01).opacity(step >= 6 ? 1 : 0)
                 } else if playable {
@@ -267,7 +267,7 @@ struct LevelMapView: View {
                     }
                     .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(bonus ? 0.6 : 0), radius: 0, y: 2 * g.k).offset(y: up)
                 } else {
-                    Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1).offset(y: up)
+                    Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72)).shadow(color: .black.opacity(0.5), radius: 1, y: 1).offset(y: up)
                 }
             }
             .frame(width: d * 1.2, height: d * 1.1)

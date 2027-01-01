@@ -43,6 +43,7 @@
 "daily.done" = "Done for today. Come back tomorrow!";
 "daily.play" = "Play today's puzzle";
 "streak.pre" = "Streak:";
+"streak.day" = "day";
 "streak.days" = "days";
 "buttons.lower" = "buttons";
 "daily.away" = "Borrowed words from a world you haven't opened yet";

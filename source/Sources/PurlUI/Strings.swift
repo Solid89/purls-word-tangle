@@ -47,7 +47,7 @@ enum S {
     static var dailyTitle: String { t("daily.title", "Daily puzzle") }
     static var dailyDone: String { t("daily.done", "Done for today. Come back tomorrow!") }
     static var dailyPlay: String { t("daily.play", "Play today's puzzle") }
-    static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + t("streak.days", "days") }
+    static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + (n == 1 ? t("streak.day", "day") : t("streak.days", "days")) }
     static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
     static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
     static var dailySecretHint: String { t("daily.secretHint", "An extra message, with a brand-new key") }
