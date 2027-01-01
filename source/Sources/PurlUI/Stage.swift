@@ -72,14 +72,14 @@ struct IntroStage<Bottom: View>: View {
         if portrait {
             return [
                 Decor(art: "n-yarn-coral", x: 0.13, y: 0.36, size: 0.27, tilt: -8),
-                Decor(art: "n-yarn-purple", x: 0.88, y: 0.38, size: 0.27, tilt: 6),
-                Decor(art: "n-hooks", x: 0.83, y: 0.30, size: 0.2, tilt: 18),
+                Decor(art: "n-yarn-purple", x: 0.87, y: 0.41, size: 0.27, tilt: 6),
+                Decor(art: "n-hooks", x: 0.78, y: 0.285, size: 0.17, tilt: 12),
                 Decor(art: "n-yarn-teal", x: 0.09, y: 0.60, size: 0.22, tilt: 0),
                 Decor(art: "n-yarn-mustard", x: 0.80, y: 0.58, size: 0.22, tilt: -6),
                 Decor(art: "n-strand-purple", x: 0.07, y: 0.86, size: 0.2, tilt: 0),
-                Decor(art: "n-strand-coral", x: 0.86, y: 0.84, size: 0.3, tilt: 0),
+                Decor(art: "n-strand-coral", x: 0.70, y: 0.935, size: 0.26, tilt: 0),
                 Decor(art: "n-sprig-a", x: 0.10, y: 0.95, size: 0.14, tilt: -10),
-                Decor(art: "n-heart", x: 0.92, y: 0.955, size: 0.10, tilt: 8),
+                Decor(art: "n-heart", x: 0.93, y: 0.92, size: 0.09, tilt: 8),
                 Decor(art: "n-flower", x: 0.92, y: 0.06, size: 0.14, tilt: 0),
                 Decor(art: "n-yarn-coral", x: 0.07, y: 0.05, size: 0.14, tilt: 12),
             ]
