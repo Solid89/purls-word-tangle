@@ -225,40 +225,30 @@ struct LevelMapView: View {
 
     // MARK: the felt icon bar
 
+    /// The felt bar, as Kelly arranged it: Store, Awards, Daily and the goals clipboard across the bar, pictures only (each has a spoken label).
     func bar(_ g: MapGeo) -> some View {
         let r = g.rect(0, 1214, 672, 1432)
-        let items: [(String, String, String, () -> Void)] = [
-            (S.home, "house.fill", "icon-home", { app.go(.home) }),
-            (S.daily, "calendar", "m-i-calendar", { app.go(.daily) }),
-            (S.store, "cart.fill", "m-i-cart", { app.go(.store) }),
-            (S.achievements, "rosette", "m-i-trophy", { app.go(.achievements) }),
+        let items: [(String, String, String, CGFloat, () -> Void)] = [
+            (S.store, "cart.fill", "m-i-cart", 88, { app.go(.store) }),
+            (S.achievements, "rosette", "m-i-trophy", 88, { app.go(.achievements) }),
+            (S.daily, "calendar", "m-i-calendar", 88, { app.go(.daily) }),
         ]
-        let at = { (i: Int) -> CGPoint in CGPoint(x: g.x0 + (224 + CGFloat(i) * 92) * g.k, y: g.y0 + 1322 * g.k) }
+        let xs: [CGFloat] = [88, 255, 418, 582]
         return ZStack(alignment: .topLeading) {
             Pic("m-bar", stretch: true).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY)
                 .shadow(color: .black.opacity(0.4), radius: 6 * g.k, y: -3 * g.k).accessibilityHidden(true)
-            // the pocket on the felt bar opens the worlds
-            Button { app.go(.worlds) } label: {
-                Text(S.worlds).font(.system(size: 26 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
-                    .frame(width: 150 * g.k, height: 120 * g.k).contentShape(Rectangle())
-            }
-            .buttonStyle(SquashStyle()).accessibilityLabel(S.worlds).position(x: g.x0 + 98 * g.k, y: g.y0 + 1345 * g.k)
             ForEach(Array(items.enumerated()), id: \.offset) { i, it in
-                Button(action: it.3) { barLabel(it.0, it.1, it.2, g).overlay(alignment: .topTrailing) { if i == 3 { ClaimBadge(count: app.profile.claimable.count) } } }
-                    .buttonStyle(SquashStyle()).accessibilityLabel(it.0).position(at(i))
+                Button(action: it.4) {
+                    Pic(it.2) { Image(systemName: it.1).font(.system(size: 50 * g.k, weight: .bold)).foregroundStyle(Theme.cream) }
+                        .frame(width: it.3 * g.k, height: it.3 * g.k).shadow(color: .black.opacity(0.4), radius: 2 * g.k, y: 2 * g.k)
+                        .frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle())
+                        .overlay(alignment: .topTrailing) { if i == 1 { ClaimBadge(count: app.profile.claimable.count) } }
+                }
+                .buttonStyle(SquashStyle()).accessibilityLabel(it.0).position(x: g.x0 + xs[i] * g.k, y: g.y0 + 1316 * g.k)
             }
-            Button { app.go(.daily) } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 58 * g.k, title: S.objectives, font: 22 * g.k).frame(width: 90 * g.k) }
-                .buttonStyle(SquashStyle()).accessibilityLabel(S.objectives).position(at(4))
+            Button { app.go(.daily) } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 96 * g.k).frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle()) }
+                .buttonStyle(SquashStyle()).accessibilityLabel(S.objectives).position(x: g.x0 + xs[3] * g.k, y: g.y0 + 1316 * g.k)
         }
-    }
-
-    func barLabel(_ title: String, _ symbol: String, _ art: String, _ g: MapGeo) -> some View {
-        VStack(spacing: 2 * g.k) {
-            Pic(art) { Image(systemName: symbol).font(.system(size: 40 * g.k, weight: .bold)).foregroundStyle(Theme.cream) }.frame(width: 58 * g.k, height: 58 * g.k)
-            Text(title).font(.system(size: 22 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                .lineLimit(1).minimumScaleFactor(0.6).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
-        }
-        .frame(width: 90 * g.k)
     }
 }
 
@@ -269,24 +259,20 @@ enum Objectives {
 }
 
 struct ObjectivesLabel: View {
-    let done: [Bool], size: CGFloat, title: String, font: CGFloat
+    let done: [Bool], size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        VStack(spacing: 2) {
-            ZStack {
-                Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size)
-                ForEach(0..<3, id: \.self) { i in
-                    // the boxes sit at 21%, 34% and 47% of the clipboard's width from the left, 34%, 52% and 69% down
-                    Pic("n-check", stretch: true).frame(width: size * 0.3, height: size * 0.3 * 563 / 640)
-                        .scaleEffect(done[i] ? 1 : 0.01).opacity(done[i] ? 1 : 0).rotationEffect(.degrees(done[i] ? 0 : -25))
-                        .animation(reduceMotion ? nil : .interpolatingSpring(stiffness: 220, damping: 9).delay(Double(i) * 0.08), value: done[i])
-                        .offset(x: -size * 0.78 * 0.24, y: size * (CGFloat(i) * 0.175 - 0.14 + 0.0))
-                }
+        ZStack {
+            Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size).shadow(color: .black.opacity(0.4), radius: size * 0.03, y: size * 0.03)
+            ForEach(0..<3, id: \.self) { i in
+                // the three boxes down the clipboard (about 21% across, 34%, 52% and 69% down, as fractions of its picture)
+                Pic("n-check", stretch: true).frame(width: size * 0.3, height: size * 0.3 * 563 / 640)
+                    .scaleEffect(done[i] ? 1 : 0.01).opacity(done[i] ? 1 : 0).rotationEffect(.degrees(done[i] ? 0 : -25))
+                    .animation(reduceMotion ? nil : .interpolatingSpring(stiffness: 220, damping: 9).delay(Double(i) * 0.08), value: done[i])
+                    .offset(x: size * 0.78 * (0.21 + 0.085 - 0.5), y: size * (0.34 + 0.0 + CGFloat(i) * 0.175 + 0.04 - 0.5))
             }
-            .frame(width: size, height: size)
-            Text(title).font(.system(size: font, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                .lineLimit(1).minimumScaleFactor(0.6).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
         }
+        .frame(width: size, height: size)
     }
 }
 #endif

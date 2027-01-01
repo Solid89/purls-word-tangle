@@ -349,12 +349,11 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 @keyframes mPulse{to{transform:scale(1.08)}}
 #fMap .m-bar{position:absolute;left:0;width:100%;top:var(--t);height:calc(var(--u)*218)}
 #fMap .m-barimg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 calc(var(--u)*-3) calc(var(--u)*6) rgba(0,0,0,.4))}
-#fMap .mw{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*90);width:calc(var(--u)*150);height:calc(var(--u)*120);border:0;background:none;color:#FAEBD1;font-family:inherit;font-weight:800;font-size:calc(var(--u)*26);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-#fMap .mi{position:absolute;width:calc(var(--u)*90);border:0;background:none;padding:0;color:#FAEBD1;font-family:inherit;font-weight:800;font-size:calc(var(--u)*22);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6);position:absolute}
-#fMap .mi>img{width:calc(var(--u)*58);height:calc(var(--u)*58);object-fit:contain}
-#fMap .cks{position:absolute;left:calc(50% - var(--u)*29);top:0;width:calc(var(--u)*58);height:calc(var(--u)*58);pointer-events:none}
-#fMap .ck{position:absolute;left:calc(var(--u)*7);width:calc(var(--u)*17);height:calc(var(--u)*15);opacity:0;transform:scale(.01) rotate(-25deg)}
-#fMap .ck:nth-child(1){top:calc(var(--u)*13)}#fMap .ck:nth-child(2){top:calc(var(--u)*23)}#fMap .ck:nth-child(3){top:calc(var(--u)*33)}
+#fMap .mi{position:absolute;width:calc(var(--u)*100);height:calc(var(--u)*100);border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*3) rgba(0,0,0,.4))}
+#fMap .mi>img{object-fit:contain}
+#fMap .cks{position:absolute;left:50%;top:50%;width:calc(var(--u)*74);height:calc(var(--u)*94);transform:translate(-50%,-50%);pointer-events:none}
+#fMap .ck{position:absolute;left:calc(var(--u)*7.5);width:calc(var(--u)*22);height:calc(var(--u)*19);opacity:0;transform:scale(.01) rotate(-25deg)}
+#fMap .ck:nth-child(1){top:calc(var(--u)*26)}#fMap .ck:nth-child(2){top:calc(var(--u)*46)}#fMap .ck:nth-child(3){top:calc(var(--u)*66)}
 #fMap .ck.on{opacity:1;transform:none}
 #fMap .ck.pop{animation:mCk .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes mCk{0%{transform:scale(.01) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
