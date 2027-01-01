@@ -46,6 +46,7 @@ struct LevelMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var flat = false                         // draw without the scroll view, for the Mac render test
     @State private var pulse = false
+    @State private var giggled: [Int: Date] = [:]      // when a locked or finished level was last tapped (it giggles, nothing else happens)
 
     /// The loose yarn, leaves and flowers: (picture, left, top, right, bottom) on the 672 x 1432 mockup.
     static let deco: [(String, CGFloat, CGFloat, CGFloat, CGFloat)] = [
@@ -116,15 +117,14 @@ struct LevelMapView: View {
     }
 
     func piece(_ name: String, _ r: CGRect) -> some View {
-        Pic(name, stretch: true).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY)
-            .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015).accessibilityHidden(true)
+        Pic(name, stretch: true).frame(width: r.width, height: r.height).feltShadow(r.width / 120).position(x: r.midX, y: r.midY)
+            .accessibilityHidden(true)
     }
 
     func button(_ name: String, _ r: CGRect, _ label: String, giggle: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GiggleView(active: giggle && !reduceMotion) {
-                Pic(name, stretch: true).frame(width: r.width, height: r.height)
-                    .shadow(color: .black.opacity(0.35), radius: r.width * 0.02, y: r.width * 0.015)
+                Pic(name, stretch: true).frame(width: r.width, height: r.height).feltShadow(r.width / 120)
             }
         }
             .buttonStyle(SquashStyle()).accessibilityLabel(label).position(x: r.midX, y: r.midY)
@@ -202,7 +202,7 @@ struct LevelMapView: View {
         let here = !finished && lv == currentLevel
         let playable = here || (bonus && !finished)
         let d = 122 * g.k
-        return Button { if playable { app.go(.play(world, lv)) } } label: {
+        return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(world, lv)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: d)
                     .saturation(finished || playable ? 1 : 0.15).brightness(finished || playable ? 0 : -0.28)
@@ -225,8 +225,8 @@ struct LevelMapView: View {
             }
             .frame(width: d * 1.2, height: d * 1.2)
         }
-        .buttonStyle(SquashStyle()).disabled(!playable)
-        .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)")
+        .buttonStyle(SquashStyle())
+        .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)") }
     }
 
     // MARK: the felt icon bar
@@ -246,7 +246,7 @@ struct LevelMapView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { i, it in
                 Button(action: it.4) {
                     Pic(it.2) { Image(systemName: it.1).font(.system(size: 50 * g.k, weight: .bold)).foregroundStyle(Theme.cream) }
-                        .frame(width: it.3 * g.k, height: it.3 * g.k).shadow(color: .black.opacity(0.4), radius: 2 * g.k, y: 2 * g.k)
+                        .frame(width: it.3 * g.k, height: it.3 * g.k).feltShadow(g.k * 0.9)
                         .frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle())
                         .overlay(alignment: .topTrailing) { if i == 1 { ClaimBadge(count: app.profile.claimable.count) } }
                 }
@@ -269,7 +269,7 @@ struct ObjectivesLabel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         ZStack {
-            Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size).shadow(color: .black.opacity(0.4), radius: size * 0.03, y: size * 0.03)
+            Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size).feltShadow(size / 100)
             ForEach(0..<3, id: \.self) { i in
                 // the three boxes down the clipboard (about 21% across, 34%, 52% and 69% down, as fractions of its picture)
                 Pic("n-check", stretch: true).frame(width: size * 0.3, height: size * 0.3 * 563 / 640)
@@ -309,6 +309,37 @@ struct GiggleView<Inner: View>: View {
     func wobble(_ date: Date) -> some View {
         let p = Self.pose(at: date)
         return inner.rotationEffect(Angle.degrees(p.angle)).scaleEffect(p.scale)
+    }
+}
+
+extension View {
+    /// The felt look: a tight dark contact shadow plus a soft drop shadow, so flat pieces sit on the knit instead of printing on it.
+    func feltShadow(_ k: CGFloat, strength: Double = 1) -> some View {
+        self.shadow(color: .black.opacity(0.32 * strength), radius: 2 * k, x: 0, y: 2 * k)
+            .shadow(color: .black.opacity(0.42 * strength), radius: 7 * k, x: 0, y: 6 * k)
+    }
+}
+
+
+/// A level circle that can't be played giggles for a moment when tapped: a wobble and a little hop.
+struct GiggleBurst<Inner: View>: View {
+    let since: Date?
+    let inner: Inner
+    init(since: Date?, @ViewBuilder inner: () -> Inner) { self.since = since; self.inner = inner() }
+    var body: some View {
+        if let since {
+            TimelineView(.animation) { timeline in pose(since, timeline.date) }
+        } else {
+            inner
+        }
+    }
+    func pose(_ since: Date, _ now: Date) -> some View {
+        let t: Double = now.timeIntervalSince(since)
+        let live: Bool = t >= 0 && t < 0.6
+        let fade: Double = live ? 1.0 - t / 0.6 : 0.0
+        let angle: Double = live ? sin(t * 10.0 * Double.pi) * 12.0 * fade : 0.0
+        let hop: Double = live ? 1.0 + 0.1 * sin(t / 0.6 * Double.pi) : 1.0
+        return inner.rotationEffect(Angle.degrees(angle)).scaleEffect(hop)
     }
 }
 #endif

@@ -7,11 +7,12 @@ struct BoardLayout {
     let width: CGFloat
     let rows: [Int]               // letters per row, bonus row last
     var cap: CGFloat = 52          // bigger squares on iPad
-    var tile: CGFloat { min(cap, (width - 8) / CGFloat((rows.max() ?? 5)) - 6) }
+    var bonusRow = true            // false when the bonus word sits in its own tray under the board
+    var tile: CGFloat { min(cap, (width - 8) / CGFloat(max(rows.max() ?? 5, 4)) - 6) }
     var gap: CGFloat { 6 }
     var rowGap: CGFloat { max(16, tile * 0.55) }     // room for the yarn between rows
     var bonusGap: CGFloat { 22 }
-    func y(_ w: Int) -> CGFloat { tile / 2 + CGFloat(w) * (tile + rowGap) + (w == rows.count - 1 ? bonusGap : 0) }
+    func y(_ w: Int) -> CGFloat { tile / 2 + CGFloat(w) * (tile + rowGap) + (bonusRow && w == rows.count - 1 ? bonusGap : 0) }
     func x(_ w: Int, _ i: Int) -> CGFloat {
         let n = CGFloat(rows[w]); let total = n * tile + (n - 1) * gap
         return (width - total) / 2 + tile / 2 + CGFloat(i) * (tile + gap)
@@ -57,7 +58,7 @@ struct PuzzleScreen: View {
 
     var body: some View {
         ZStack {
-            Theme.teal.ignoresSafeArea()
+            GeometryReader { g in MapKnit(screen: g.size) }.ignoresSafeArea()
             if let play {
                 PuzzleBody(play: play, world: world, level: level)
             } else {
@@ -81,22 +82,35 @@ struct PuzzleBody: View {
     /// Landscape (iPad, and now iPhone too): the board on the left, the keys and buttons on the right (the approved iPad layout).
     private var wide: Bool { size.width > size.height * 1.1 }
     private var big: Bool { size.width > 700 }
+    private var rightWidth: CGFloat { big ? 560 : 430 }
+    private var cardPad: CGFloat { big ? 34 : 20 }
+    /// The width of the column the board card and the bonus tray share.
+    private var columnWidth: CGFloat {
+        let full = (big && !wide ? min(size.width, 720) : size.width) - 16
+        return wide ? size.width - rightWidth - 18 - 16 : full
+    }
+    /// One layout for the board and the bonus tray, so their squares are the same size.
+    private var layout: BoardLayout {
+        BoardLayout(width: columnWidth - 2 * cardPad, rows: play.model.rows.prefix(play.model.n).map(\.count), cap: big ? 84 : (wide ? 40 : 52), bonusRow: false)
+    }
 
     var body: some View {
         let lv = play.model.level
-        VStack(spacing: 8) {
+        VStack(spacing: big ? 14 : 8) {
             topBar(lv)
             if wide {
                 HStack(alignment: .top, spacing: 18) {
-                    boardView.frame(maxWidth: .infinity)
+                    VStack(spacing: 10) { boardCard; BonusTray(play: play, layout: layout) }.frame(maxWidth: .infinity)
                     ViewThatFits(in: .vertical) {                          // scrolls only when a short iPhone screen needs it
                         rightColumn
                         ScrollView(.vertical, showsIndicators: false) { rightColumn }
                     }
-                    .frame(maxWidth: big ? 560 : 430)
+                    .frame(maxWidth: rightWidth)
                 }
             } else {
-                boardView
+                clue(lv)
+                boardCard
+                BonusTray(play: play, layout: layout)
                 message
                 if !play.session.isWon { pairsTray; Keyboard(play: play); actions }
             }
@@ -120,13 +134,21 @@ struct PuzzleBody: View {
         VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }
     }
 
+    /// The big cream felt card the word rows sit on.
+    var boardCard: some View {
+        ZStack {
+            NineSlice(name: "p-board", cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
+            boardView.padding(cardPad)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
     var boardView: some View {
         GeometryReader { geo in
-            let layout = BoardLayout(width: geo.size.width, rows: play.model.rows.map(\.count), cap: big ? 84 : (wide ? 40 : 52))
             ScrollView(.vertical, showsIndicators: false) {
                 Board(play: play, layout: layout)
                     .frame(width: geo.size.width, height: layout.height)
-                    .padding(.vertical, 6)
+                    .frame(minHeight: geo.size.height)            // centred when the card is taller than the rows
             }
         }
     }
@@ -147,20 +169,34 @@ struct PuzzleBody: View {
         return .ignored
     }
 
+    /// The card's two lines: the world, and the level with its stars (a daily or event level names itself).
+    func headerTitles() -> (String, String, Int?) {
+        if level >= 0, world >= 0 { return (Content.shared.worlds[world].name, S.level(level + 1), min(app.profile.rate[world][level], 3)) }
+        return (level == -1 ? S.daily : S.eventTitle, "", nil)
+    }
+
     func topBar(_ lv: Level) -> some View {
-        HStack {
-            RedHomeButton { app.home() }
+        let (title, sub, stars) = headerTitles()
+        return HStack(spacing: big ? 16 : 8) {
+            RedHomeButton(size: big ? 72 : 48) { app.home() }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-            VStack(spacing: 0) {
-                Text(lv.title).font(.system(.title3, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(lv.hint).font(.system(.footnote, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-            ButtonsBalance(count: app.profile.buttons)
-            PauseMenu()
+            LevelHeaderCard(title: title, sub: sub, stars: stars, big: big).frame(height: big ? 90 : 54).fixedSize(horizontal: !wide && !big, vertical: false)
+            if wide { clue(lv).frame(maxWidth: .infinity) } else { Spacer(minLength: 0) }
+            BalanceCard(count: app.profile.buttons, big: big).frame(height: big ? 72 : 44)
+            PauseMenu().foregroundStyle(Theme.cream)
         }
-        .foregroundStyle(Theme.cream)
+    }
+
+    /// The level's clue in big felt letters, with what it means underneath.
+    func clue(_ lv: Level) -> some View {
+        VStack(spacing: 0) {
+            Text(lv.title).font(.system(size: big ? 64 : 40, weight: .black, design: .rounded)).foregroundStyle(Theme.cream)
+                .shadow(color: Color(red: 0.05, green: 0.25, blue: 0.3).opacity(0.7), radius: 0, x: 0, y: big ? 4 : 2.5)
+                .feltShadow(big ? 0.8 : 0.5, strength: 0.6).lineLimit(1).minimumScaleFactor(0.5)
+            Text(lv.hint).font(.system(size: big ? 20 : 13, weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream.opacity(0.9))
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
 
     var message: some View {
@@ -185,40 +221,18 @@ struct PuzzleBody: View {
         }
     }
 
+    /// Hint, undo and check, as Kelly's felt cards with a count on the two that run out.
     var actions: some View {
-        HStack(spacing: 10) {
-            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints, art: "button-hint") { play.hint() }
-            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks, art: "button-check") { play.check() }
-            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil, art: "button-undo") { play.undo() }
-            ActionButton(title: S.erase, symbol: "delete.left.fill", badge: nil) { play.erase() }
+        let w: CGFloat = big ? 170 : min(104, (size.width - 40) / 3 / 1.08)
+        return HStack(spacing: big ? 16 : 8) {
+            ToolCard(title: S.hint, icon: "p-i-bulb", symbol: "lightbulb.fill", badge: app.profile.hints, width: w) { play.hint() }
+            ToolCard(title: S.undo, icon: "p-i-undo", symbol: "arrow.uturn.backward", badge: nil, width: w) { play.undo() }
+            ToolCard(title: S.check, icon: "p-i-check", symbol: "checkmark", badge: app.profile.checks, width: w) { play.check() }
         }
     }
 }
 
-struct ActionButton: View {
-    let title: String, symbol: String, badge: Int?
-    var art: String? = nil
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                if let art, PicCache.has(art) { Pic(art).frame(width: 40, height: 40) }      // Kelly's round felt button; the icon is in the art
-                else { Image(systemName: symbol).font(.system(size: 22, weight: .bold)) }
-                Text(title).font(.system(.caption, design: .rounded, weight: .heavy))
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 14).fill(art != nil && PicCache.has(art!) ? Color.clear : Theme.cream))
-            .overlay(alignment: .topTrailing) {
-                if let badge { Text("\(badge)").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                    .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Theme.stitch)).offset(x: 4, y: -4) }
-            }
-            .foregroundStyle(Theme.ink)
-        }
-        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
-    }
-}
-
-/// The board: yarn behind, tiles on top.
+/// The board: rope behind, tiles on top. The bonus word has its own tray under the board.
 struct Board: View {
     let play: PlayModel
     let layout: BoardLayout
@@ -226,30 +240,26 @@ struct Board: View {
     var body: some View {
         ZStack {
             ForEach(Array(play.model.links.enumerated()), id: \.offset) { _, k in
-                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k), rope: play.model.n <= 3)
+                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k), rope: true, ropeWidth: max(11, layout.tile * 0.3))
             }
             .allowsHitTesting(false)
-            ForEach(Array(play.model.rows.enumerated()), id: \.offset) { w, row in
+            ForEach(Array(play.model.rows.prefix(play.model.n).enumerated()), id: \.offset) { w, row in
                 ForEach(Array(row.enumerated()), id: \.offset) { i, _ in
                     TileView(play: play, cell: Cell(w, i), size: layout.tile)
                         .position(x: layout.x(w, i), y: layout.y(w))
                 }
             }
-            Label(S.bonusWord, systemImage: "star.fill")
-                .font(.system(.caption, design: .rounded, weight: .heavy)).foregroundStyle(Theme.gold)
-                .position(x: layout.width / 2, y: layout.y(play.model.n) - layout.tile / 2 - 12)
         }
     }
 
-    /// Matching letters in neighbouring rows are ALWAYS joined; the line is bolder once its letter is set.
+    /// Matching letters in neighbouring rows are ALWAYS joined; the rope runs from one square's middle to the other's, under the squares.
     func yarnPath(_ k: PurlCore.Link) -> Path {
-        let t = layout.tile
         var path = Path()
         if k.side {
-            let a = CGPoint(x: layout.x(k.w, k.i) + t / 2 - 2, y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j) - t / 2 + 2, y: layout.y(k.w))
+            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j), y: layout.y(k.w))
             path.move(to: a); path.addLine(to: b)
         } else {
-            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w) + t / 2), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1) - t / 2)
+            let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1))
             let mid = (a.y + b.y) / 2
             path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: mid), control2: CGPoint(x: b.x, y: mid))
         }
@@ -267,30 +277,33 @@ struct YarnPath: Shape {
 struct YarnThread: View {
     let path: Path, hue: Int, set: Bool
     var rope = false
+    var ropeWidth: CGFloat = 12
     @State private var pulled: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         let colour = Yarn.colour(hue), dash = Yarn.dash(hue)
         ZStack {
-            YarnPath(path: path).stroke(colour.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
             #if canImport(ImageIO)
-            if rope { RopeStroke(path: path, hue: hue, upTo: pulled ?? (set ? 1 : 0), width: 12) }
-            else { bold(colour, dash) }
+            if rope { RopeStroke(path: path, hue: hue, upTo: pulled ?? 1, width: ropeWidth).shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2) }
+            else { thin(colour, dash); bold(colour, dash) }
             #else
-            bold(colour, dash)
+            thin(colour, dash); bold(colour, dash)
             #endif
         }
         .onChange(of: set) { _, now in
             if !now { pulled = nil; return }
             if still { pulled = nil; return }
-            pulled = 0
+            pulled = 0.5                                              // the rope is pulled tight along itself
             withAnimation(.easeOut(duration: 0.4)) { pulled = 1 }
         }
     }
 }
 
 extension YarnThread {
+    func thin(_ colour: Color, _ dash: [CGFloat]) -> some View {
+        YarnPath(path: path).stroke(colour.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
+    }
     func bold(_ colour: Color, _ dash: [CGFloat]) -> some View {
         YarnPath(path: path).trim(from: 0, to: pulled ?? (set ? 1 : 0))
             .stroke(colour, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
@@ -321,25 +334,29 @@ struct TileView: View {
         let bad = p.state.bad.contains(r)
         let value = shut ? nil : p.value(cell.w, cell.i)
         let seed = cell.w < m.n && cell.w >= p.grown()
+        let hue = m.hue[r]
+        let tileH = size * 0.88
         Button { play.tap(cell) } label: {
             ZStack {
-                Pic(tileArt(locked: locked, shut: shut, selected: selected, bonus: cell.w == m.n)) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
-                        RoundedRectangle(cornerRadius: size * 0.22).inset(by: 3)
-                            .stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        if selected { RoundedRectangle(cornerRadius: size * 0.22).stroke(Theme.ink, lineWidth: 3) }
-                    }
+                Pic(tileArt(locked: locked, shut: shut, hue: hue ?? 0)) {
+                    RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
                 }
-                .frame(width: size, height: size)
+                .frame(width: size, height: tileH)
+                .feltShadow(size / 70, strength: 0.8)
+                if selected {
+                    RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: tileH * 1.1)
+                        .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: tileH * 1.1))
+                        .shadow(color: Ink.orange.opacity(0.55), radius: size * 0.1)
+                }
                 if shut { Image(systemName: seed ? "leaf.fill" : "snowflake").font(.system(size: size * 0.42)).foregroundStyle(Theme.cream) }
                 else if let value {
-                    Text(String(value)).font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink)
+                    Text(String(value)).font(.system(size: size * 0.52, weight: .heavy, design: .rounded))
+                        .foregroundStyle(letterColour(locked: locked, bad: bad)).shadow(color: .black.opacity(locked ? 0 : 0.35), radius: 0, y: 1)
                         .id(value).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
                 }
+                if hue != nil && !locked && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
                 if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
-                if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: -size * 0.28, y: -size * 0.28) }
-                if locked && !shut { Image(systemName: "lock.fill").font(.system(size: size * 0.18)).foregroundStyle(Theme.ink.opacity(0.5)).offset(x: size * 0.3, y: size * 0.3) }
+                if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
             }
             .frame(width: size, height: size)
             .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
@@ -360,12 +377,17 @@ struct TileView: View {
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
     }
 
-    /// Kelly's tile art: set letters on gold, the picked square on its own tile, the bonus row on the star tile, wrapped for shut ones.
-    func tileArt(locked: Bool, shut: Bool, selected: Bool, bonus: Bool) -> String {
+    /// Kelly's tiles: a set letter sits on cream felt, an empty square is a frame in its thread's colour, a shut one stays wrapped.
+    func tileArt(locked: Bool, shut: Bool, hue: Int) -> String {
         if shut { return "tile-wrapped" }
-        if selected { return "tile-selected" }
-        if locked { return "tile-gold" }
-        return bonus ? "tile-star" : "tile-normal"
+        if locked { return "p-t-cream" }
+        return "p-t-f\(hue % 8)"
+    }
+
+    /// Brown ink on cream felt; cream letters in the dark hole of an empty frame.
+    func letterColour(locked: Bool, bad: Bool) -> Color {
+        if bad { return Color(red: 1, green: 0.62, blue: 0.5) }
+        return locked ? Ink.brown : Theme.cream
     }
 
     func fill(locked: Bool, shut: Bool) -> Color { shut ? Theme.deepTeal : (locked ? Color(red: 0.93, green: 0.84, blue: 0.70) : Theme.cream) }
@@ -392,7 +414,7 @@ struct KeyCap: View {
     private var label: some View {
         Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
             .frame(maxWidth: .infinity, minHeight: 42)
-            .background(back)
+            .background(back.feltShadow(0.5, strength: 0.8))
             .foregroundStyle(off ? Theme.cream.opacity(0.8) : Theme.ink)
             .overlay { if spent { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
     }

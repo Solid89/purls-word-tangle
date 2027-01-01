@@ -77,6 +77,7 @@
     });
     c.innerHTML = h;
     c.querySelectorAll('.m-node:not(.lock):not(.fin)').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
+    c.querySelectorAll('.m-node.lock,.m-node.fin').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
     const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const el = c.querySelector(`[data-lv="${cur}"]`); if (el) sc.scrollTop = el.offsetTop - sc.clientHeight * 0.6; });
     // the secret-message level: a padlock with a countdown, the envelope once it opens
     const notes = s.notes || [], nxt = notes.findIndex((x) => !x), k = notes.filter((x) => x > 0).length, left = nxt < 0 ? null : Math.max(0, (k + 1) * PER_MSG - s.prog[w]);
