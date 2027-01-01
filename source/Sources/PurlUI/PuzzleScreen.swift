@@ -511,7 +511,7 @@ struct WinCard: View {
             if a?.rosette == true && !still { Burst().offset(y: -120) }                       // buttons burst out for a rosette
             StitchedCard(radius: 28) {
                 VStack(spacing: 14) {
-                    PurlPose(a?.rosette == true ? "surprised" : "happy", height: 96)
+                    PurlPose(.wave, height: 96)
                     Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
                     Pic("rope-knot").frame(width: 44, height: 44).accessibilityHidden(true)           // the thread tied off: the level is finished
                     HStack(spacing: 6) {

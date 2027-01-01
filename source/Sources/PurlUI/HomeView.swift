@@ -129,11 +129,10 @@ struct HomeView: View {
     var floor: some View {
         ZStack {
             Pic("home-room", stretch: true) { RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.72, green: 0.48, blue: 0.28)) }
-            if PicCache.has("purl-rug") {
+            if PicCache.has("h-cat") {
                 HStack(alignment: .bottom) {
                     Pic("shelf-unit").frame(width: 78).padding(.trailing, 6)
-                    if PicCache.has("pose-basket") { PurlPose("basket", height: 150).frame(maxWidth: 240) }
-                    else { Pic("purl-rug").frame(maxWidth: 240) }
+                    PurlPose(.wave, height: 150).frame(maxWidth: 240)
                     Pic("pouf-yellow").frame(width: 70).padding(.leading, 4)
                 }
                 .padding(.horizontal, 12).padding(.top, 70).padding(.bottom, 12)

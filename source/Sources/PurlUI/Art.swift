@@ -6,7 +6,7 @@ import SwiftUI
 enum Art {
     static let doorWorlds = "hub-door-worlds"
     static let doorMessages = "hub-door-messages"
-    static let purl = "purl-sit"
+    static let purl = "h-cat"
     static let logo = "title-plaque"
 }
 
@@ -22,38 +22,17 @@ struct ArtImage<Fallback: View>: View {
     }
 }
 
-/// A stand-in Purl: a round yarn ball with ears and a face. Replaced by the art when it is in the catalog.
+/// Purl, the orange felt cat, waving. `cheer` makes the cat hop.
 struct PurlStandIn: View {
     var cheer = false
     @State private var up = false
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
-        if cheer && PicCache.has("purl-cheer") {
-            Pic("purl-cheer").frame(width: 150, height: 136)
-                .offset(y: !still && up ? -10 : 0)
-                .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true)) { up = true } }
-                .accessibilityHidden(true)
-        } else { drawn }
+        Pic("h-cat").frame(width: 132, height: 136)
+            .offset(y: !still && cheer && up ? -10 : 0)
+            .onAppear { guard cheer, !still else { return }; withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true)) { up = true } }
+            .accessibilityHidden(true)
     }
-    var drawn: some View {
-        ZStack {
-            HStack(spacing: 46) { ear; ear }.offset(y: -34)
-            Circle().fill(Theme.wool)
-            Circle().stroke(Theme.stitch.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [4, 4])).padding(8)
-            HStack(spacing: 26) { eye; eye }.offset(y: -4)
-            Capsule().fill(Theme.ink).frame(width: 18, height: 4).offset(y: 20)
-        }
-        .frame(width: 112, height: 112)
-        .scaleEffect(x: 1, y: !still && !cheer && up ? 1.035 : 1, anchor: .bottom)     // idle: slow breathing
-        .offset(y: !still && cheer && up ? -12 : 0)                                    // cheer: little hops
-        .onAppear {
-            guard !still else { return }
-            withAnimation(cheer ? .easeInOut(duration: 0.35).repeatForever(autoreverses: true) : .easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { up = true }
-        }
-        .accessibilityHidden(true)
-    }
-    var ear: some View { Triangle().fill(Theme.wool).frame(width: 28, height: 28) }
-    var eye: some View { Circle().fill(Theme.ink).frame(width: 12, height: 12) }
 }
 
 struct Triangle: Shape {

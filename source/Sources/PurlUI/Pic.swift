@@ -136,15 +136,15 @@ extension View {
     }
 }
 
-/// Purl in one of her poses (neutral, wave, think, happy, sad, surprised, yarn, basket, window, scarf). Falls back to the
-/// drawn stand-in if the art is missing. Poses are still pictures; nothing is baked into them.
+/// The new Purl. Only two pictures of the orange cat exist so far: waving, and peeking over an edge. Every moment uses one of them
+/// until Kelly's other poses arrive (the red yarn-ball Purl is retired and must not come back).
 struct PurlPose: View {
-    let pose: String
+    enum Look { case wave, peek }
+    let look: Look
     var height: CGFloat = 100
-    init(_ pose: String, height: CGFloat = 100) { self.pose = pose; self.height = height }
+    init(_ look: Look, height: CGFloat = 100) { self.look = look; self.height = height }
     var body: some View {
-        Pic("pose-" + pose) { PurlStandIn().scaleEffect(height / 130) }
-            .frame(height: height).accessibilityHidden(true)
+        Pic(look == .wave ? "h-cat" : "p-tu-cat").frame(height: height).accessibilityHidden(true)
     }
 }
 
@@ -158,7 +158,7 @@ struct OutOfCard: View {
             Color.black.opacity(0.45).ignoresSafeArea().onTapGesture(perform: close)
             StitchedCard(radius: 24) {
                 VStack(spacing: 10) {
-                    PurlPose(hint ? "sad" : "think", height: 96)
+                    PurlPose(.peek, height: 96)
                     Text(hint ? S.outOfHints : S.outOfChecks).font(.system(.title3, design: .rounded, weight: .heavy))
                     Text(S.outBody).font(.system(.subheadline, design: .rounded)).multilineTextAlignment(.center)
                     HStack(spacing: 12) {

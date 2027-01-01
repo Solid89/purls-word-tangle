@@ -31,7 +31,7 @@
         <button id="fWorlds" class="f-door" type="button"><img src="img/f-door-w.webp" alt="" draggable="false"><b>Worlds</b><small>Join the yarn, find the word</small></button>
         <button id="fMsgs" class="f-door" type="button"><img src="img/f-door-m.webp" alt="" draggable="false"><b>Secret Messages</b><small>Crack the icon key</small></button>
       </div>
-      <img class="f-hubpurl" src="img/f-purl.webp" alt="" draggable="false">
+      <img class="f-hubpurl" src="img/h-cat.webp" alt="" draggable="false">
       <div class="f-bar">
         <button id="fMap" type="button"><img src="img/f-pin.webp" alt=""><span>Map</span></button>
         <button id="fHome" type="button"><img src="img/f-home.webp" alt=""><span>Home</span></button>

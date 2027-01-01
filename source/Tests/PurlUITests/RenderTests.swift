@@ -73,7 +73,7 @@ final class RenderTests: XCTestCase {
         a.update { p in p.streak = 4; p.best = 6; p.ladderDay = 3; p.ladderClaimed = true; p.buttons = 300 }
         let size = CGSize(width: 393, height: 852)
         try render("outof", ZStack { Color.gray; OutOfCard(hint: true, more: {}, close: {}) }.environment(a), size: size)
-        try render("poses", HStack { PurlPose("happy"); PurlPose("surprised"); PurlPose("basket"); PurlPose("scarf") }.padding().background(Color.gray).environment(a), size: CGSize(width: 393, height: 180))
+        try render("poses", HStack { PurlPose(.wave); PurlPose(.peek) }.padding().background(Color.gray).environment(a), size: CGSize(width: 393, height: 180))
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
     }
