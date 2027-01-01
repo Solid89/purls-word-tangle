@@ -50,7 +50,9 @@ final class PlayModel {
     // MARK: movement — what is moving, in clock times, so the next letter never cuts a dance short
     struct Flight: Identifiable { let id = UUID(); let from: Cell, to: Cell; let at: Date; let letter: Character }
     private(set) var arrivedAt: Date?
-    private(set) var lands: [Cell: Date] = [:], words: [Int: Date] = [:], pales: [Cell: Date] = [:]
+    private(set) var lands: [Cell: Date] = [:]
+    private(set) var words: [Int: Date] = [:]
+    private(set) var pales: [Cell: Date] = [:]
     private(set) var dyes: [Int: (at: Date, back: Bool)] = [:]
     private(set) var flights: [Flight] = []
     private(set) var busy = false                    // true while anything moves: the screen redraws every frame only then
