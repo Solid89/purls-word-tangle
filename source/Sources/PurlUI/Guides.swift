@@ -50,29 +50,12 @@ struct TutorialPage: View {
     }
 
     private func card(_ k: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            Text(title).font(.system(size: 100 * k, weight: .heavy, design: .rounded)).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        FeltCard(title: title, go: go, k: k, action: { close(then: done) }) {
             VStack(alignment: .leading, spacing: 26 * k) {
                 ForEach(0..<lines.count, id: \.self) { i in line(i, k) }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 40 * k)
-            button(k).padding(.top, 50 * k)
         }
-        .foregroundStyle(Ink.brown)
-        .padding(.horizontal, 88 * k).padding(.top, 215 * k).padding(.bottom, 160 * k)
-        .background { NineSlice(name: "p-tu-card", cap: 80, scale: 1 / (1.545 * k)).feltShadow(1.4) }
-        .overlay(alignment: .top) { purl(k) }
-    }
-
-    private func purl(_ k: CGFloat) -> some View {
-        ZStack {
-            Pic("p-tu-cat").frame(width: 376 * k, height: 352 * k).feltShadow(0.9).offset(x: -22 * k)
-            Pic("p-tu-tag")                    // her name never changes, so the tag is Kelly's picture as drawn
-            .frame(width: 312 * k, height: 194 * k).feltShadow(0.9).offset(x: 311 * k, y: -17 * k)
-        }
-        .offset(y: -162 * k)
-        .accessibilityHidden(true)
     }
 
     private func line(_ i: Int, _ k: CGFloat) -> some View {
@@ -82,16 +65,81 @@ struct TutorialPage: View {
         }
         .accessibilityElement(children: .combine)
     }
+}
 
-    private func button(_ k: CGFloat) -> some View {
-        Button { close(then: done) } label: {
-            Pic("p-tu-btn", stretch: true) { Capsule().fill(Theme.stitch) }.aspectRatio(907.0 / 159.0, contentMode: .fit)
-                .overlay {
-                    Text(go).font(.system(size: 80 * k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                        .shadow(color: Color(red: 0.43, green: 0.08, blue: 0.02).opacity(0.6), radius: 1, x: 0, y: 1)
-                }
+/// Kelly's felt card with Purl on its top edge, her name tag and the red felt button. The tutorials, the goals and the finished-puzzle
+/// card are all this one. `k` is the points for one pixel of the mockup (`TutorialPage.unit`).
+struct FeltCard<Inside: View>: View {
+    let title: String, go: String
+    let k: CGFloat
+    var waving = false                  // the sitting cat with one paw up, for a finished puzzle
+    let action: () -> Void
+    @ViewBuilder var inside: Inside
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(title).font(.system(size: 100 * k, weight: .heavy, design: .rounded)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            inside
+            Button(action: action) {
+                Pic("p-tu-btn", stretch: true) { Capsule().fill(Theme.stitch) }.aspectRatio(907.0 / 159.0, contentMode: .fit)
+                    .overlay {
+                        Text(go).font(.system(size: 80 * k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                            .shadow(color: Color(red: 0.43, green: 0.08, blue: 0.02).opacity(0.6), radius: 1, x: 0, y: 1)
+                    }
+            }
+            .buttonStyle(SquashStyle()).feltShadow(1).padding(.top, 50 * k)
         }
-        .buttonStyle(SquashStyle()).feltShadow(1)
+        .foregroundStyle(Ink.brown)
+        .padding(.horizontal, 88 * k).padding(.top, 215 * k).padding(.bottom, 160 * k)
+        .background { NineSlice(name: "p-tu-card", cap: 80, scale: 1 / (1.545 * k)).feltShadow(1.4) }
+        .overlay(alignment: .top) {
+            ZStack {
+                Pic(waving ? "h-cat" : "p-tu-cat").frame(width: 376 * k, height: 352 * k).feltShadow(0.9).offset(x: -22 * k)
+                Pic("p-tu-tag").frame(width: 312 * k, height: 194 * k).feltShadow(0.9).offset(x: 311 * k, y: -17 * k)     // her name never changes, so the tag is Kelly's picture as drawn
+            }
+            .offset(y: -162 * k).accessibilityHidden(true)
+        }
+    }
+}
+
+/// A finished puzzle: the felt card comes up from the bottom edge over the board, with Purl waving.
+struct FinishedCard<Inside: View>: View {
+    let title: String, go: String
+    var settled = false                 // pictures for the tests start with the card already up
+    let action: () -> Void
+    @ViewBuilder var inside: (CGFloat) -> Inside
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        GeometryReader { geo in
+            let k = TutorialPage.unit(geo.size), shown = up || settled
+            FeltCard(title: title, go: go, k: k, waving: true, action: action) { inside(k) }
+                .frame(width: min(1540 * k, geo.size.width - 24 * k))
+                .offset(y: shown ? 72 * k : geo.size.height)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .contentShape(Rectangle())
+        .onAppear { withAnimation(still ? nil : .spring(response: 0.5, dampingFraction: 0.78)) { up = true } }
+        .accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
+    }
+}
+
+/// The row of rewards on a finished card: the buttons earned, and what comes next.
+struct Earnings: View {
+    let buttons: Int, note: String, k: CGFloat
+    var body: some View {
+        HStack(spacing: 50 * k) {
+            HStack(spacing: 20 * k) {
+                Pic("p-coin").frame(width: 132 * k, height: 132 * k).feltShadow(0.6)
+                Text("+\(buttons)").font(.system(size: 72 * k, weight: .heavy, design: .rounded))
+            }
+            .accessibilityElement(children: .ignore).accessibilityLabel(S.earned(buttons))
+            if !note.isEmpty { Text(note).font(.system(size: 56 * k, weight: .bold, design: .rounded)).fixedSize(horizontal: false, vertical: true) }
+        }
+        .padding(.top, 36 * k)
     }
 }
 
@@ -103,7 +151,7 @@ struct GoalsCard: View {
     let close: () -> Void
     var body: some View {
         let day = DayClock.dayNumber(), done = profile.goalsDone(on: day)
-        TutorialPage(title: S.goalsTitle, lines: [S.goalDaily, S.goalLevels(profile.goals(on: day).levels), S.goalEarly], go: done[0] ? S.goalsClose : S.goalsGo,
+        TutorialPage(title: S.goalsTitle, lines: [S.goalDaily, S.goalLevels, S.goalEarly], go: done[0] ? S.goalsClose : S.goalsGo,
                      checked: done, dismiss: close, settled: settled, done: done[0] ? close : daily)
     }
 }

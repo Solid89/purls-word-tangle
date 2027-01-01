@@ -288,21 +288,15 @@ struct SecretBody: View {
     }
 
     var win: some View {
-        ZStack {
-            Color.black.opacity(0.45).ignoresSafeArea()
-            StitchedCard(radius: 28) {
-                VStack(spacing: 14) {
-                    Text(S.msgDone).font(.system(.title, design: .rounded, weight: .heavy))
-                    Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(.title3, design: .serif)).multilineTextAlignment(.center)
-                    if let d = model.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
-                    else { HStack(spacing: 6) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 34) } }
-                        .accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone)) }
-                    if let a = model.award { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
-                    Button(S.toPath) { app.back() }.buttonStyle(.borderedProminent)
-                }
-                .foregroundStyle(Theme.ink)
+        FinishedCard(title: S.msgDone, go: model.dailyAward != nil ? S.goalDone : S.toPath, action: { app.back() }) { k in
+            Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(size: 62 * k, weight: .semibold, design: .rounded)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 24 * k)
+            if let d = model.dailyAward { Earnings(buttons: d.buttons, note: S.streak(d.streak), k: k) }
+            else {
+                HStack(spacing: 20 * k) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 130 * k) } }
+                    .padding(.top, 20 * k).accessibilityElement(children: .ignore).accessibilityLabel(S.starsOf(model.award?.stars ?? model.puzzle.shone))
+                if let a = model.award { Earnings(buttons: a.buttons, note: "", k: k) }
             }
-            .padding(32)
         }
     }
 }

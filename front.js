@@ -60,10 +60,14 @@
   const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
   // straight onto the board: no old path page and no rolling cloth in between
   const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, go: null, turned: game.sides(s), open: game.opened(s) }); game.start(); } catch (e) { console.error(e); } show(null); };
+  // the clipboard's Daily Puzzle button: straight onto today's board
+  let straight = false;
+  const daily = () => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); straight = true; game.openDaily(); } catch (e) { console.error(e); } show(null); };
   // the win card's button: the next level at once. The end of a world, or a star level, goes back to the level page.
   const oldNext = game.next.bind(game);
   game.next = () => {
-    const s = game.g(); if (s.dp) return oldNext();
+    const s = game.g(); if (s.dp && !straight) return oldNext();
+    if (s.dp) { straight = false; game.up({ ...game.leave(s), go: null, screen: 'map', turned: game.sides(s), open: game.opened(s) }); return show('map'); }   // from the clipboard, and back to the level page
     const w = s.w, lv = s.lv + 1;
     if (s.lv === 9 && w < 6 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the tenth level opens the next world
     if (s.lv < 19 && game.can(s, w, lv)) return startLevel(w, lv);
@@ -101,16 +105,16 @@
   }
   $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = to('map');
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
-  $('mDaily').onclick = to('daily'); $('mGoals').onclick = () => sheet();
+  $('mDaily').onclick = () => { straight = false; to('daily')(); }; $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
   const art = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
-  function goals() { const s = game.g(), g = game.today(s); return [{ done: g.daily || s.sday === g.n, t: 'Solve the daily puzzle to earn 1 hint' }, { done: g.lv > 2, t: `Finish 3 levels to earn 1 check (${g.lv} of 3)` }, { done: g.early, t: 'Solve a bonus word early to earn 1 hint' }]; }
+  function goals() { const s = game.g(), g = game.today(s); return [{ done: g.daily || s.sday === g.n, t: 'Solve the daily puzzle to earn 1 hint' }, { done: g.lv > 2, t: 'Finish 3 levels' }, { done: g.early, t: 'Solve a bonus word early to earn 1 hint' }]; }
   const gs = document.createElement('div'); gs.className = 'tut'; gs.setAttribute('role', 'dialog'); gs.setAttribute('aria-modal', 'true'); gs.setAttribute('aria-label', 'Today’s goals'); $('fMap').appendChild(gs);
   function sheet() {
     const all = goals(), play = !all[0].done;
-    gs.innerHTML = `<div class="tc"><img class="tk" src="${art('tu-cat')}" alt=""><img class="tt" src="${art('tu-tag')}" alt="Purl"><h2>Today’s goals</h2><ol>${all.map((g, i) => `<li><img src="${g.done ? 'img/m-chk.webp' : art('tu-n' + (i + 1))}" alt="${g.done ? 'Done' : ''}"><span>${g.t}</span></li>`).join('')}</ol><button class="t-go" type="button">${play ? 'Go to the daily puzzle' : 'Keep playing'}</button></div>`;
+    gs.innerHTML = `<div class="tc"><img class="tk" src="${art('tu-cat')}" alt=""><img class="tt" src="${art('tu-tag')}" alt="Purl"><h2>Today’s goals</h2><ol>${all.map((g, i) => `<li><img src="${g.done ? 'img/m-chk.webp' : art('tu-n' + (i + 1))}" alt="${g.done ? 'Done' : ''}"><span>${g.t}</span></li>`).join('')}</ol><button class="t-go" type="button">${play ? 'Daily Puzzle' : 'Keep playing'}</button></div>`;
     const shut = (then) => { if (gs.classList.contains('off')) return; gs.classList.add('off'); setTimeout(() => { gs.classList.remove('on', 'off'); if (then) then(); }, 250); };
-    gs.onclick = (e) => { if (e.target === gs) shut(); }; gs.querySelector('.t-go').onclick = () => shut(play ? to('daily') : null); gs.classList.add('on');
+    gs.onclick = (e) => { if (e.target === gs) shut(); }; gs.querySelector('.t-go').onclick = () => shut(play ? daily : null); gs.classList.add('on');
   }
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];

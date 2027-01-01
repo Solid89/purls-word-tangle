@@ -188,8 +188,8 @@
 "tip.6.4" = "Lift off";
 "goals.title" = "Today's goals";
 "goals.daily" = "Solve the daily puzzle to earn 1 hint";
-"goals.levels" = "Finish 3 levels to earn 1 check";
+"goals.levels" = "Finish 3 levels";
 "goals.early" = "Solve a bonus word early to earn 1 hint";
-"goals.go" = "Go to the daily puzzle";
+"goals.go" = "Daily Puzzle";
 "goals.close" = "Keep playing";
 "goals.done" = "Done";

@@ -1,5 +1,6 @@
 #if canImport(SwiftUI) && canImport(ImageIO)
 import SwiftUI
+import PurlCore
 import ImageIO
 
 /// Kelly's twisted-yarn rope art (eight colours), drawn along a path. Used for the bold thread when a level

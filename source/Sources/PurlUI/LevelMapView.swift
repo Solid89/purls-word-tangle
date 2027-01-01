@@ -89,7 +89,7 @@ struct LevelMapView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .overlay { if goalsOpen { GoalsCard(profile: app.profile, daily: { goalsOpen = false; app.go(.daily) }, close: { goalsOpen = false }) } }
+        .overlay { if goalsOpen { GoalsCard(profile: app.profile, daily: { goalsOpen = false; app.go(app.dailyRoute) }, close: { goalsOpen = false }) } }
         .ignoresSafeArea()      // the reader then spans the whole screen, and its insets say where the safe area is
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)

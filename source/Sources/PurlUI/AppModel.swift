@@ -90,6 +90,8 @@ public final class AppModel {
     }
 
     public func go(_ r: Route) { path.append(r) }
+    /// Today's puzzle itself, a Worlds puzzle or a secret message: what Play and the clipboard's Daily Puzzle button open.
+    var dailyRoute: Route { MessageDailyPlan(day: DayClock.dayNumber(), profile: profile) == nil ? .dailyPlay : .dailySecret }
     public func back() { if !path.isEmpty { path.removeLast() } }
     public func home() { path.removeAll() }
 

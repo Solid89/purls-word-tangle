@@ -50,7 +50,7 @@ struct DailyView: View {
                         streakBadges(done: done)
                         Text(S.streak(app.profile.streak)).font(.system(.subheadline, design: .rounded, weight: .bold))
                     }
-                    if !done { Button(S.dailyPlay) { app.go(secret == nil ? .dailyPlay : .dailySecret) }.buttonStyle(.borderedProminent).controlSize(.regular) }
+                    if !done { Button(S.dailyPlay) { app.go(app.dailyRoute) }.buttonStyle(.borderedProminent).controlSize(.regular) }
                 }
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 30).padding(.top, 58).padding(.bottom, 20)

@@ -111,9 +111,9 @@ enum S {
     }
     static var goalsTitle: String { t("goals.title", "Today's goals") }
     static var goalDaily: String { t("goals.daily", "Solve the daily puzzle to earn 1 hint") }
-    static func goalLevels(_ n: Int) -> String { t("goals.levels", "Finish 3 levels to earn 1 check") + " (\(n)/\(DayGoals.levelsNeeded))" }
+    static var goalLevels: String { t("goals.levels", "Finish 3 levels") }
     static var goalEarly: String { t("goals.early", "Solve a bonus word early to earn 1 hint") }
-    static var goalsGo: String { t("goals.go", "Go to the daily puzzle") }
+    static var goalsGo: String { t("goals.go", "Daily Puzzle") }
     static var goalsClose: String { t("goals.close", "Keep playing") }
     static var goalDone: String { t("goals.done", "Done") }
     static var objectives: String { t("objectives.title", "Goals") }

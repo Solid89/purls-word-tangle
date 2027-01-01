@@ -448,57 +448,49 @@ struct Keyboard: View {
     }
 }
 
-/// The level-complete card: solid felt, never a pale wash over the board.
+/// The card after a finished puzzle (a level, the daily or an event level): the same felt as the goals and the tutorials.
 struct WinCard: View {
     @Environment(AppModel.self) private var app
     let play: PlayModel
     let world: Int, level: Int
+    var settled = false
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var shown = 0
 
     var body: some View {
-        let a = play.session.award
-        let stars = play.session.puzzle.state.stars
+        let a = play.session.award, daily = play.session.dailyAward, event = play.session.eventAward
+        let stars = a?.stars ?? play.session.puzzle.state.stars
+        let next = play.session.nextLevel(profile: app.profile)
         ZStack {
-            Color.black.opacity(0.45).ignoresSafeArea()
-            if a?.rosette == true && !still { Burst().offset(y: -120) }                       // buttons burst out for a rosette
-            StitchedCard(radius: 28) {
-                VStack(spacing: 14) {
-                    PurlPose(.wave, height: 96)
-                    Text(S.levelDone).font(.system(.title, design: .rounded, weight: .heavy))
-                    Pic("rope-knot").frame(width: 44, height: 44).accessibilityHidden(true)           // the thread tied off: the level is finished
-                    HStack(spacing: 6) {
-                        ForEach(0..<3, id: \.self) { i in
-                            let on = i < (a?.stars ?? stars)
-                            StarPic(on: on, size: 40)
-                                .scaleEffect(still || i < shown ? 1 : 0.01)
-                        }
-                    }
-                    .sensoryFeedback(.success, trigger: shown) { _, n in n == 3 }
-                    .accessibilityLabel(S.starsOf(min(a?.stars ?? stars, 3)))
-                    if let a { Text(S.earned(a.buttons)).font(.system(.title3, design: .rounded, weight: .bold)) }
-                    if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.stitch) }
-                    if let c = a?.collectible { Text(S.foundIt + " " + Content.shared.collectibles[c].name).font(.system(.headline, design: .rounded, weight: .bold)) }
-                    if a?.finishedWorld == true { Text(S.worldDone).font(.system(.headline, design: .rounded, weight: .heavy)) }
-                    if let e = play.session.eventAward {
-                        Text(S.earned(e.buttons)).font(.system(.title3, design: .rounded, weight: .bold))
-                        if let c = e.collectible { Text(S.eventComplete + " " + S.foundIt + " " + Content.shared.collectibles[c].name).font(.system(.headline, design: .rounded, weight: .heavy)).multilineTextAlignment(.center) }
-                        else { Text(S.eventLevels(e.done)).font(.system(.subheadline, design: .rounded)) }
-                    }
-                    if let d = play.session.dailyAward { Text(S.dailyEarned(d.buttons, d.streak)).font(.system(.title3, design: .rounded, weight: .bold)) }
-                    if let next = play.session.nextLevel(profile: app.profile) {
-                        Button(S.next) { app.back(); app.go(.play(world, next)) }.buttonStyle(.borderedProminent)
-                    }
-                    Button(S.toPath) { app.back() }.buttonStyle(.bordered)
+            if a?.rosette == true && !still && !settled { Burst().offset(y: -120) }                       // buttons burst out for a rosette
+            FinishedCard(title: play.model.level.hint, go: next != nil ? S.next : (daily != nil ? S.goalDone : S.toPath), settled: settled,
+                         action: { app.back(); if let next { app.go(.play(world, next)) } }) { k in
+                if a != nil {
+                    HStack(spacing: 24 * k) { ForEach(0..<3, id: \.self) { i in StarPic(on: i < stars, size: (i == 1 ? 180 : 145) * k).scaleEffect(still || settled || i < shown ? 1 : 0.01) } }
+                        .padding(.top, 20 * k)
+                        .sensoryFeedback(.success, trigger: shown) { _, n in n == 3 }
+                        .accessibilityElement(children: .ignore).accessibilityLabel(S.starsOf(min(stars, 3)))
                 }
-                .foregroundStyle(Theme.ink).padding(.horizontal, 12)
+                if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(size: 60 * k, weight: .heavy, design: .rounded)).padding(.top, 16 * k) }
+                Earnings(buttons: a?.buttons ?? daily?.buttons ?? event?.buttons ?? 0, note: note(a, daily, event), k: k)
+                if next != nil {
+                    Button(S.toPath) { app.back() }.buttonStyle(.plain).font(.system(size: 54 * k, weight: .bold, design: .rounded)).underline().frame(minHeight: 44)
+                }
             }
-            .padding(36)
         }
         .task {
             if still { shown = 3; return }
             for i in 1...3 { try? await Task.sleep(nanoseconds: 220_000_000); withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { shown = i } }
         }
+    }
+
+    /// What else the puzzle brought: something found, the run of days, or how far the event is.
+    private func note(_ a: LevelAward?, _ d: DailyAward?, _ e: EventAward?) -> String {
+        func found(_ c: Int) -> String { S.foundIt + " " + Content.shared.collectibles[c].name }
+        if let d { return d.collectibles.first.map(found) ?? S.streak(d.streak) }
+        if let e { return e.collectible.map { S.eventComplete + " " + found($0) } ?? S.eventLevels(e.done) }
+        if let c = a?.collectible { return found(c) }
+        return a?.finishedWorld == true ? S.worldDone : ""
     }
 }
 #endif
