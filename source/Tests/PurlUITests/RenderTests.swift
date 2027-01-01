@@ -53,6 +53,14 @@ final class RenderTests: XCTestCase {
         }
     }
 
+    /// The main level page (the page Play opens) at iPhone, iPad upright and iPad on its side, with a mid-game save.
+    func testLevelPageRenders() throws {
+        let a = AppModel(store: nil)
+        a.update { p in p.prog[0] = 7; p.rate[0] = (0..<22).map { $0 < 7 ? 3 : 0 }; p.buttons = 120 }
+        let sizes: [(String, CGSize)] = [("iphone", CGSize(width: 393, height: 852)), ("ipad", CGSize(width: 820, height: 1180)), ("ipad-land", CGSize(width: 1180, height: 820))]
+        for (n, sz) in sizes { try render("levels-\(n)", LevelMapView(flat: true).environment(a), size: sz) }
+    }
+
     /// The Daily screen (done and not done) and Settings, to look at the new art.
     func testTitleDailyAndSettingsRender() throws {
         let a = AppModel(store: nil)

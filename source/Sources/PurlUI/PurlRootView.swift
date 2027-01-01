@@ -12,7 +12,7 @@ public struct PurlRootView: View {
     public var body: some View {
         @Bindable var app = model
         NavigationStack(path: $app.path) {
-            HubView()
+            LevelMapView()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .worlds: WorldsView()
