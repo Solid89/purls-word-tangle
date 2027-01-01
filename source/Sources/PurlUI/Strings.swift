@@ -9,9 +9,6 @@ enum S {
     }
     static var loading: String { t("loading", "Loading...") }
     static var title: String { t("title", "Purl's Word Tangle") }
-    static var titleA: String { t("title-a", "Purl's") }
-    static var titleB: String { t("title-b", "WORD") }
-    static var titleC: String { t("title-c", "TANGLE") }
     static var worlds: String { t("hub.worlds", "Worlds") }
     static var messages: String { t("hub.messages", "Secret Messages") }
     static var map: String { t("hub.map", "Map") }

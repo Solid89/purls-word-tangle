@@ -1,18 +1,15 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// The plain teal knit behind the intro screens: ONE picture, centre-cropped to the screen. It is never tiled and never stretched,
-/// and the stitch size is fixed (the same points-per-pixel on every device). A bigger original can replace `n-knit.png` later;
-/// only `pointsPerPixel` needs to change to keep the stitches the same size.
+/// The knit behind the intro screens: Kelly's whole picture (the upper part is the backdrop, the ribbed band is the floor), scaled to
+/// cover the screen and centre-cropped. Never tiled and never stretched.
 struct KnitBackground: View {
-    /// Points per picture pixel. Fine stitches like the mockup. On screens bigger than the picture at this size (iPad) it grows just enough to cover, until the larger original arrives.
-    static let pointsPerPixel: CGFloat = 0.5
     var body: some View {
         GeometryReader { geo in
             #if canImport(ImageIO)
-            if let cg = PicCache.image("n-knit") {
+            if let cg = PicCache.image("h-knit") {
                 let iw = CGFloat(cg.width), ih = CGFloat(cg.height)
-                let s = max(Self.pointsPerPixel, geo.size.width / iw, geo.size.height / ih)   // grow only if the screen is still bigger
+                let s = max(geo.size.width / iw, geo.size.height / ih)
                 Image(decorative: cg, scale: 1).resizable().interpolation(.high)
                     .frame(width: iw * s, height: ih * s)
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
@@ -58,7 +55,7 @@ extension IntroLayout {
         Piece("h-fl4", .left, 0.13, 0.56, 0.09), Piece("h-fl5", .right, 0.09, 0.58, 0.085), Piece("h-fl6", .right, 0.08, 0.95, 0.09),
         Piece("h-fl7", .left, 0.08, 0.96, 0.08), Piece("h-heart-o2", .right, 0.13, 0.755, 0.10, tilt: -6),
     ]
-    /// The centre column: the felt placard (drawn separately, with live lettering), the rug, Purl and the WORD tiles.
+    /// The centre column: the rug, Purl and the WORD tiles (the placard with Kelly's title art is drawn just before them).
     static let columnPieces: [Piece] = [
         Piece("h-rug", .stage, 0.5, 0.585, 0.98), Piece("h-cat", .stage, 0.47, 0.46, 0.60), Piece("h-tiles", .stage, 0.5, 0.685, 0.93),
     ]
@@ -74,47 +71,12 @@ extension IntroLayout {
     }
     /// Height / width of each picture (from the files), so they are never squashed.
     static let aspects: [String: CGFloat] = [
-        "h-plate": 470.0 / 648, "h-cat": 646.0 / 624, "h-rug": 299.0 / 683, "h-tiles": 315.0 / 675,
+        "h-plate": 453.0 / 631, "h-cat": 646.0 / 624, "h-rug": 299.0 / 683, "h-tiles": 315.0 / 675,
         "h-ball-coral": 288.0 / 181, "h-ball-mustard": 218.0 / 137, "h-ball-teal": 312.0 / 167, "h-ball-orange": 131.0 / 152,
         "h-leaf": 66.0 / 67, "h-heart-c1": 50.0 / 52, "h-heart-c2": 62.0 / 66, "h-heart-o1": 62.0 / 63, "h-heart-o2": 55.0 / 58,
         "h-fl1": 37.0 / 38, "h-fl2": 44.0 / 45, "h-fl3": 48.0 / 50, "h-fl4": 44.0 / 45, "h-fl5": 42.0 / 42, "h-fl6": 44.0 / 45, "h-fl7": 39.0 / 40,
         "h-tray": 84.0 / 655, "h-yarn": 124.0 / 181,
     ]
-}
-
-/// Kelly's blank felt placard with the title as LIVE text on it (so it can change and be translated), plus her leaf, yarn ball and
-/// swirl laid back where they were on her art.
-struct PlacardView: View {
-    let width: CGFloat
-    var body: some View {
-        let pw = width, ph = width * 470.0 / 648
-        let ink = Color(red: 0.106, green: 0.522, blue: 0.49)
-        ZStack(alignment: .topLeading) {
-            Pic("h-plate", stretch: true).frame(width: pw, height: ph)
-            Pic("h-deco-leaf").frame(width: pw * 0.145, height: pw * 0.145 * 118 / 94).offset(x: pw * 0.069, y: ph * 0.577)
-            Pic("h-deco-ball").frame(width: pw * 0.164, height: pw * 0.164 * 99 / 106).offset(x: pw * 0.74, y: ph * 0.245)
-            Pic("h-deco-swirl").frame(width: pw * 0.614, height: pw * 0.614 * 141 / 398).offset(x: pw * 0.279, y: ph * 0.634)
-            Group {
-                Text(S.titleA).font(.system(size: pw * 0.185, weight: .heavy, design: .rounded)).italic().foregroundStyle(ink)
-                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.62, height: pw * 0.185).rotationEffect(.degrees(-3))
-                    .offset(x: pw * 0.17, y: pw * 0.105)
-                HStack(spacing: 0) {
-                    ForEach(Array(S.titleB.enumerated()), id: \.offset) { i, ch in
-                        if i > 0 { Spacer(minLength: 0) }
-                        Text(String(ch)).foregroundStyle([Color(red: 0.878, green: 0.392, blue: 0.118), Color(red: 0.898, green: 0.631, blue: 0.125),
-                                                           Color(red: 0.933, green: 0.478, blue: 0.424), Color(red: 0.094, green: 0.541, blue: 0.502)][i % 4])
-                    }
-                }
-                .font(.system(size: pw * 0.215, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).frame(width: pw * 0.72, height: pw * 0.25)
-                .offset(x: pw * 0.13, y: pw * 0.295)
-                Text(S.titleC).font(.system(size: pw * 0.125, weight: .heavy, design: .rounded)).tracking(pw * 0.006).foregroundStyle(ink)
-                    .minimumScaleFactor(0.5).lineLimit(1).frame(width: pw * 0.44, height: pw * 0.125).offset(x: pw * 0.25, y: pw * 0.52)
-            }
-            .shadow(color: Color(red: 0.24, green: 0.12, blue: 0.04).opacity(0.28), radius: 0, y: pw * 0.008)
-        }
-        .frame(width: pw, height: ph, alignment: .topLeading)
-        .accessibilityElement(children: .ignore).accessibilityLabel(S.title).accessibilityAddTraits(.isHeader)
-    }
 }
 
 /// The shared composition of the loading screen and the main page. `bottom` draws whatever sits low on the screen (the loading bar
@@ -130,8 +92,7 @@ struct IntroStage<Bottom: View>: View {
                 let lay = IntroLayout(screen: geo.size, safe: geo.safeAreaInsets)
                 ZStack(alignment: .topLeading) {
                     ForEach(IntroLayout.edgePieces) { p in piece(p, lay) }
-                    let pf = lay.frame(IntroLayout.plate)
-                    PlacardView(width: pf.size.width).shadow(color: .black.opacity(0.55), radius: lay.sw * 0.018, y: lay.sw * 0.014).position(pf.at)
+                    piece(IntroLayout.plate, lay).accessibilityElement().accessibilityLabel(S.title).accessibilityAddTraits(.isHeader)
                     ForEach(IntroLayout.columnPieces) { p in piece(p, lay) }
                     bottom(lay)
                 }

@@ -6,18 +6,12 @@
   // the shared picture of the loading screen and the main page: knit, yarn at the screen edges, the felt placard with LIVE title
   // lettering, Purl on the rug, the WORD tiles. Numbers are the same as the Swift app's (IntroLayout).
   const P = (img, m, x, y, w, r = 0) => `<img class="pc ${m}" style="--x:${x};--y:${y};--w:${w};--r:${r}deg" src="img/h-${img}.webp" alt="" draggable="false">`;
-  const scene = (bottom) => `<img class="fk" src="img/p-knit.webp" alt="" draggable="false"><div class="fs">
+  const scene = (bottom) => `<img class="fk" src="img/h-knit.webp" alt="" draggable="false"><div class="fs">
     ${[['ball-coral','l',0.10,0.088,0.27],['ball-mustard','r',0.10,0.080,0.23],['ball-teal','l',0.08,0.735,0.26],['ball-orange','r',0.07,0.815,0.21],
        ['leaf','r',0.21,0.135,0.11,20],['heart-c1','r',0.13,0.20,0.09,12],['heart-c2','l',0.09,0.385,0.10,-12],['heart-o1','r',0.07,0.44,0.10,10],
        ['fl1','l',0.30,0.185,0.075],['fl2','l',0.07,0.31,0.09],['fl3','r',0.07,0.33,0.10],['fl4','l',0.13,0.56,0.09],['fl5','r',0.09,0.58,0.085],
        ['fl6','r',0.08,0.95,0.09],['fl7','l',0.08,0.96,0.08],['heart-o2','r',0.13,0.755,0.10,-6]].map(a => P(...a.slice(0,1), a[1], ...a.slice(2))).join('')}
-    <div class="pc s pl" style="--x:0.5;--y:0.165;--w:0.92">
-      <img src="img/h-plate.webp" alt="" draggable="false">
-      <img class="d" style="left:6.9%;top:57.7%;width:14.5%" src="img/h-deco-leaf.webp" alt="" draggable="false">
-      <img class="d" style="left:74%;top:24.5%;width:16.4%" src="img/h-deco-ball.webp" alt="" draggable="false">
-      <img class="d" style="left:27.9%;top:63.4%;width:61.4%" src="img/h-deco-swirl.webp" alt="" draggable="false">
-      <h1 class="t1" aria-label="Purl's Word Tangle"><span class="a">Purl's</span><span class="b"><i>W</i><i>O</i><i>R</i><i>D</i></span><span class="c">TANGLE</span></h1>
-    </div>
+    <img class="pc s" style="--x:0.5;--y:0.165;--w:0.92;--r:0deg" src="img/h-plate.webp" alt="Purl's Word Tangle" draggable="false">
     ${P('rug','s',0.5,0.585,0.98)}${P('cat','s',0.47,0.46,0.6)}${P('tiles','s',0.5,0.685,0.93)}
     ${bottom}
   </div>`;
