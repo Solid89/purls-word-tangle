@@ -102,13 +102,12 @@
     const cur = Math.min(s.prog[w], 19), lo = Math.max(0, cur - BEFORE), W = innerWidth, Hh = innerHeight, sw = Math.min(W, Hh * 0.4693), u = sw / 672, scH = Math.max(0, Hh - sw * 2.131) + 1240 * u, above = Math.ceil(0.6 * scH / (PITCH * u)) + EXTRA, hi = Math.min(list.length - 1, cur + above), shown = list.slice(lo, hi + 1);
     const top = 380, H = top + shown.length * PITCH + 26;
     c.style.height = `calc(var(--u)*${H})`;
-    const LOCK = '<img class="lk" src="img/m-lock.webp" alt="">';
     let h = '<div class="m-rib"></div><div class="m-line"></div>';
     const was = before, moved = !calm && was && (was.w !== w || was.prog < s.prog[w]), wonLv = moved && was.w === w ? s.prog[w] - 1 : -1, newLv = moved && s.prog[w] < 20 ? cur : -1; before = { w, prog: s.prog[w] }; playing++;
     shown.forEach((lv, i) => {
       const fin = isDone(lv), bonus = lv >= 20, here = !fin && lv === cur, play = here || (bonus && !fin), y = H - 26 - (i + 0.5) * PITCH;
-      const inner = lv === wonLv ? `<b class="old">${lv + 1}</b><img class="pw" src="img/m-paw.webp" alt="">` : lv === newLv ? `<span class="lk2"><img src="img/m-lock-loop.webp" alt=""><img src="img/m-lock-body.webp" alt=""></span><b>${lv + 1}</b>` : fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : LOCK;
-      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${lv === newLv ? ' lock' : here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
+      const inner = lv === wonLv ? `<b class="old">${lv + 1}</b><img class="pw" src="img/m-paw.webp" alt="">` : lv === newLv ? `<span class="lk2"><img src="img/m-lock-loop.webp" alt=""><img src="img/m-lock-body.webp" alt=""></span><b>${lv + 1}</b>` : fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : '';
+      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${lv === newLv ? ' lock nx' : here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
     });
     c.innerHTML = h;
     c.querySelectorAll('.m-node:not([aria-disabled])').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });

@@ -30,7 +30,7 @@ enum S {
     static var outBody: String { t("play.outBody", "Earn more from the daily calendar and the daily clipboard, or get some in the store.") }
     static var ok: String { t("ok", "OK") }
     static var levelDone: String { t("play.done", "Level complete") }
-    static var next: String { t("play.next", "Next level") }
+    static var next: String { t("play.next", "Continue") }
     static var toPath: String { t("play.toPath", "Back to levels") }
     static var locked: String { t("locked", "Locked") }
     static func level(_ n: Int) -> String { t("level", "Level") + " \(n)" }

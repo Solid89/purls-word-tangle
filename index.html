@@ -443,12 +443,14 @@ body.felt #fRed{visibility:hidden}
 #fMap .m-content{position:relative;width:var(--sw);margin-left:calc(50cqw - var(--sw)/2)}
 #fMap .m-rib{position:absolute;left:calc(var(--u)*246);width:calc(var(--u)*182);top:0;bottom:0;background:url(img/m-strip.webp) top left/100% calc(var(--u)*236) repeat-y;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.35))}
 #fMap .m-line{position:absolute;left:calc(var(--u)*337 - 1.75px);top:0;bottom:0;width:0;border-left:calc(var(--u)*3.5) dotted #E8612F}
-#fMap .m-node{position:absolute;left:calc(var(--u)*333.5);width:calc(var(--u)*132);height:calc(var(--u)*114.7);transform:translate(-50%,-50%);border:0;padding:0;background:url(img/m-circle.webp) center/100% 100% no-repeat;color:#FAEBD1;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;text-shadow:0 calc(var(--u)*2) 0 rgba(90,20,10,.6);filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.32)) drop-shadow(0 calc(var(--u)*6) calc(var(--u)*7) rgba(0,0,0,.42))}
+#fMap .m-node{position:absolute;left:calc(var(--u)*333.5);width:calc(var(--u)*132);height:calc(var(--u)*114.7);transform:translate(-50%,-50%);border:0;padding:0;background:none;will-change:transform;color:#FAEBD1;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;text-shadow:0 calc(var(--u)*2) 0 rgba(90,20,10,.6)}
+/* the discs' shadows are painted into their pictures: no live shadow or filter, so a tap changes nothing but the disc's size */
+#fMap .m-node::before{content:"";position:absolute;inset:-14.15% -10.11%;background:url(img/m-circle.webp) center/100% 100% no-repeat}
+#fMap .m-node.lock:not(.nx)::before{background-image:url(img/m-disc-off.webp)}
 #fMap .m-node b{font-size:calc(var(--u)*56);font-weight:800;line-height:1}
-#fMap .m-node .pw{inset:0;width:100%;height:100%;transform-origin:50% 43%;filter:drop-shadow(0 calc(var(--u)*1.5) calc(var(--u)*1.5) rgba(110,15,5,.75))}
-#fMap .m-node .lk{width:calc(var(--u)*52);height:auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-#fMap .m-node.lock{filter:saturate(.15) brightness(.72) drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.32)) drop-shadow(0 calc(var(--u)*6) calc(var(--u)*7) rgba(0,0,0,.42));cursor:default}
-#fMap .m-node.fin{cursor:default}#fMap .m-node>:is(b,.pw,.lk2){position:absolute}#fMap .m-node>:is(b,.lk,.lk2){margin-bottom:calc(var(--u)*15)}#fMap .m-node .lk2{width:calc(var(--u)*52);height:calc(var(--u)*66.6);transform-origin:50% 60%}#fMap .m-node .lk2 img{position:absolute;inset:0;width:100%;height:100%}#fMap .m-node .lk2 img:first-child{transform-origin:79% 44%}#fMap .m-node.opening{transition:filter .5s}
+#fMap .m-node .pw{inset:0;width:100%;height:100%;transform-origin:50% 43%}
+#fMap .m-node.lock{cursor:default}#fMap .m-node.nx.lock{filter:saturate(.15) brightness(.72)}
+#fMap .m-node.fin{cursor:default}#fMap .m-node>:is(b,.pw,.lk2){position:absolute}#fMap .m-node>:is(b,.lk2){margin-bottom:calc(var(--u)*15)}#fMap .m-node .lk2{width:calc(var(--u)*52);height:calc(var(--u)*66.6);transform-origin:50% 60%}#fMap .m-node .lk2 img{position:absolute;inset:0;width:100%;height:100%}#fMap .m-node .lk2 img:first-child{transform-origin:79% 44%}#fMap .m-node.opening{transition:filter .5s}
 #fMap .m-node.here::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:calc(var(--u)*4) dashed #FCC74D;animation:mPulse .9s ease-in-out infinite alternate}
 @keyframes mNodeGig{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}15%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.1)}35%{transform:translate(-50%,-50%) rotate(12deg) scale(1.1)}55%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.05)}75%{transform:translate(-50%,-50%) rotate(4deg) scale(1.02)}100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
 #fMap .m-node.gig{animation:mNodeGig .6s ease-out}
@@ -457,9 +459,9 @@ body.felt #fRed{visibility:hidden}
 #fMap .m-barimg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 calc(var(--u)*-3) calc(var(--u)*6) rgba(0,0,0,.4))}
 #fMap .mi{position:absolute;width:calc(var(--u)*100);height:calc(var(--u)*100);border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.32)) drop-shadow(0 calc(var(--u)*6) calc(var(--u)*7) rgba(0,0,0,.42))}
 #fMap .mi>img{object-fit:contain}
-#fMap .cks{position:absolute;left:50%;top:50%;width:calc(var(--u)*74);height:calc(var(--u)*94);transform:translate(-50%,-50%);pointer-events:none}
-#fMap .ck{position:absolute;left:calc(var(--u)*7.5);width:calc(var(--u)*22);height:calc(var(--u)*19);opacity:0;transform:scale(.01) rotate(-25deg)}
-#fMap .ck:nth-child(1){top:calc(var(--u)*26)}#fMap .ck:nth-child(2){top:calc(var(--u)*46)}#fMap .ck:nth-child(3){top:calc(var(--u)*66)}
+#fMap .cks{position:absolute;left:50%;top:50%;width:calc(var(--u)*74);height:calc(var(--u)*74);transform:translate(-50%,-50%);pointer-events:none}
+#fMap .ck{position:absolute;left:calc(var(--u)*18);width:calc(var(--u)*13);height:calc(var(--u)*11.4);opacity:0;transform:scale(.01) rotate(-25deg)}
+#fMap .ck:nth-child(1){top:calc(var(--u)*23.6)}#fMap .ck:nth-child(2){top:calc(var(--u)*36.8)}#fMap .ck:nth-child(3){top:calc(var(--u)*50)}
 #fMap .ck.on{opacity:1;transform:none}
 #fMap .ck.pop{animation:mCk .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes mCk{0%{transform:scale(.01) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
@@ -472,7 +474,7 @@ body.felt #fRed{visibility:hidden}
 #front .f-play2 .pw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.13);text-shadow:0 .04em 0 rgba(90,20,10,.45)}
 #front .f-play2 .pw::before{content:"";display:inline-block;border-left:.62em solid #FAEBD1;border-top:.4em solid transparent;border-bottom:.4em solid transparent;margin-right:.22em}
 #front .f-play2:active{scale:none;transform:translate(-50%,-50%) scale(.95)}
-#fMap .m-node:active{scale:none;transform:translate(-50%,-50%) scale(.95);filter:brightness(.94)}
+#fMap .m-node:active{scale:none;transform:translate(-50%,-50%) scale(.95)}
 </style>
 </head>
 <body>

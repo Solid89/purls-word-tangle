@@ -272,7 +272,7 @@ struct LevelMapView: View {
             }
             .frame(width: d * 1.2, height: d * 1.1)
         }
-        .buttonStyle(SquashStyle())
+        .buttonStyle(SquashStyle(dims: false))
         .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)") }
     }
 
@@ -317,11 +317,11 @@ struct ObjectivesLabel: View {
         ZStack {
             Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size).feltShadow(size / 100)
             ForEach(0..<3, id: \.self) { i in
-                // the three boxes down the clipboard (about 21% across, 34%, 52% and 69% down, as fractions of its picture)
-                Pic("n-check", stretch: true).frame(width: size * 0.3, height: size * 0.3 * 563 / 640)
+                // the three boxes down the clipboard (their middles, as fractions of its picture)
+                Pic("n-check", stretch: true).frame(width: size * 0.175, height: size * 0.175 * 563 / 640)
                     .scaleEffect(done[i] ? 1 : 0.01).opacity(done[i] ? 1 : 0).rotationEffect(.degrees(done[i] ? 0 : -25))
                     .animation(reduceMotion ? nil : .interpolatingSpring(stiffness: 220, damping: 9).delay(Double(i) * 0.08), value: done[i])
-                    .offset(x: size * 0.78 * (0.21 + 0.085 - 0.5), y: size * (0.34 + 0.0 + CGFloat(i) * 0.175 + 0.04 - 0.5))
+                    .offset(x: size * 0.78 * (0.279 - 0.5), y: size * (0.4 + CGFloat(i) * 0.177 - 0.5))
             }
         }
         .frame(width: size, height: size)
