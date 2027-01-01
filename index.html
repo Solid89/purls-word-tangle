@@ -277,7 +277,7 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #front .fp{position:absolute;inset:0;flex-direction:column;align-items:center;display:none;padding:34px 16px 22px;box-sizing:border-box}
 #front img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 #front button{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;transition:transform .08s}
-#front button:active,#fRed:active{transform:scale(.94)}
+#front button:active,#fRed:active{scale:.94}
 #fTitle{justify-content:center;gap:14px}
 .f-cloud{position:relative;width:min(100%,380px)}.f-cloud img{width:100%;display:block}
 .f-cloud h1{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;line-height:1.05;font-weight:800;padding:0 9% 0 27%}
@@ -334,7 +334,7 @@ body.felt #stage :is(.sheet,.fill){pointer-events:auto}
 body.felt #stage :is(.g-bg,.hd.hp,.g-board,.g-bonus,.g-keys,.g-tools,.pal){display:none!important}
 body.felt #fRed{visibility:hidden}
 #felt button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#felt button:active{transform:scale(.95);filter:brightness(.93)}
+#felt button:active{scale:.95;filter:brightness(.93)}
 #felt .fw{position:absolute;inset:0;margin:0 auto;width:min(100vw,calc(var(--u)*1240));padding:max(calc(env(safe-area-inset-top) + 8px),calc(var(--u)*50)) calc(var(--u)*10) max(calc(env(safe-area-inset-bottom) + 4px),calc(var(--u)*40));box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch}
 #felt header{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*20);padding:0 calc(var(--u)*14)}
 #felt .w-home{width:calc(var(--u)*118);height:calc(var(--u)*118);flex:none;filter:var(--shade)}
@@ -354,13 +354,14 @@ body.felt #fRed{visibility:hidden}
 #felt .w-board::before{content:"";position:absolute;inset:0;border:calc(var(--u)*56) solid transparent;border-width:round(calc(var(--u)*56),2px);border-image:url(img/p-board.webp) 50 fill;background:linear-gradient(#F6D3A5,#F6D3A5) center/calc(100% - var(--u)*67) calc(100% - var(--u)*67) no-repeat border-box;filter:var(--shade)}
 #felt canvas,#felt .w-tiles{position:absolute;inset:0;width:100%;height:100%}
 #felt .w-t{position:absolute;width:var(--t);height:calc(var(--t)*.95);margin:0;translate:-50% -50%;filter:drop-shadow(0 calc(var(--t)*.03) calc(var(--t)*.03) rgba(70,30,5,.4)) drop-shadow(0 calc(var(--t)*.06) calc(var(--t)*.06) rgba(70,30,5,.35))}
-#felt .w-t .bg{position:absolute;inset:0;width:100%;height:100%}
+#felt .w-t>.sp,#felt .w-t .wn,#felt .w-t .pp,#felt .w-t .fc,#felt .w-t :is(.bg,.lid,.fc img){position:absolute;inset:0;width:100%;height:100%;display:block}
+#felt .w-t .fc{display:none}#felt .w-t.set .fc{display:block}
 #felt .w-t b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.56);font-weight:800;line-height:1;color:#FFF1D8;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#felt .w-t.set b{color:#5A2814;text-shadow:none;font-size:calc(var(--t)*.62)}
-#felt .w-t.pop b{animation:wPop .28s cubic-bezier(.3,1.6,.5,1)}@keyframes wPop{0%{transform:scale(.3)}100%{transform:none}}
+#felt .w-t .fc b{color:#5A2814;text-shadow:none;font-size:calc(var(--t)*.62)}
+#felt .w-fly{position:fixed;left:0;top:0;z-index:5;opacity:0;pointer-events:none;background:center/100% 100% no-repeat;color:#5A2814;font-weight:800;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 5px rgba(50,20,5,.5))}
 #felt .w-t .st{display:none;position:absolute;right:-6%;top:-9%;width:32%;height:auto;filter:drop-shadow(0 1px 1px rgba(70,30,5,.5))}#felt .w-t.star .st{display:block}
 #felt .w-t.sel::after{content:"";position:absolute;inset:-7%;border-radius:calc(var(--t)*.24);border:calc(var(--t)*.045) solid #F2901E;box-shadow:inset 0 0 0 calc(var(--t)*.04) #fff,0 0 calc(var(--t)*.16) rgba(255,175,60,.9)}
-#felt .w-t .bad{display:none;position:absolute;left:-4%;top:-8%;width:34%;height:34%;border-radius:50%;background:#C4261A;color:#fff;font:800 calc(var(--t)*.2)/calc(var(--t)*.32) sans-serif;text-align:center}#felt .w-t.wrong .bad{display:block}#felt .w-t.wrong{animation:wShake .35s}@keyframes wShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#felt .w-t .bad{display:none;position:absolute;left:-4%;top:-8%;width:34%;height:34%;border-radius:50%;background:#C4261A;color:#fff;font:800 calc(var(--t)*.2)/calc(var(--t)*.32) sans-serif;text-align:center}#felt .w-t.wrong .bad{display:block}
 #felt .w-t.cog::before{content:"\2699";position:absolute;z-index:1;left:2%;bottom:-4%;font-size:calc(var(--t)*.34);line-height:1;color:#FFD45E;text-shadow:0 1px 2px #5A2814}
 #felt .w-tray{flex:none;height:calc(var(--u)*165);margin-top:calc(var(--u)*-3);border-width:calc(var(--u)*46);border-width:round(calc(var(--u)*46),2px);border-image:url(img/p-bar.webp) 36 fill;background:linear-gradient(#F3D1A4,#F3D1A4) center/calc(100% - var(--u)*55) calc(100% - var(--u)*55) no-repeat border-box;position:relative}
 #felt .w-star{position:absolute;left:0;top:50%;width:calc(var(--u)*92);height:calc(var(--u)*92);margin:calc(var(--u)*-46) 0 0 calc(var(--u)*-8)!important;filter:var(--shade)}#felt .w-star img{width:100%;height:100%;object-fit:contain}
@@ -376,6 +377,7 @@ body.felt #fRed{visibility:hidden}
 #felt .w-tools button{position:relative;width:calc(var(--u)*208);height:calc(var(--u)*150);background:url(img/p-card.webp) center/100% 100% no-repeat;filter:var(--shade)}
 #felt .w-tools .ic{width:42%;height:52%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*3) rgba(70,30,5,.45));display:block;margin:0 auto}
 #felt .w-tools u{position:absolute;right:calc(var(--u)*-16);top:calc(var(--u)*-26);width:calc(var(--u)*62);height:calc(var(--u)*62);box-sizing:border-box;border-radius:50%;border:calc(var(--u)*7) solid #FBEBD0;background:#D0352A;outline:calc(var(--u)*2) dashed rgba(251,235,208,.8);outline-offset:calc(var(--u)*-13);color:#FFF6E6;text-decoration:none;font-size:calc(var(--u)*31);font-weight:800;line-height:1;align-items:center;justify-content:center}
+#felt .dz{position:absolute;pointer-events:none;filter:var(--shade)}#felt .dz.orange{left:calc(var(--u)*6);bottom:calc(var(--u)*14);width:calc(var(--u)*72)}#felt .dz.spool{right:0;bottom:0;width:calc(var(--u)*72)}
 @media (min-aspect-ratio:11/10){
 #felt{--px:min(calc(100vw/1792),calc(100vh/1344));--u:min(calc(100vw/1792),calc(100vh/1344))}
 #felt .fw{width:100vw;display:grid;grid-template-columns:minmax(0,60.5fr) minmax(0,39.5fr);grid-template-rows:auto auto minmax(0,1fr) auto auto minmax(0,.5fr);column-gap:calc(var(--u)*40);padding-left:max(env(safe-area-inset-left),calc(var(--u)*62));padding-right:max(env(safe-area-inset-right),calc(var(--u)*24))}
@@ -389,14 +391,14 @@ body.felt #fRed{visibility:hidden}
 #felt .w-keys{gap:calc(var(--u)*22)}#felt .w-keys div{gap:calc(var(--u)*5)}#felt .w-keys button{width:calc((100% - var(--u)*45)/10);height:calc(var(--u)*102);line-height:calc(var(--u)*102);font-size:calc(var(--u)*46)}
 #felt .w-tools button{width:calc(var(--u)*186);height:calc(var(--u)*156)}
 }
-/* the tutorial page; --k is one pixel of the mockup (1728 x 1440), larger on a phone held upright so the words stay readable */
-#felt .tut{display:none;position:absolute;inset:0;--k:min(calc(100vw/1728),calc(100vh/1440));background:#1C5A66 url(img/m-knit-big.webp) center/1404px 1638px no-repeat;overflow:hidden;color:#4A1E0E}
-@media (max-width:600px) and (orientation:portrait){#felt .tut{--k:min(calc(100vw/1130),calc(100vh/1900))}}
-#felt .tut.on{display:block;animation:tIn .22s ease-out}@keyframes tIn{from{opacity:0}}
-#felt .tut .d{position:absolute;filter:drop-shadow(0 calc(var(--k)*5) calc(var(--k)*6) rgba(0,0,0,.45))}
-#felt .tut .tl{left:0;top:0;width:calc(var(--k)*222)}#felt .tut .ball{right:calc(var(--k)*60);top:0;width:calc(var(--k)*218)}#felt .tut .violet{right:0;top:18%;width:calc(var(--k)*37)}#felt .tut .patch{left:0;top:42%;width:calc(var(--k)*53)}
-#felt .tut .pom{left:0;top:77%;width:calc(var(--k)*62)}#felt .tut .orange{left:calc(var(--k)*6);bottom:calc(var(--k)*8);width:calc(var(--k)*85)}#felt .tut .spool{right:0;bottom:0;width:calc(var(--k)*81)}
-#felt .tc{position:absolute;left:50%;top:50%;translate:-50% calc(-50% + var(--k)*80);width:min(calc(var(--k)*1540),calc(100vw - var(--k)*60));box-sizing:border-box;padding:calc(var(--k)*215) calc(var(--k)*88) calc(var(--k)*88);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 calc(var(--k)*8) calc(var(--k)*9) rgba(0,0,0,.45))}
+/* the tutorial card: slides up over the level and stays joined to the bottom edge; --k is one pixel of the mockup */
+#felt .tut{display:none;position:absolute;inset:0;z-index:4;--k:min(calc(100vw/1728),calc(100vh/2050));background:rgba(8,34,38,.38);overflow:hidden;color:#4A1E0E}
+@media (max-height:500px){#felt .tut{--k:calc(100vh/1620)}}
+@media (max-width:600px) and (orientation:portrait){#felt .tut{--k:min(calc(100vw/1130),calc(100vh/2000))}}
+#felt .tut.on{display:block;animation:tIn .3s .25s ease-out both}@keyframes tIn{from{background-color:rgba(8,34,38,0)}}
+#felt .tut.on .tc{animation:tUp .5s .25s cubic-bezier(.2,1.15,.4,1) both}@keyframes tUp{from{transform:translateY(115%)}}
+#felt .tut.off{background:transparent;transition:background .25s}#felt .tut.off .tc{animation:tDown .26s ease-in both}@keyframes tDown{to{transform:translateY(115%)}}
+#felt .tc{position:absolute;left:0;right:0;bottom:calc(var(--k)*-72);margin:0 auto;width:min(calc(var(--k)*1540),calc(100vw - var(--k)*24));box-sizing:border-box;padding:calc(var(--k)*215) calc(var(--k)*88) calc(var(--k)*132 + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 calc(var(--k)*-4) calc(var(--k)*14) rgba(0,0,0,.5))}
 #felt .tc::before{content:"";position:absolute;inset:0;border:calc(var(--k)*124) solid transparent;border-width:round(calc(var(--k)*124),2px);border-image:url(img/p-tu-card.webp) 80 fill;background:linear-gradient(#F7D8AC,#F7D8AC) center/calc(100% - var(--k)*87) calc(100% - var(--k)*87) no-repeat border-box}
 #felt .tc>*{position:relative}
 #felt .tc .tk{position:absolute;width:calc(var(--k)*376);left:calc(50% - var(--k)*210);top:calc(var(--k)*-162);filter:drop-shadow(0 calc(var(--k)*5) calc(var(--k)*6) rgba(70,30,5,.45))}
@@ -414,7 +416,7 @@ body.felt #fRed{visibility:hidden}
 #fMap .mp,#fMap .mb{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.32)) drop-shadow(0 calc(var(--u)*6) calc(var(--u)*7) rgba(0,0,0,.42))}
 #fMap .mp img,#fMap .mb img{width:100%;height:auto;display:block}
 #fMap .mb{border:0;background:none;padding:0;cursor:pointer}
-#fMap .mb:active,#fMap .m-node:active,#fMap .mi:active{transform:scale(.95);filter:brightness(.94)}
+#fMap .mb:active,#fMap .mi:active{scale:.95;filter:brightness(.94)}
 #fMap #mCount{position:absolute;right:calc(var(--u)*-8);bottom:calc(var(--u)*-8);width:calc(var(--u)*58);height:calc(var(--u)*58);border-radius:50%;background:#E35538;color:#FAEBD1;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*40);font-weight:800;outline:calc(var(--u)*2.5) dashed rgba(250,235,209,.9);outline-offset:calc(var(--u)*-5)}
 /* the scroll area runs from the very top of the device to just under the felt bar */
 #fMap .m-scroll{position:absolute;left:calc(50% - 50cqw);width:100cqw;top:calc(var(--extra)*-1);height:calc(var(--extra) + var(--u)*1240);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:auto;-webkit-overflow-scrolling:touch}
@@ -450,7 +452,8 @@ body.felt #fRed{visibility:hidden}
 #front .f-play2>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #front .f-play2 .pw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.13);text-shadow:0 .04em 0 rgba(90,20,10,.45)}
 #front .f-play2 .pw::before{content:"";display:inline-block;border-left:.62em solid #FAEBD1;border-top:.4em solid transparent;border-bottom:.4em solid transparent;margin-right:.22em}
-#front .f-play2:active{transform:translate(-50%,-50%) scale(.95)}
+#front .f-play2:active{scale:none;transform:translate(-50%,-50%) scale(.95)}
+#fMap .m-node:active{scale:none;transform:translate(-50%,-50%) scale(.95);filter:brightness(.94)}
 </style>
 </head>
 <body>

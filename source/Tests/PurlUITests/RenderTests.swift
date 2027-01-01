@@ -39,9 +39,9 @@ final class RenderTests: XCTestCase {
         }
         let l = AppModel(store: nil)
         l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
-        try render("tutorial", WorldsTutorial(world: 0) {}, size: CGSize(width: 393, height: 852))
-        try render("tutorial-ice", WorldsTutorial(world: 4) {}, size: CGSize(width: 393, height: 852))
-        try render("tutorial-ipad", WorldsTutorial(world: 0) {}, size: CGSize(width: 1194, height: 834))
+        try render("tutorial", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l).overlay { WorldsTutorial(world: 0, settled: true) {}.environment(l) }, size: CGSize(width: 393, height: 852))
+        try render("tutorial-ice", WorldsTutorial(world: 4, settled: true) {}.environment(l), size: CGSize(width: 393, height: 852))
+        try render("tutorial-ipad", WorldsTutorial(world: 0, settled: true) {}.environment(l), size: CGSize(width: 1194, height: 834))
         try render("puzzle-first", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 393, height: 852))
         try render("puzzle-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 820, height: 1180))
         try render("puzzle-landscape", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 852, height: 393))
@@ -106,8 +106,8 @@ final class RenderTests: XCTestCase {
         try render("achievements", NavigationStack { AchievementsView() }.environment(a), size: CGSize(width: 393, height: 1500))
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
         try render("event", NavigationStack { EventView() }.environment(a), size: size)
-        try render("guide-worlds", WorldsTutorial(world: 0) { }.environment(a), size: size)
-        try render("guide-envelope", SecretIntro { }.environment(a), size: size)
+        try render("guide-worlds", WorldsTutorial(world: 0, settled: true) { }.environment(a), size: size)
+        try render("guide-envelope", SecretIntro(settled: true) { }.environment(a), size: size)
         try render("guide-policies", ScrollView { PoliciesCard().padding() }.background(Theme.teal).environment(a), size: size)
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
         for (name, i) in [("secret-0", 2), ("secret-lines", 12)] {

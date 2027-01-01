@@ -84,6 +84,7 @@ struct PuzzleBody: View {
     let world: Int, level: Int
     @State private var size = CGSize(width: 390, height: 800)
     @FocusState private var typing: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
 
     /// Landscape (iPad, and now iPhone too): the board on the left, the keys and buttons on the right (the approved iPad layout).
     private var wide: Bool { size.width > size.height * 1.1 }
@@ -127,6 +128,12 @@ struct PuzzleBody: View {
         .focusable().focused($typing).onAppear { typing = true }
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in keyboard(press) }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if !still && !needsTutorial { play.idle() }
+            }
+        }
         .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
         .overlay { if needsTutorial { WorldsTutorial(world: world) { app.update { $0.markSeen(WorldsTutorial.id(world)) } } } }
         .overlay {
@@ -265,11 +272,15 @@ struct Board: View {
             .allowsHitTesting(false)
             ForEach(Array(play.model.rows.prefix(play.model.n).enumerated()), id: \.offset) { w, row in
                 ForEach(Array(row.enumerated()), id: \.offset) { i, _ in
-                    TileView(play: play, cell: Cell(w, i), size: layout.tile)
+                    idler(Cell(w, i))
                         .position(x: layout.x(w, i), y: layout.y(w))
                 }
             }
         }
+    }
+
+    func idler(_ c: Cell) -> some View {
+        GiggleBurst(since: play.giggling == c ? play.giggledAt : nil) { TileView(play: play, cell: c, size: layout.tile) }
     }
 
     /// Matching letters in neighbouring rows are ALWAYS joined; the rope runs from one square's middle to the other's, under the squares.
@@ -387,7 +398,7 @@ struct TileView: View {
         .buttonStyle(SquashStyle(quiet: false))
         .modifier(Shake(t: bad && !still ? 1 : 0))
         .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
-        .scaleEffect(pop ? 1.14 : 1)
+        .scaleEffect(pop ? 1.14 : 1).rotationEffect(.degrees(pop ? (cell.i % 2 == 0 ? -12 : 12) : 0)).offset(y: pop ? -size * 0.28 : 0)     // the word's little dance
         .onChange(of: locked) { _, now in
             guard now, !still else { return }
             let wait = Double(cell.i) * 0.06                                   // each square a beat after the one before it

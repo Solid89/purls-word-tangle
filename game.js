@@ -487,7 +487,7 @@ class Component extends DCLogic {
   }
   // ---- progress, kept in this browser. Only the real game saves: the boards that show one moment never do.
   real() { return (this.props.screen || 'map') === 'map'; }
-  blank() { return { screen: 'map', w: 0, lv: 0, prog: W.map(() => 0), open: W.map((_, i) => i === 0), coins: 0, hints: 3, checks: 3, owned: [], placed: {}, day: 1, claimed: false, dayOn: '', on: today(), seen: [], held: null, go: null, pick: null, last: null, p: null, dp: null, dheld: null, streak: 0, best: 0, sday: 0, solved: [], rate: W.map(() => Array(22).fill(0)), spare: 1, saved: [], ev: {}, wk: [], eheld: null, notes: NOTES.map(() => 0), nheld: null, np: null, turned: 0 }; }
+  blank() { return { screen: 'map', w: 0, lv: 0, prog: W.map(() => 0), open: W.map((_, i) => i === 0), coins: 0, hints: 5, checks: 3, kit: 1, owned: [], placed: {}, day: 1, claimed: false, dayOn: '', on: today(), seen: [], held: null, go: null, pick: null, last: null, p: null, dp: null, dheld: null, streak: 0, best: 0, sday: 0, solved: [], rate: W.map(() => Array(22).fill(0)), spare: 1, saved: [], ev: {}, wk: [], eheld: null, notes: NOTES.map(() => 0), nheld: null, np: null, turned: 0 }; }
   load() {
     const s = this.blank(); let d = null;
     try { d = JSON.parse(localStorage.getItem(SAVE)); localStorage.setItem(SAVE + '-test', '1'); localStorage.removeItem(SAVE + '-test'); this.kept = true; } catch (e) { this.kept = false; }
@@ -501,7 +501,7 @@ class Component extends DCLogic {
     s.lv = int(d.lv, 0, 21, 0); if (!s.open[s.w]) { s.w = s.open.lastIndexOf(true); s.lv = s.prog[s.w]; } if (!this.can(s, s.w, s.lv)) s.lv = Math.min(s.prog[s.w], 19);
     s.spare = int(d.spare, 0, 1, 1); s.saved = arr(d.saved).filter((x) => Number.isInteger(x)).slice(-21); s.wk = [...new Set(arr(d.wk).filter((x) => Number.isInteger(x)))].slice(-200);
     if (d.ev && typeof d.ev === 'object') Object.entries(d.ev).forEach(([k, x]) => { if (/^[a-f]\d{4}$/.test(k) && int(x, 0, 5, -1) >= 0) s.ev[k] = x; });
-    s.coins = int(d.coins, 0, 1e9, 0); s.hints = int(d.hints, 0, 999, 3); s.checks = int(d.checks, 0, 999, 3); s.owned = [...new Set(arr(d.owned).filter((c) => int(c, 0, COL.length - 1, -1) >= 0))];
+    s.coins = int(d.coins, 0, 1e9, 0); s.hints = int(d.hints, 0, 999, 5); if (!d.kit) s.hints = Math.max(5, s.hints); s.kit = 1; s.checks = int(d.checks, 0, 999, 3); s.owned = [...new Set(arr(d.owned).filter((c) => int(c, 0, COL.length - 1, -1) >= 0))];
     Object.entries(d.placed || {}).forEach(([k, c]) => { if (+k >= 0 && +k < 48 && (+k < 42 || +k > 43 || s.owned.includes(MOONLIGHT)) && s.owned.includes(c) && !Object.values(s.placed).includes(c)) s.placed[k] = c; });
     s.day = int(d.day, 1, 7, 1); s.claimed = d.claimed === true; s.dayOn = txt(d.dayOn); s.on = txt(d.on); s.seen = arr(d.seen).filter((x) => Number.isInteger(x));
     const h = d.held; if (h && int(h.w, 0, 6, -1) >= 0 && int(h.lv, 0, 21, -1) >= 0 && h.p && typeof h.p.val === 'object' && h.p.val && typeof h.p.fixed === 'object' && h.p.fixed) s.held = h;
@@ -529,7 +529,7 @@ class Component extends DCLogic {
   useCode() { const f = document.getElementById('paste'), g = this.uncode(f.value); f.blur(); if (!g) { Sound.play('no'); return this.setState({ badCode: true }); } this.come = g; this.setState({ menu: 'swap', badCode: false }); }
   newDay(s) { // a new date tops hints and checks back up to three, and readies the next bonus
     const t = today(), x = {};
-    if (s.on !== t) Object.assign(x, { on: t, hints: Math.max(3, s.hints), checks: Math.max(3, s.checks) });
+    if (s.on !== t) Object.assign(x, { on: t, hints: Math.max(5, s.hints), checks: Math.max(3, s.checks) });
     if (s.claimed && s.dayOn && s.dayOn !== t) Object.assign(x, { claimed: false, day: (s.day % 7) + 1 });
     return x;
   }

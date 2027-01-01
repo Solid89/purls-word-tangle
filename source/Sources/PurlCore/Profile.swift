@@ -14,7 +14,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public var rate: [[Int]] = Array(repeating: Array(repeating: 0, count: levelsPerWorld), count: worlds) // stars per level (0...4)
     public var rosette: [[Bool]] = Array(repeating: Array(repeating: false, count: levelsPerWorld), count: worlds)
     public var buttons = 0
-    public var hints = 3
+    public var hints = 5
     public var checks = 3
     public var owned: [Int] = []                 // collectible indices (see collectibles.json)
     public var placed: [Int: Int] = [:]          // home slot -> collectible
@@ -80,9 +80,9 @@ public struct Profile: Codable, Equatable, Sendable {
 
     // MARK: new day
 
-    /// A new date tops hints and checks back up to three and readies the next day of the bonus ladder.
+    /// A new date tops hints back up to five and checks to three and readies the next day of the bonus ladder.
     public mutating func newDay(date: String) {
-        if today != date { today = date; hints = max(3, hints); checks = max(3, checks) }
+        if today != date { today = date; hints = max(5, hints); checks = max(3, checks) }
         if ladderClaimed && !ladderOn.isEmpty && ladderOn != date { ladderClaimed = false; ladderDay = ladderDay % 7 + 1 }
     }
 

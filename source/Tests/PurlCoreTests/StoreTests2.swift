@@ -27,7 +27,7 @@ final class StoreCatalogTests: XCTestCase {
     func testSupporterBundleGivesEverything() {
         var p = Profile()
         let r = p.deliver(product: StoreCatalog.prefix + "supporter", transaction: "s1")
-        XCTAssertEqual([p.buttons, p.hints, p.checks], [1500, 13, 13])
+        XCTAssertEqual([p.buttons, p.hints, p.checks], [1500, 15, 13])
         XCTAssertEqual(Set(r.entitlements), [Entitlement.goldenSpool, Entitlement.supporterRosette, Entitlement.seasonalHome])
         XCTAssertTrue(p.owns(Entitlement.seasonalHome))
     }
@@ -35,7 +35,7 @@ final class StoreCatalogTests: XCTestCase {
     func testRestoreBringsBackCosmeticsButNeverButtons() {
         var p = Profile()
         XCTAssertEqual(Set(p.restore(product: StoreCatalog.prefix + "supporter")), [Entitlement.goldenSpool, Entitlement.supporterRosette, Entitlement.seasonalHome])
-        XCTAssertEqual([p.buttons, p.hints, p.checks], [0, 3, 3])
+        XCTAssertEqual([p.buttons, p.hints, p.checks], [0, 5, 3])
         XCTAssertTrue(p.restore(product: StoreCatalog.prefix + "supporter").isEmpty)         // nothing new the second time
         XCTAssertTrue(p.restore(product: StoreCatalog.prefix + "buttons.500").isEmpty)       // consumables never restore
         XCTAssertEqual(p.buttons, 0)

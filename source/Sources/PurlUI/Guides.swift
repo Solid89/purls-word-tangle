@@ -4,33 +4,46 @@ import PurlCore
 
 private let wood = Color(red: 0.78, green: 0.55, blue: 0.30)
 
-// MARK: the tutorial page (Kelly's mockup)
+// MARK: the tutorial card (Kelly's mockup)
 
-/// One page for every tutorial in the game: knit background, yarn and buttons at the edges, the felt card with Purl peeking over it,
-/// three numbered lines and the red button. Only the words change, and every word is live text.
+/// One card for every tutorial in the game: Purl peeking over the felt, three numbered lines and the red button. It slides up over the
+/// level and stays joined to the bottom edge. Only the words change, and every word is live text.
 struct TutorialPage: View {
     let title: String
     let lines: [String]
     let go: String
+    var settled = false                 // pictures for the tests start with the card already up
     let done: () -> Void
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         GeometryReader { geo in
-            let k = TutorialPage.unit(geo.size)
-            ZStack {
-                MapKnit(screen: geo.size).ignoresSafeArea()
-                edges(k, geo.size)
-                card(k).frame(width: min(1540 * k, geo.size.width - 40 * k)).position(x: geo.size.width / 2, y: geo.size.height / 2 + 70 * k)
+            let k = TutorialPage.unit(geo.size), shown = up || settled
+            ZStack(alignment: .bottom) {
+                Color(red: 0.03, green: 0.13, blue: 0.15).opacity(shown ? 0.38 : 0).ignoresSafeArea()
+                card(k).frame(width: min(1540 * k, geo.size.width - 24 * k))
+                    .offset(y: shown ? 72 * k : geo.size.height)
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
         }
+        .ignoresSafeArea(edges: .bottom)
         .contentShape(Rectangle())
+        .onAppear { withAnimation(still ? nil : .spring(response: 0.5, dampingFraction: 0.78).delay(0.25)) { up = true } }
         .accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
     }
 
-    /// Points for one pixel of the 1728 x 1440 mockup; larger on a phone held upright, so the words stay readable.
+    /// The card goes back down, then the level starts.
+    private func close() {
+        if still { done(); return }
+        withAnimation(.easeIn(duration: 0.25)) { up = false }
+        Task { try? await Task.sleep(nanoseconds: 260_000_000); done() }
+    }
+
+    /// Points for one pixel of the mockup; larger on a phone, so the words stay readable.
     static func unit(_ s: CGSize) -> CGFloat {
-        if s.width < 600 && s.height > s.width { return min(s.width / 1130, s.height / 1900) }
-        return min(s.width / 1728, s.height / 1440)
+        if s.width < 600 && s.height > s.width { return min(s.width / 1130, s.height / 2000) }
+        return min(s.width / 1728, s.height / (s.height < 500 ? 1620 : 2050))
     }
 
     private func card(_ k: CGFloat) -> some View {
@@ -44,7 +57,7 @@ struct TutorialPage: View {
             button(k).padding(.top, 50 * k)
         }
         .foregroundStyle(Ink.brown)
-        .padding(.horizontal, 88 * k).padding(.top, 215 * k).padding(.bottom, 88 * k)
+        .padding(.horizontal, 88 * k).padding(.top, 215 * k).padding(.bottom, 160 * k)
         .background { NineSlice(name: "p-tu-card", cap: 80, scale: 1 / (1.545 * k)).feltShadow(1.4) }
         .overlay(alignment: .top) { purl(k) }
     }
@@ -68,7 +81,7 @@ struct TutorialPage: View {
     }
 
     private func button(_ k: CGFloat) -> some View {
-        Button(action: done) {
+        Button(action: close) {
             Pic("p-tu-btn", stretch: true) { Capsule().fill(Theme.stitch) }.aspectRatio(907.0 / 159.0, contentMode: .fit)
                 .overlay {
                     Text(go).font(.system(size: 80 * k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
@@ -77,46 +90,30 @@ struct TutorialPage: View {
         }
         .buttonStyle(SquashStyle()).feltShadow(1)
     }
-
-    /// Yarn, pom-poms, buttons and the spool, each tied to its own edge of the screen.
-    private func edges(_ k: CGFloat, _ s: CGSize) -> some View {
-        ZStack(alignment: .topLeading) {
-            bit("p-tu-tl", 222, 325, k, x: 111 * k, y: 162 * k)
-            bit("p-tu-ball", 218, 114, k, x: s.width - 169 * k, y: 57 * k)
-            bit("p-tu-violet", 37, 71, k, x: s.width - 18 * k, y: s.height * 0.2)
-            bit("p-tu-patch", 53, 150, k, x: 26 * k, y: s.height * 0.47)
-            bit("p-tu-pom", 62, 110, k, x: 31 * k, y: s.height * 0.81)
-            bit("p-tu-orange", 85, 82, k, x: 48 * k, y: s.height - 50 * k)
-            bit("p-tu-spool", 81, 109, k, x: s.width - 40 * k, y: s.height - 55 * k)
-        }
-        .frame(width: s.width, height: s.height).allowsHitTesting(false).accessibilityHidden(true)
-    }
-
-    private func bit(_ name: String, _ w: CGFloat, _ h: CGFloat, _ k: CGFloat, x: CGFloat, y: CGFloat) -> some View {
-        Pic(name).frame(width: w * k, height: h * k).feltShadow(0.8).position(x: x, y: y)
-    }
 }
 
 /// The page a world opens with the first time it is played.
 struct WorldsTutorial: View {
     let world: Int
+    var settled = false
     let finish: () -> Void
     static func id(_ world: Int) -> String { world < 1 ? Seen.worldsTutorial : Seen.world(world) }
     var body: some View {
         let t = S.worldTip(max(0, world))
-        TutorialPage(title: t[0], lines: Array(t[1...3]), go: t[4], done: finish)
+        TutorialPage(title: t[0], lines: Array(t[1...3]), go: t[4], settled: settled, done: finish)
     }
 }
 
 /// The first secret message: two pages of the same look.
 struct SecretIntro: View {
+    var settled = false
     let finish: () -> Void
     @State private var page = 0
     var body: some View {
         if page == 0 {
-            TutorialPage(title: S.introTitle, lines: [S.introSealed, S.introOpen, S.introHoop], go: S.tutNext) { page = 1 }
+            TutorialPage(title: S.introTitle, lines: [S.introSealed, S.introOpen, S.introHoop], go: S.tutNext, settled: settled) { page = 1 }.id(0)
         } else {
-            TutorialPage(title: S.introKey, lines: [S.keyFind, S.keyTap, S.keyFills], go: S.tutStart, done: finish)
+            TutorialPage(title: S.introKey, lines: [S.keyFind, S.keyTap, S.keyFills], go: S.tutStart, settled: settled, done: finish).id(1)
         }
     }
 }

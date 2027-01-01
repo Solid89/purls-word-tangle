@@ -30,6 +30,19 @@ final class PlayModel {
     var puzzle: Puzzle { session.puzzle }
     var model: PuzzleModel { session.model }
 
+    // MARK: idle tiles — when nobody has touched the game for a moment, one square after another giggles
+    private(set) var giggling: Cell?
+    private(set) var giggledAt: Date?
+    @ObservationIgnored var touched = Date()
+
+    /// Called once a second by the screen. Never the square being typed in, and never the same square twice running.
+    @MainActor func idle(now: Date = Date()) {
+        guard !puzzle.state.won, now.timeIntervalSince(touched) > 4, now.timeIntervalSince(giggledAt ?? .distantPast) > 1.8 else { return }
+        var all: [Cell] = []
+        for (w, row) in model.rows.enumerated() { for i in row.indices { let c = Cell(w, i); if c != puzzle.state.sel && c != giggling { all.append(c) } } }
+        giggling = all.randomElement(); giggledAt = now
+    }
+
     private var run = 0     // letters set in a row, so the notes climb the scale
 
     /// Plays what just happened: a note for a letter set, a thud for a wrong one, the win fanfare, the rosette chime.
@@ -41,7 +54,7 @@ final class PlayModel {
         } else if now.bad > before.bad { run = 0; app.sfx(.no) }
         else if now.set != before.set { app.sfx(.put, index: run); run += 1 }
     }
-    private var snap: (set: Int, bad: Int, won: Bool) { let s = puzzle.state; return (s.val.count, s.bad.count, s.won) }
+    private var snap: (set: Int, bad: Int, won: Bool) { touched = Date(); let s = puzzle.state; return (s.val.count, s.bad.count, s.won) }
 
     @MainActor func type(_ ch: Character) { let b = snap; app.update { session.type(ch, profile: &$0) }; hear(before: b) }
     @MainActor func tap(_ c: Cell) { let b = snap; app.update { session.tap(c, profile: &$0) }; if snap == b { app.sfx(.tap) }; hear(before: b) }
@@ -53,8 +66,8 @@ final class PlayModel {
         w = max(0, min(rows.count - 1, w)); i = max(0, min(rows[w].count - 1, i))
         tap(Cell(w, i))
     }
-    @MainActor func erase() { session.back(); app.sfx(.undo); run = 0 }
-    @MainActor func undo() { session.undo(); app.sfx(.undo); run = 0 }
+    @MainActor func erase() { touched = Date(); session.back(); app.sfx(.undo); run = 0 }
+    @MainActor func undo() { touched = Date(); session.undo(); app.sfx(.undo); run = 0 }
     @MainActor func hint() {
         var r = LevelSession.Help.notAvailable
         let b = snap
