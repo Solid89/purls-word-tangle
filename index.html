@@ -451,10 +451,8 @@ body.felt #fRed{visibility:hidden}
 #fMap .m-node .pw{inset:0;width:100%;height:100%;transform-origin:50% 43%}
 #fMap .m-node.lock{cursor:default}#fMap .m-node.nx.lock{filter:saturate(.15) brightness(.72)}
 #fMap .m-node.fin{cursor:default}#fMap .m-node>:is(b,.pw,.lk2){position:absolute}#fMap .m-node>:is(b,.lk2){margin-bottom:calc(var(--u)*15)}#fMap .m-node .lk2{width:calc(var(--u)*52);height:calc(var(--u)*66.6);transform-origin:50% 60%}#fMap .m-node .lk2 img{position:absolute;inset:0;width:100%;height:100%}#fMap .m-node .lk2 img:first-child{transform-origin:79% 44%}#fMap .m-node.opening{transition:filter .5s}
-#fMap .m-node.here::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:calc(var(--u)*4) dashed #FCC74D;animation:mPulse .9s ease-in-out infinite alternate}
 @keyframes mNodeGig{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}15%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.1)}35%{transform:translate(-50%,-50%) rotate(12deg) scale(1.1)}55%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.05)}75%{transform:translate(-50%,-50%) rotate(4deg) scale(1.02)}100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
 #fMap .m-node.gig{animation:mNodeGig .6s ease-out}
-@keyframes mPulse{to{transform:scale(1.08)}}
 #fMap .m-bar{position:absolute;left:0;width:100%;top:var(--t);height:calc(var(--u)*218)}
 #fMap .m-barimg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 calc(var(--u)*-3) calc(var(--u)*6) rgba(0,0,0,.4))}
 #fMap .mi{position:absolute;width:calc(var(--u)*100);height:calc(var(--u)*100);border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.32)) drop-shadow(0 calc(var(--u)*6) calc(var(--u)*7) rgba(0,0,0,.42))}
@@ -468,7 +466,7 @@ body.felt #fRed{visibility:hidden}
 #fMap .ck img{width:100%;height:auto;display:block}
 #fMap #mMsgs{animation:mGig 2s ease-in-out infinite;transform-origin:50% 55%}
 @keyframes mGig{0%{transform:rotate(0) scale(1)}5%{transform:rotate(-9deg) scale(1.1)}11%{transform:rotate(9deg) scale(1.1)}17%{transform:rotate(-7deg) scale(1.06)}22%{transform:rotate(6deg) scale(1.04)}27%{transform:rotate(-3deg) scale(1.02)}32%,100%{transform:rotate(0) scale(1)}}
-@media (prefers-reduced-motion:reduce){#fMap .m-node.here::after,#fMap .ck.pop,#fMap #mMsgs,#fMap .m-node.gig{animation:none}}
+@media (prefers-reduced-motion:reduce){#fMap .ck.pop,#fMap #mMsgs,#fMap .m-node.gig{animation:none}}
 #front .f-play2{position:absolute;left:50%;top:87.8%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.02) calc(var(--sw)*.022) rgba(0,0,0,.6));border:0;background:none;padding:0;cursor:pointer}
 #front .f-play2>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #front .f-play2 .pw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.13);text-shadow:0 .04em 0 rgba(90,20,10,.45)}

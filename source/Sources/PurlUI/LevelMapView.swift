@@ -106,7 +106,8 @@ struct LevelMapView: View {
         if let st, st.left == 0 {
             button("m-d9", g.rect(429, 670, 661, 964), S.messages, giggle: true) { app.go(.secret(st.index)) }
                 .overlay { Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
-                    .frame(width: 250 * g.k, height: 250 * g.k).scaleEffect(pulse && !reduceMotion ? 1.06 : 1).position(x: g.x0 + 545 * g.k, y: g.y0 + 812 * g.k).allowsHitTesting(false) }
+                    .frame(width: 250 * g.k, height: 250 * g.k).scaleEffect(pulse && !reduceMotion ? 1.06 : 1).position(x: g.x0 + 545 * g.k, y: g.y0 + 812 * g.k).allowsHitTesting(false)
+                    .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } } }
         } else {
             let r = g.rect(474, 316, 632, 470)
             ZStack {
@@ -230,7 +231,7 @@ struct LevelMapView: View {
     }
 
     /// One level button. Its state is clear from its shape as well as its colour: a paw print on a finished level, the number on the level
-    /// to play now (with a pulsing ring), the same padlock as the secret-message tile on levels still ahead, a gift for a bonus level.
+    /// to play now, the same padlock as the secret-message tile on levels still ahead, a gift for a bonus level.
     func node(_ lv: Int, _ g: MapGeo) -> some View {
         let finished = done(lv), bonus = lv >= Profile.pathLevels
         let here = !finished && lv == currentLevel
@@ -243,11 +244,6 @@ struct LevelMapView: View {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: disc)
                     .saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72))
-                if here && !(opening && step < 6) {
-                    Ellipse().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
-                        .frame(width: d * 1.16, height: disc * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
-                        .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } }
-                }
                 if finished {
                     Pic("m-paw", stretch: true).frame(width: d, height: disc).shadow(color: Color(red: 0.43, green: 0.06, blue: 0.02).opacity(0.7), radius: 1.5 * g.k, y: 1.5 * g.k)
                         .scaleEffect(wonNow && step < 2 ? 2.2 : 1, anchor: UnitPoint(x: 0.5, y: 0.43)).rotationEffect(.degrees(wonNow && step < 2 ? -26 : 0)).opacity(wonNow && step < 2 ? 0 : 1)
