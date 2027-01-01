@@ -14,7 +14,7 @@ struct BoardLayout {
     var rowGap: CGFloat {          // room for the rope between rows
         let least = max(16, tile * 0.55)
         guard height0 > 0, rows.count > 1 else { return least }
-        let spare = (height0 - CGFloat(rows.count + 1) * tile) / CGFloat(rows.count - 1)
+        let spare = (height0 - (CGFloat(rows.count) + 1.2) * tile) / CGFloat(rows.count - 1)
         return min(max(least, spare), tile * 1.65)
     }
     var bonusGap: CGFloat { 22 }
@@ -154,7 +154,7 @@ struct PuzzleBody: View {
         var l = layout
         let n = CGFloat(l.rows.count)
         l.height0 = height
-        l.cap = max(30, min(l.cap, (height - 10) / (n + 0.6 * (n - 1))))
+        l.cap = max(30, min(l.cap, height / (n + 0.9 + 0.6 * (n - 1))))
         return l
     }
 
@@ -297,6 +297,7 @@ struct YarnThread: View {
     let path: Path, hue: Int, set: Bool
     var rope = false
     var ropeWidth: CGFloat = 12
+    private var bleed: CGFloat { ropeWidth * 4 }       // the drawing reaches past the rows, so a loop on the last row is not cut off
     @State private var pulled: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -304,7 +305,7 @@ struct YarnThread: View {
         let colour = Yarn.colour(hue), dash = Yarn.dash(hue)
         ZStack {
             #if canImport(ImageIO)
-            if rope { RopeStroke(path: path, hue: hue, upTo: pulled ?? 1, width: ropeWidth).shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2) }
+            if rope { RopeStroke(path: path.offsetBy(dx: bleed, dy: bleed), hue: hue, upTo: pulled ?? 1, width: ropeWidth).padding(-bleed).shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2) }
             else { thin(colour, dash); bold(colour, dash) }
             #else
             thin(colour, dash); bold(colour, dash)

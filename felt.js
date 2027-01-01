@@ -5,7 +5,7 @@
   const stage = document.getElementById('stage'); if (!stage || typeof game === 'undefined' || !game.renderVals) return;
   const FRAMES = [[6, 3, 0, 1, 2], [1, 3, 2, 6, 0], [0, 3, 1, 2, 6]];                       // gold, coral, teal, purple, blue, as in the mockup
   const ROPES = ['gold', 'teal', 'red', 'purple', 'blue', 'green', 'pink', 'orange'];
-  const im = (n) => `img/p-${n}.webp`, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const im = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const box = document.createElement('section'); box.id = 'felt'; box.setAttribute('aria-label', 'Puzzle');
   box.innerHTML = `<div class="fw"><header><button class="w-home" type="button" aria-label="Home"><img src="img/f-home.webp" alt=""></button>
       <div class="w-head"><b class="w-world"></b><span><i class="w-lv"></i><em class="w-stars"></em></span></div>
