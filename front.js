@@ -6,7 +6,7 @@
   // the shared picture of the loading screen and the main page: knit, yarn at the screen edges, the felt placard with LIVE title
   // lettering, Purl on the rug, the WORD tiles. Numbers are the same as the Swift app's (IntroLayout).
   const P = (img, m, x, y, w, r = 0) => `<img class="pc ${m}" style="--x:${x};--y:${y};--w:${w};--r:${r}deg" src="img/h-${img}.webp" alt="" draggable="false">`;
-  const scene = (bottom) => `<img class="fk" src="img/h-knit.webp" alt="" draggable="false"><div class="fs">
+  const scene = (bottom) => `<img class="fk" src="img/h-knit-big.webp" alt="" draggable="false"><div class="fs">
     ${[['ball-coral','l',0.10,0.088,0.27],['ball-mustard','r',0.10,0.080,0.23],['ball-teal','l',0.08,0.735,0.26],['ball-orange','r',0.07,0.815,0.21],
        ['leaf','r',0.21,0.135,0.11,20],['heart-c1','r',0.13,0.20,0.09,12],['heart-c2','l',0.09,0.385,0.10,-12],['heart-o1','r',0.07,0.44,0.10,10],
        ['fl1','l',0.30,0.185,0.075],['fl2','l',0.07,0.31,0.09],['fl3','r',0.07,0.33,0.10],['fl4','l',0.13,0.56,0.09],['fl5','r',0.09,0.58,0.085],
@@ -55,6 +55,8 @@
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }
   $('fSay').textContent = SAYINGS[((n % SAYINGS.length) + SAYINGS.length) % SAYINGS.length];
+  // a small buzz under the finger on every button (phones that allow it)
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button,[role=button]')) { try { navigator.vibrate && navigator.vibrate(8); } catch (x) { /* not supported */ } } }, true);
   show('load');
-  setTimeout(() => { if (shown === 'load') show('title'); }, 1800);
+  setTimeout(() => { if (shown === 'load') show('title'); }, 2500);   // the loading screen always stays at least this long
 })();

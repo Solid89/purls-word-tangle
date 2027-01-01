@@ -1,25 +1,26 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// The knit behind the intro screens: Kelly's whole picture (the upper part is the backdrop, the ribbed band is the floor), scaled to
-/// cover the screen and centre-cropped. Never tiled and never stretched.
+/// The knit behind the intro screens: Kelly's picture, with her horizontal seam kept as the floor line. The stitches are ALWAYS the same
+/// small size (`pointsPerPixel`), on every device. Where a screen is bigger than her picture, the knit carries on past her edges:
+/// the big file is her picture with the same stitches continued on all four sides. The seam is placed at `seamY` (just behind the rug).
 struct KnitBackground: View {
+    static let pointsPerPixel: CGFloat = 0.74
+    static let pictureSize = CGSize(width: 2400, height: 2452)
+    static let seamRow: CGFloat = 1367
+    let screen: CGSize, seamY: CGFloat
     var body: some View {
-        GeometryReader { geo in
-            #if canImport(ImageIO)
-            if let cg = PicCache.image("h-knit") {
-                let iw = CGFloat(cg.width), ih = CGFloat(cg.height)
-                let s = max(geo.size.width / iw, geo.size.height / ih)
-                Image(decorative: cg, scale: 1).resizable().interpolation(.high)
-                    .frame(width: iw * s, height: ih * s)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                    .frame(width: geo.size.width, height: geo.size.height).clipped()
-            } else { Theme.deepTeal }
-            #else
-            Theme.deepTeal
-            #endif
-        }
-        .ignoresSafeArea().accessibilityHidden(true)
+        #if canImport(ImageIO)
+        if let cg = PicCache.image("h-knit-big") {
+            let k = Self.pointsPerPixel
+            Image(decorative: cg, scale: 1).resizable().interpolation(.high)
+                .frame(width: Self.pictureSize.width * k, height: Self.pictureSize.height * k)
+                .position(x: screen.width / 2, y: seamY - Self.seamRow * k + Self.pictureSize.height * k / 2)
+                .frame(width: screen.width, height: screen.height).clipped().accessibilityHidden(true)
+        } else { Theme.deepTeal }
+        #else
+        Theme.deepTeal
+        #endif
     }
 }
 
@@ -30,6 +31,8 @@ struct IntroLayout {
     let screen: CGSize, safe: EdgeInsets
     var sw: CGFloat { min(screen.width, safeHeight * 0.463) }          // stage width
     var safeHeight: CGFloat { screen.height - safe.top - safe.bottom }
+    /// Where the knit's floor seam sits: just behind the rug.
+    var seamY: CGFloat { safe.top + 0.565 * safeHeight }
     var ox: CGFloat { (screen.width - sw) / 2 }
     /// A point in the stage: x across the stage width (0-1), y down the safe height (0-1).
     func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * sw, y: safe.top + y * safeHeight) }
@@ -86,11 +89,12 @@ struct IntroStage<Bottom: View>: View {
 
     var body: some View {
         ZStack {
-            KnitBackground()
+            Theme.deepTeal.ignoresSafeArea()
             GeometryReader { geo in
                 // the reader ignores the safe area, so its size is the whole screen and its insets say where the safe area is
                 let lay = IntroLayout(screen: geo.size, safe: geo.safeAreaInsets)
                 ZStack(alignment: .topLeading) {
+                    KnitBackground(screen: lay.screen, seamY: lay.seamY)
                     ForEach(IntroLayout.edgePieces) { p in piece(p, lay) }
                     piece(IntroLayout.plate, lay).accessibilityElement().accessibilityLabel(S.title).accessibilityAddTraits(.isHeader)
                     ForEach(IntroLayout.columnPieces) { p in piece(p, lay) }

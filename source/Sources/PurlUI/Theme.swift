@@ -44,6 +44,7 @@ private struct SquashBody: View {
             .brightness(configuration.isPressed ? -0.06 : 0)      // darker, never whiter
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, down in if down && quiet { app.sfx(.tap, volume: 0.22) } }
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: configuration.isPressed) { _, down in down }   // a small tap under the finger on every button
     }
 }
 #endif

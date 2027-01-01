@@ -6,7 +6,9 @@ import PurlCore
 /// saying below it (a different one each launch, the first being "Untangling letters..."). It stays for `minimum` seconds so the
 /// player sees it, then calls `finished` by itself, so it can never be a dead end. Pass `progress` to freeze a frame (for screenshots).
 struct LoadingView: View {
-    var minimum: Double = 1.8
+    /// The loading screen always stays at least this long, so the bar can fill from empty to full and the player sees it.
+    static let minimumSeconds: Double = 2.5
+    var minimum: Double = LoadingView.minimumSeconds
     var saying: String = LoadingSayings.saying(launch: 0)
     var progress: Double? = nil
     let finished: () -> Void
@@ -36,14 +38,14 @@ struct LoadingView: View {
 }
 
 /// The loading bar, from Kelly's art: her empty felt tray, her orange rope filling it from the left (clipped to a rounded end, so it is
-/// always a clean strand), and her orange yarn ball riding the end. Numbers are in the art's own pixels (tray 655 x 84).
+/// always a clean strand), and her orange yarn ball sitting still at the far right (the rope slides in under it). Numbers are in the art's own pixels (tray 655 x 84).
 struct TrayBar: View {
     var value: Double
     var body: some View {
         GeometryReader { geo in
             let u = geo.size.width / 655
             let v = min(1, max(0, value))
-            let fillW = (40 + 513 * v) * u
+            let fillW = (40 + 506 * v) * u
             ZStack(alignment: .topLeading) {
                 Pic("h-tray", stretch: true).frame(width: 655 * u, height: 84 * u)
                 ropeFill(u: u).frame(width: 553 * u, height: 41 * u, alignment: .leading).clipped()
@@ -52,7 +54,7 @@ struct TrayBar: View {
                     .shadow(color: .black.opacity(0.35), radius: u * 2, y: u)
                 Pic("h-yarn", stretch: true).frame(width: 181 * u, height: 124 * u)
                     .shadow(color: .black.opacity(0.5), radius: u * 6, y: u * 4)
-                    .offset(x: (18 + 513 * v) * u, y: -11 * u)
+                    .offset(x: 524 * u, y: -11 * u)     // the ball stays put at the far right, as in the mockup; only the bar moves
             }
         }
         .accessibilityHidden(true)

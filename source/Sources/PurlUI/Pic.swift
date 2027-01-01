@@ -33,7 +33,7 @@ extension Pic where Fallback == EmptyView {
     private static var cache: [String: CGImage] = [:]
     static func image(_ name: String) -> CGImage? {
         if let c = cache[name] { return c }
-        guard let url = Bundle.module.url(forResource: name, withExtension: "png"),
+        guard let url = Bundle.module.url(forResource: name, withExtension: "png") ?? Bundle.module.url(forResource: name, withExtension: "jpg"),
               let src = CGImageSourceCreateWithURL(url as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
         cache[name] = img
         return img
