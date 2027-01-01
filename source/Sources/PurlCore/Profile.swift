@@ -120,6 +120,8 @@ public struct Profile: Codable, Equatable, Sendable {
             let known = Set(Achievements.all.map(\.id)); var seen = Set<String>()
             st.claimed = r.claimed.filter { known.contains($0) && seen.insert($0).inserted }
             st.seen = r.seen.filter { Seen.all.contains($0) }
+            st.spring = r.spring.map { max(0, min($0, 1_000_000)) }; st.eventRosettes = r.eventRosettes.map { max(0, min($0, 1_000_000)) }
+            let awards = known.union(RosetteAward.all.map(\.id)); st.on = r.on?.filter { awards.contains($0.key) && (0..<1_000_000).contains($0.value) }
             s.statsRecord = st
         }
         if let r = store {

@@ -87,7 +87,27 @@ public struct StatsRecord: Codable, Equatable, Sendable {
     public var unaided = 0         // levels first finished with no hints
     public var claimed: [String] = []
     public var seen: [String] = []      // tutorials and intros already shown (see `Seen`)
+    public var spring: Int?             // rosettes won in March, April or May   (these three are nil in saves from before the awards folder)
+    public var eventRosettes: Int?      // rosettes won in seasonal events
+    public var on: [String: Int]?       // award -> the day number it was reached (0: reached before days were kept)
     public init() {}
+}
+
+/// Kelly's nine rosettes (Jan 1, 2027): collected, each with the day it was won. They pay nothing.
+public struct RosetteAward: Equatable, Sendable, Identifiable {
+    public enum Kind: Sendable { case any, flower, nature, night, spring, event }
+    public let id: String, title: String, detail: String, kind: Kind, goal: Int
+    public static let all: [RosetteAward] = [
+        .init(id: "r1", title: "First Rosette", detail: "Earn your first rosette", kind: .any, goal: 1),
+        .init(id: "r2", title: "Cozy Heart", detail: "Earn 5 rosettes", kind: .any, goal: 5),
+        .init(id: "r3", title: "Spring Bloom", detail: "Earn 8 spring rosettes", kind: .spring, goal: 8),
+        .init(id: "r4", title: "Petal Garland", detail: "Earn a flower rosette", kind: .flower, goal: 1),
+        .init(id: "r5", title: "Star Bouquet", detail: "Earn 10 rosettes", kind: .any, goal: 10),
+        .init(id: "r6", title: "Master Rosette", detail: "Collect 15 rosettes", kind: .any, goal: 15),
+        .init(id: "r7", title: "Herb Garden", detail: "Earn 6 nature rosettes", kind: .nature, goal: 6),
+        .init(id: "r8", title: "Night Bloom", detail: "Collect 5 night rosettes", kind: .night, goal: 5),
+        .init(id: "r9", title: "Grand Garland", detail: "Collect all event rosettes", kind: .event, goal: 8),
+    ]
 }
 
 public struct AchievementClaim: Equatable, Sendable {
@@ -122,6 +142,35 @@ public extension Profile {
         case .earned: return stats.earned
         case .spent: return stats.spent
         }
+    }
+
+    /// Flower rosettes are Clay Garden's, nature ones Timber Bay's and Clay Garden's, night ones Moonrock Mile's.
+    func progress(_ r: RosetteAward) -> Int {
+        func won(_ worlds: Int...) -> Int { worlds.map { w in rosette[w].filter { $0 }.count }.reduce(0, +) }
+        switch r.kind {
+        case .any: return totalRosettes
+        case .flower: return won(3)
+        case .nature: return won(1, 3)
+        case .night: return won(6)
+        case .spring: return stats.spring ?? 0
+        case .event: return stats.eventRosettes ?? 0
+        }
+    }
+
+    /// Writes down the day for every award reached since last time. The very first time, the ones already reached get no day.
+    mutating func markAwards(today: Int = DayClock.dayNumber()) {
+        let reached = Achievements.all.filter { isReached($0) }.map(\.id) + RosetteAward.all.filter { progress($0) >= $0.goal }.map(\.id)
+        let known = stats.on, fresh = reached.filter { known?[$0] == nil }
+        guard known == nil || !fresh.isEmpty else { return }
+        var s = stats, on = known ?? [:]; for id in fresh { on[id] = known == nil ? 0 : today }
+        s.on = on; stats = s
+    }
+    mutating func noteRosette(today: Int, event: Bool = false) {
+        let month = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "UTC")!, from: Date(timeIntervalSince1970: Double(today) * 86400)).month ?? 1
+        var s = stats
+        if (3...5).contains(month) { s.spring = (s.spring ?? 0) + 1 }
+        if event { s.eventRosettes = (s.eventRosettes ?? 0) + 1 }
+        stats = s
     }
 
     func isReached(_ a: Achievement) -> Bool { progress(a) >= a.goal }

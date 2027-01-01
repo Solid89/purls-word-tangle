@@ -29,7 +29,7 @@ public struct PurlRootView: View {
                         #else
                         PlaceholderScreen(title: S.store)
                         #endif
-                    case .achievements: AchievementsView()
+                    case .achievements: LevelMapView(awardsOpen: true)
                     case .event: EventView()
                     case .eventPlay(let i): PuzzleScreen(event: model, level: i)
                     case .settings: SettingsView()

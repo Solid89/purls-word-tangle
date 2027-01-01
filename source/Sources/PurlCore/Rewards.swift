@@ -40,6 +40,7 @@ public extension Profile {
     /// Finish a path or star level. Progress and prizes count the moment the puzzle is won.
     @discardableResult
     mutating func finishLevel(world w: Int, level lv: Int, puzzle p: PuzzleState, today: Int = DayClock.dayNumber()) -> LevelAward {
+        markAwards(today: today)            // before: awards reached in an older save get no day
         let first = lv < Profile.pathLevels ? lv >= prog[w] : rate[w][lv] == 0
         let at = Pay.finds.firstIndex(of: lv)
         let c = (at != nil && at! < 3) ? Pay.find(world: w, at: at!) : nil
@@ -51,11 +52,12 @@ public extension Profile {
                          : Pay.replay + more * Pay.perNewStar
         if lv < Profile.pathLevels { prog[w] = max(prog[w], lv + 1) }
         rate[w][lv] = max(rate[w][lv], shone)
-        if rosetted { rosette[w][lv] = true }
+        if rosetted { if !rosette[w][lv] { noteRosette(today: today) }; rosette[w][lv] = true }
         if let got { owned.append(got) }
         buttons += earn; noteEarned(earn)
         noteGoal(day: today, level: true, early: p.early > 0)
         if first && p.used == 0 { var s = stats; s.unaided += 1; stats = s }
+        markAwards(today: today)
         return LevelAward(buttons: earn, stars: shone, first: first, collectible: got, rosette: rosetted, finishedWorld: first && lv == 19)
     }
 
@@ -66,6 +68,7 @@ public extension Profile {
     /// The daily's payout itself: `early` counts bonus letters typed early (a Secret Messages daily has none).
     @discardableResult
     mutating func finishDaily(day n: Int, early: Int) -> DailyAward {
+        markAwards(today: n)
         let save = lastDaily == n - 2 && spare > 0 && streak > 0
         let newStreak = (lastDaily == n - 1 || save) ? streak + 1 : 1
         let gifts = Pay.streakGifts.filter { newStreak >= $0.days && !owned.contains($0.collectible) }.map(\.collectible)
@@ -77,12 +80,16 @@ public extension Profile {
         owned += gifts; buttons += earn; noteEarned(earn)
         var st = stats; st.dailies += 1; stats = st
         noteGoal(day: n, daily: true, early: early > 0)
+        if early > 0 { noteRosette(today: n) }
+        markAwards(today: n)
         return DailyAward(buttons: earn, streak: newStreak, collectibles: gifts, usedSpare: save)
     }
 
     /// Finish level `index` (0...4) of a seasonal event. `key` is the event's key for that year, `collectible` its prize.
     @discardableResult
     mutating func finishEvent(key: String, index i: Int, collectible c: Int, puzzle p: PuzzleState, today: Int = DayClock.dayNumber()) -> EventAward {
+        markAwards(today: today)
+        if p.early > 0 && i >= events[key] ?? 0 { noteRosette(today: today, event: true) }      // a level's rosette counts once
         let done = max(events[key] ?? 0, i + 1)
         events[key] = done
         let got = (done > 4 && !owned.contains(c)) ? c : nil
@@ -90,6 +97,7 @@ public extension Profile {
         let earn = Pay.eventLevel + p.early * Pay.earlyBonusLetter
         buttons += earn; noteEarned(earn)
         noteGoal(day: today, early: p.early > 0)
+        markAwards(today: today)
         return EventAward(buttons: earn, collectible: got, done: done)
     }
 

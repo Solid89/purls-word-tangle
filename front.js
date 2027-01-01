@@ -131,7 +131,7 @@
     at(t + 1400, () => { num.style.opacity = ''; num.animate([{ scale: 0 }, { scale: 1.3, offset: 0.6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); next.classList.add('here'); next.classList.remove('opening'); sound('good'); });
   }
   function buildMap() {
-    const s = game.g(), w = curWorld(), c = $('mContent');
+    const s = game.mark(), w = curWorld(), c = $('mContent'); badge(s);
     const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
     for (let lv = 20; lv < 22; lv++) if (game.can(s, w, lv) && !(s.rate[w][lv] > 0)) list.push(lv);
     const isDone = (lv) => lv < 20 ? lv < s.prog[w] : s.rate[w][lv] > 0;
@@ -165,7 +165,7 @@
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
-  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = to('map');
+  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
   $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
@@ -207,13 +207,56 @@
   function calendar() { clearTimeout(shutting); say2 = false; dragged = false; cards(); cat.style.transform = ''; cs.classList.remove('hold'); cs.style.display = 'block'; void cat.offsetWidth; cs.classList.add('on'); }
   function away() { cs.classList.remove('on', 'hold'); cat.style.transform = ''; clearTimeout(shutting); shutting = setTimeout(() => { cs.style.display = 'none'; }, calm ? 0 : 280); }
   let pull = null;
-  cs.addEventListener('pointerdown', (e) => { if (!cs.classList.contains('on') || pull) return; dragged = false; pull = { id: e.pointerId, y: e.clientY, d: 0, v: 0, last: e.clientY, t: e.timeStamp }; });
-  cs.addEventListener('pointermove', (e) => { if (!pull || e.pointerId !== pull.id) return; const d = e.clientY - pull.y;
-    if (!dragged && Math.abs(d) < 8) return; if (!dragged) { dragged = true; cs.classList.add('hold'); try { cs.setPointerCapture(e.pointerId); } catch (x) { /* the finger has gone */ } }
-    pull.v = (e.clientY - pull.last) / Math.max(1, e.timeStamp - pull.t); pull.last = e.clientY; pull.t = e.timeStamp; pull.d = d; cat.style.transform = `translateY(${d > 0 ? d : d / 6}px)`; });
-  const drop = (e) => { if (!pull || e.pointerId !== pull.id) return; const p = pull; pull = null; if (!dragged) return; cs.classList.remove('hold'); if (e.type === 'pointerup' && (p.d > innerHeight * 0.14 || (p.d > 24 && p.v > 0.5))) away(); else cat.style.transform = ''; };
-  cs.addEventListener('pointerup', drop); cs.addEventListener('pointercancel', drop);
-  cs.addEventListener('click', (e) => { if (!dragged && (e.target === cs || e.target === cat)) away(); });
+  // a card that came up from the bottom edge goes back down when it is pulled, or when the background is tapped. `may` can leave a touch to a list that scrolls
+  function pulls(root, box, hide, may) {
+    root.addEventListener('pointerdown', (e) => { if (!root.classList.contains('on') || pull) return; dragged = false; pull = { id: e.pointerId, y: e.clientY, d: 0, v: 0, last: e.clientY, t: e.timeStamp, at: e.target }; });
+    root.addEventListener('pointermove', (e) => { if (!pull || e.pointerId !== pull.id) return; const d = e.clientY - pull.y;
+      if (!dragged && Math.abs(d) < 8) return; if (!dragged) { if (may && !may(pull.at, d)) { pull = null; return; } dragged = true; root.classList.add('hold'); try { root.setPointerCapture(e.pointerId); } catch (x) { /* the finger has gone */ } }
+      pull.v = (e.clientY - pull.last) / Math.max(1, e.timeStamp - pull.t); pull.last = e.clientY; pull.t = e.timeStamp; pull.d = d; box.style.transform = `translateY(${d > 0 ? d : d / 6}px)`; });
+    const drop = (e) => { if (!pull || e.pointerId !== pull.id) return; const p = pull; pull = null; if (!dragged) return; root.classList.remove('hold'); if (e.type === 'pointerup' && (p.d > innerHeight * 0.14 || (p.d > 24 && p.v > 0.5))) hide(); else box.style.transform = ''; };
+    root.addEventListener('pointerup', drop); root.addEventListener('pointercancel', drop);
+    root.addEventListener('click', (e) => { if (!dragged && (e.target === root || e.target === box)) hide(); });
+  }
+  pulls(cs, cat, away);
+  // the awards: a felt folder with three tabs, up from the bottom edge (Kelly's mockup, 756 wide). Trophies and medals pay a prize when claimed; rosettes carry their date
+  const as = document.createElement('div'); as.className = 'cal aws'; as.setAttribute('role', 'dialog'); as.setAttribute('aria-modal', 'true'); as.setAttribute('aria-label', 'Awards'); $('fMap').appendChild(as);
+  const box = document.createElement('div'); box.className = 'ac'; as.appendChild(box);
+  const SHELVES = [['t', 'Trophies', 'i1'], ['m', 'Medals', 'i2'], ['r', 'Rosettes', 'i3']], PAY = { button: 'coin', hint: 'i-bulb', check: 'i-check', gift: 'cal-mug' };
+  let shelf = 'r', order = {}, won = {}, leaving = 0;
+  const onDay = (n) => new Date(n * 864e5).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  function foot(s, k, v, on) { // under each award: how far it is, its prize to claim, or the day it was won
+    if (on === undefined) return `<div class="ab" role="img" aria-label="${v.toLocaleString('en-US')} of ${k.goal.toLocaleString('en-US')}"><i style="width:${(100 * v / k.goal).toFixed(1)}%"><b style="${back('aw-fill')}"></b></i><span${k.goal > 999 ? ' class="sm"' : ''}>${v.toLocaleString('en-US')} / ${k.goal.toLocaleString('en-US')}</span><img src="${art('aw-ball')}" alt=""></div>`;
+    if (k.pay && !s.aw.paid.includes(k.id)) return `<button class="ap" type="button" data-id="${k.id}" style="${back('cal-claim')}" aria-label="Claim ${k.pay === 'gift' ? 'a gift' : k.v + ' ' + k.pay + (k.v > 1 ? 's' : '')} for ${k.n}"><span>Claim</span><img src="${k.pay === 'gift' ? A['c-' + COL[k.v][0]] : art(PAY[k.pay])}" alt="">${k.pay === 'gift' ? '' : `<span>${k.v}</span>`}</button>`;
+    return `<div class="ad" style="${back('aw-date')}"><span>${on ? onDay(on) : 'Earned'}</span></div>`;
+  }
+  function award(s, k) {
+    const on = s.aw.on[k.id], v = Math.min(k.goal, game.count(s, k.m)), pic = k.shelf === 'r' ? k.id : k.shelf, d = won[k.id] ? 'You got ' + won[k.id] + '!' : k.d;
+    return `<article class="aa${on === undefined ? '' : ' won'}" data-a="${k.id}" style="${back('aw-card')}"><img class="ag" src="${art('aw-' + pic + (on === undefined ? 'x' : ''))}" alt="${on === undefined ? 'Locked' : 'Won'}"><h3><b>${k.n}</b></h3><p><b>${d}</b></p>${foot(s, k, v, on)}</article>`;
+  }
+  function folder(keep) {
+    const s = game.g(), wait = game.waiting(s), list = (order[shelf] = order[shelf] || AWARDS.filter((k) => k.shelf === shelf).sort((a, b) => wait.includes(b) - wait.includes(a))), old = box.querySelector('.al'), y = keep && old ? old.scrollTop : 0;
+    box.innerHTML = `<div class="ah" role="tablist">${SHELVES.map(([k, n, ic], i) => { const w = wait.filter((x) => x.shelf === k).length, on = k === shelf; return `<button class="at${on ? ' on' : ''}" type="button" role="tab" aria-selected="${on}" data-k="${k}" style="--i:${i};${back(on ? 'aw-tabon' : 'aw-tab')}"><img src="${art('aw-' + ic)}" alt=""><span>${n}</span>${w ? `<em aria-label="${w} to claim">${w}</em>` : ''}</button>`; }).join('')}</div>
+      <div class="ai"></div><div class="al${list.length > 9 ? ' long' : ''}" role="tabpanel" aria-label="${SHELVES.find(([k]) => k === shelf)[1]}">${list.map((k) => award(s, k)).join('')}</div><div class="af" style="${back('aw-frame')}"></div>`;
+    box.querySelector('.al').scrollTop = y; fit(); badge(s);
+  }
+  function fit() { // words that are too long for their card are set a little smaller; measured first, then set, so the page is laid out twice at most
+    const all = [...box.querySelectorAll('.aa h3 b,.aa p b,.ad span')].map((el) => { const m = el.parentNode, two = m.tagName === 'P', w = m.clientWidth - (m.className === 'ad' ? parseFloat(getComputedStyle(m).paddingLeft) + parseFloat(getComputedStyle(m).paddingRight) : 0); return [el, Math.min(1, w / el.offsetWidth, two ? Math.sqrt(m.clientHeight / el.offsetHeight) : 1)]; });
+    all.forEach(([el, k]) => { if (k < 1) el.style.fontSize = (Math.floor(k * 97) / 100) + 'em'; });
+  }
+  box.addEventListener('click', (e) => {
+    if (dragged) return; const t = e.target.closest('.at'), c = e.target.closest('.ap');
+    if (t && t.dataset.k !== shelf) { shelf = t.dataset.k; folder(); }
+    if (c) { const id = c.dataset.id, got = game.prizeOf(id); if (!got) return; won[id] = got; folder(true); const el = box.querySelector(`[data-a="${id}"] .ag`); if (el && !calm) el.animate([{ scale: 1 }, { scale: 1.18, rotate: '-5deg', offset: 0.35 }, { scale: 0.96, rotate: '3deg', offset: 0.7 }, { scale: 1, rotate: '0deg' }], { duration: 480, easing: 'ease-out' }); }
+  });
+  // in a long list a finger scrolls; pulled down from its very top, the folder follows instead
+  const inList = (t) => t.closest && t.closest('.al.long'); let ty = 0;
+  box.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchmove', (e) => { const l = inList(e.target); if (l && l.scrollTop <= 0 && e.touches[0].clientY > ty && e.cancelable) e.preventDefault(); }, { passive: false });
+  function awards() { clearTimeout(leaving); game.mark(); order = {}; won = {}; dragged = false; const w = game.waiting(game.g())[0]; shelf = w ? w.shelf : 'r'; as.style.display = 'block'; folder(); box.style.transform = ''; as.classList.remove('hold'); void box.offsetWidth; as.classList.add('on'); }
+  function close() { as.classList.remove('on', 'hold'); box.style.transform = ''; clearTimeout(leaving); leaving = setTimeout(() => { as.style.display = 'none'; }, calm ? 0 : 280); }
+  pulls(as, box, close, (t, d) => { const l = inList(t); return !l || (d > 0 && l.scrollTop <= 0); });
+  let early = false; function ahead() { if (early) return; early = true; ['frame', 'tab', 'tabon', 'card', 'i1', 'i2', 'i3', 'date', 'fill', 'ball', 't', 'tx', 'm', 'mx', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => ['r' + i, 'r' + i + 'x'])].forEach((n) => { const i = new Image(); i.src = art('aw-' + n); early = [].concat(early, i); }); } // its pictures are fetched before it is opened
+  function badge(s) { setTimeout(ahead, 900); const n = game.waiting(s).length, b = $('mAwards'); let e = b.querySelector('em'); if (!n) { if (e) e.remove(); } else { if (!e) { e = document.createElement('em'); b.appendChild(e); } e.textContent = n; } b.setAttribute('aria-label', n ? `Awards, ${n} to claim` : 'Awards'); }
   // anything in the old game that still asks for its Daily page gets the level page with the two cards
   const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { return page(() => { up0({ ...x, screen: 'map' }); show('map'); calendar(); }); } return up0(x); };
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")

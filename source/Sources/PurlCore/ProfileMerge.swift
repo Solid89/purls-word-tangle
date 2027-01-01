@@ -52,6 +52,9 @@ public enum ProfileMerge {
             s.earned = max(x.earned, y.earned); s.spent = max(x.spent, y.spent)
             s.dailies = max(x.dailies, y.dailies); s.unaided = max(x.unaided, y.unaided)
             s.claimed = Array(Set(x.claimed).union(y.claimed)).sorted(); s.seen = Array(Set(x.seen).union(y.seen)).sorted()
+            if x.spring != nil || y.spring != nil { s.spring = max(x.spring ?? 0, y.spring ?? 0) }
+            if x.eventRosettes != nil || y.eventRosettes != nil { s.eventRosettes = max(x.eventRosettes ?? 0, y.eventRosettes ?? 0) }
+            if x.on != nil || y.on != nil { s.on = (x.on ?? [:]).merging(y.on ?? [:]) { min($0, $1) } }     // the earliest day stands
             m.statsRecord = s
         }
         if a.store != nil || b.store != nil {

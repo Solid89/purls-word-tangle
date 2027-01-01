@@ -136,7 +136,11 @@ final class RenderTests: XCTestCase {
         try render("store", NavigationStack { StoreView() }.environment(a), size: size)
         #endif
         a.update { $0.rate[0][0] = 3; $0.prog[0] = 12; $0.rosette[0][0] = true }
-        try render("achievements", NavigationStack { AchievementsView() }.environment(a), size: CGSize(width: 393, height: 1500))
+        a.update { $0.stats.on = ["r1": 20525, "r2": 20546, "first-stitch": 20525]; $0.stats.claimed = ["first-stitch"]; $0.stats.eventRosettes = 4 }
+        for (name, shelf) in [("awards-rosettes", AwardsFolder.Shelf.rosettes), ("awards-trophies", .trophies), ("awards-medals", .medals)] {
+            try render(name, LevelMapView(flat: true).environment(a).overlay { AwardsFolder(settled: true, shelf: shelf) {}.environment(a) }, size: CGSize(width: 393, height: 852))
+        }
+        try render("awards-ipad", LevelMapView(flat: true).environment(a).overlay { AwardsFolder(settled: true) {}.environment(a) }, size: CGSize(width: 820, height: 1180))
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
         try render("event", NavigationStack { EventView() }.environment(a), size: size)
         try render("guide-worlds", WorldsTutorial(world: 0, settled: true) { }.environment(a), size: size)

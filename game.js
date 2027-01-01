@@ -225,6 +225,48 @@ let WAY = [NODES, NODES.map(([x, y]) => [390 - x, y])], WAYP = [NP, NP.map(mirro
 const SEASONS = [
   { id: 'a', w: 4, c: 35, from: [12, 20], to: [1, 2], n: 'Winter week' }, { id: 'b', w: 2, c: 36, from: [2, 8], to: [2, 16], n: 'Sweetheart week' }, { id: 'c', w: 3, c: 37, from: [3, 28], to: [4, 12], n: 'Spring week' },
   { id: 'd', w: 1, c: 38, from: [7, 1], to: [7, 14], n: 'Summer week' }, { id: 'e', w: 6, c: 39, from: [10, 22], to: [11, 1], n: 'Spooky week' }, { id: 'f', w: 0, c: 40, from: [11, 15], to: [11, 30], n: 'Harvest week' }];
+// the awards: trophies and medals (the 29 approved ones, each pays once when claimed) and Kelly's nine rosettes (a date, no prize).
+// shelf, id, name, what to do, what it counts, how many, what it pays, how much (or which collectible)
+const AWARDS = [
+  ['t', 'first-stitch', 'First Stitch', 'Finish level 1', 'levelsDone', 1, 'button', 50],
+  ['t', 'bonus-first', 'Bonus First', 'Win your first rosette', 'rosettes', 1, 'hint', 1],
+  ['t', 'rosette-collector', 'Rosette Collector', 'Win 10 rosettes', 'rosettes', 10, 'button', 150],
+  ['t', 'rosette-royalty', 'Rosette Royalty', 'Win 50 rosettes', 'rosettes', 50, 'gift', 17],
+  ['t', 'secret-keeper', 'Secret Keeper', 'Hang your first secret message', 'messagesRead', 1, 'button', 100],
+  ['t', 'full-wall', 'Full Wall', 'Hang all 4 messages in one world', 'messagesInOneWorld', 4, 'gift', 0],
+  ['t', 'every-message', 'Every Message', 'Hang all 28 messages', 'messagesRead', 28, 'gift', 41],
+  ['t', 'woolly-hollow-done', 'Woolly Hollow Done', 'Finish Woolly Hollow', 'woollyHollowDone', 1, 'button', 200],
+  ['t', 'seven-worlds', 'Seven Worlds', 'Finish every world', 'worldsDone', 7, 'gift', 38],
+  ['t', 'star-stitcher', 'Star Stitcher', 'Earn 100 stars', 'stars', 100, 'check', 2],
+  ['t', 'perfect-quilt', 'Perfect Quilt', 'Earn every star', 'threeStarLevels', 140, 'button', 500],
+  ['t', 'three-days', 'Three Days Running', 'Keep a 3-day streak', 'bestStreak', 3, 'check', 1],
+  ['t', 'week-of-purl', 'A Week of Purl', 'Keep a 7-day streak', 'bestStreak', 7, 'button', 150],
+  ['t', 'home-sweet-home', 'Home Sweet Home', 'Place your first decoration', 'decorationsPlaced', 1, 'button', 50],
+  ['t', 'decorator', 'Decorator', 'Own 8 decorations', 'decorationsOwned', 8, 'gift', 22],
+  ['t', 'no-help-needed', 'No Help Needed', 'Finish 10 levels with no hints', 'unaided', 10, 'hint', 2],
+  ['t', 'winter-week', 'Winter Week', 'Finish a seasonal event', 'eventsDone', 1, 'gift', 35],
+  ['m', 'hundred-rosettes', 'Hundred Rosettes', 'Win 100 rosettes', 'rosettes', 100, 'button', 500],
+  ['m', 'every-rosette', 'Every Rosette', 'Win a rosette on every level', 'rosettes', 154, 'gift', 19],
+  ['m', 'perfect-world', 'Perfect World', 'Every star and rosette in one world', 'perfectWorlds', 1, 'button', 300],
+  ['m', 'perfect-everything', 'Perfect Everything', 'Every star and rosette in all 7 worlds', 'perfectWorlds', 7, 'gift', 12],
+  ['m', 'thirty-days', 'Thirty Days Running', 'Keep a 30-day streak', 'bestStreak', 30, 'hint', 5],
+  ['m', 'hundred-dailies', 'A Hundred Dailies', 'Solve 100 daily puzzles', 'dailies', 100, 'button', 500],
+  ['m', 'year-of-seasons', 'A Year of Seasons', 'Finish all 4 seasonal events', 'seasonsDone', 4, 'gift', 18],
+  ['m', 'button-jar', 'Button Jar', 'Earn 10,000 buttons', 'earned', 10000, 'button', 500],
+  ['m', 'big-spender', 'Big Spender', 'Spend 5,000 buttons decorating', 'spent', 5000, 'gift', 30],
+  ['m', 'full-house', 'Full House', 'Own every decoration', 'decorationsOwned', 42, 'button', 500],
+  ['m', 'collector', 'Collector', 'Own every other collectible', 'collectedAllButUFO', 42, 'gift', 34],
+  ['m', 'unaided', 'Unaided', 'Finish 50 levels with no hints', 'unaided', 50, 'check', 5],
+  ['r', 'r1', 'First Rosette', 'Earn your first rosette', 'rosettes', 1, '', 0],
+  ['r', 'r2', 'Cozy Heart', 'Earn 5 rosettes', 'rosettes', 5, '', 0],
+  ['r', 'r3', 'Spring Bloom', 'Earn 8 spring rosettes', 'spring', 8, '', 0],
+  ['r', 'r4', 'Petal Garland', 'Earn a flower rosette', 'flower', 1, '', 0],
+  ['r', 'r5', 'Star Bouquet', 'Earn 10 rosettes', 'rosettes', 10, '', 0],
+  ['r', 'r6', 'Master Rosette', 'Collect 15 rosettes', 'rosettes', 15, '', 0],
+  ['r', 'r7', 'Herb Garden', 'Earn 6 nature rosettes', 'nature', 6, '', 0],
+  ['r', 'r8', 'Night Bloom', 'Collect 5 night rosettes', 'night', 5, '', 0],
+  ['r', 'r9', 'Grand Garland', 'Collect all event rosettes', 'eventRosettes', 8, '', 0]
+].map(([shelf, id, n, d, m, goal, pay, v]) => ({ shelf, id, n, d, m, goal, pay, v }));
 const SEASON_PAY = 40, WEEKEND_PAY = 100, CUP = 41, CUPS = 4; // the weekend cup comes with the fourth big puzzle
 const season = () => { // the season on right now: which, the year it began, and the days left with today
   const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate(), x = SEASONS.find(({ from: [a, b], to: [e, f] }) => { const p = a * 100 + b, q = e * 100 + f; return p <= q ? md >= p && md <= q : md >= p || md <= q; });
@@ -490,7 +532,7 @@ class Component extends DCLogic {
   }
   // ---- progress, kept in this browser. Only the real game saves: the boards that show one moment never do.
   real() { return (this.props.screen || 'map') === 'map'; }
-  blank() { return { screen: 'map', w: 0, lv: 0, prog: W.map(() => 0), open: W.map((_, i) => i === 0), coins: 0, hints: 5, checks: 3, kit: 1, goals: null, owned: [], placed: {}, day: 1, claimed: false, dayOn: '', on: today(), seen: [], held: null, go: null, pick: null, last: null, p: null, dp: null, dheld: null, streak: 0, best: 0, sday: 0, solved: [], rate: W.map(() => Array(22).fill(0)), spare: 1, saved: [], ev: {}, wk: [], eheld: null, notes: NOTES.map(() => 0), nheld: null, np: null, turned: 0 }; }
+  blank() { return { screen: 'map', w: 0, lv: 0, prog: W.map(() => 0), open: W.map((_, i) => i === 0), coins: 0, hints: 5, checks: 3, kit: 1, goals: null, owned: [], placed: {}, day: 1, claimed: false, dayOn: '', on: today(), seen: [], held: null, go: null, pick: null, last: null, p: null, dp: null, dheld: null, streak: 0, best: 0, sday: 0, solved: [], rate: W.map(() => Array(22).fill(0)), spare: 1, saved: [], ev: {}, wk: [], aw: { on: {}, paid: [], spring: 0, event: 0, earned: 0, spent: 0, dailies: 0, unaided: 0 }, eheld: null, notes: NOTES.map(() => 0), nheld: null, np: null, turned: 0 }; }
   load() {
     const s = this.blank(); let d = null;
     try { d = JSON.parse(localStorage.getItem(SAVE)); localStorage.setItem(SAVE + '-test', '1'); localStorage.removeItem(SAVE + '-test'); this.kept = true; } catch (e) { this.kept = false; }
@@ -512,12 +554,33 @@ class Component extends DCLogic {
     const q = d.dheld; if (q && Number.isInteger(q.n) && q.p && typeof q.p.val === 'object' && q.p.val && typeof q.p.fixed === 'object' && q.p.fixed) s.dheld = q;
     const e = d.eheld; if (e && typeof e.id === 'string' && Number.isInteger(e.i) && int(e.w, 0, 6, -1) >= 0 && s.open[e.w] !== undefined && e.p && typeof e.p.val === 'object' && e.p.val && typeof e.p.fixed === 'object' && e.p.fixed) s.eheld = e;
     s.turned = int(d.turned, 0, 7, 0); s.notes = s.notes.map((z, i) => int(arr(d.notes)[i], 0, 4, z)); const o = d.nheld; if (o && int(o.i, 0, NOTES.length - 1, -1) >= 0 && !s.notes[o.i] && o.val && typeof o.val === 'object' && o.fixed && typeof o.fixed === 'object') s.nheld = { i: o.i, val: Object.fromEntries(Object.entries(o.val).filter(([k, x]) => NOTES[o.i].k[k] && /^[A-Z]$/.test(x))), fixed: Object.fromEntries(Object.keys(o.fixed).filter((k) => NOTES[o.i].k[k] && o.val[k] === REAL(NOTES[o.i], k)).map((k) => [k, true])), used: int(o.used, 0, 99, 0), slip: o.slip === true, sel: txt(o.sel) };
-    return { ...s, ...this.newDay(s) };
+    const w = d.aw; s.aw = null; if (w && typeof w === 'object') { s.aw = { on: {}, paid: arr(w.paid).filter((x, i, a) => AWARDS.some((k) => k.id === x && k.pay) && a.indexOf(x) === i) }; ['spring', 'event', 'earned', 'spent', 'dailies', 'unaided'].forEach((k) => { s.aw[k] = int(w[k], 0, 1e9, 0); }); AWARDS.forEach(({ id }) => { const n = w.on && w.on[id]; if (Number.isInteger(n) && n >= 0 && n < 1e6) s.aw.on[id] = n; }); }
+    s.aw = this.marked(s); return { ...s, ...this.newDay(s) };
+  }
+  count(s, m) { // how far an award has come
+    const a = s.aw || {}, all = s.rate.flat(), ros = (...w) => w.reduce((n, i) => n + s.rate[i].filter((x) => x > 3).length, 0), notes = (w) => s.notes.filter((x, i) => x && (w === undefined || NOTES[i].w === w)).length, ev = Object.entries(s.ev).filter(([, x]) => x > 4);
+    return { levelsDone: () => all.filter((x) => x > 0).length, rosettes: () => ros(0, 1, 2, 3, 4, 5, 6), flower: () => ros(3), nature: () => ros(1, 3), night: () => ros(6), spring: () => a.spring || 0, eventRosettes: () => a.event || 0,
+      messagesRead: () => notes(), messagesInOneWorld: () => Math.max(...W.map((_, w) => notes(w))), woollyHollowDone: () => (s.prog[0] > 19 ? 1 : 0), worldsDone: () => s.prog.filter((x) => x > 19).length, stars: () => W.reduce((n, _, w) => n + this.shine(s, w), 0), threeStarLevels: () => s.rate.reduce((n, r) => n + r.slice(0, 20).filter((x) => x > 2).length, 0),
+      bestStreak: () => s.best, decorationsPlaced: () => Object.keys(s.placed).length, decorationsOwned: () => s.owned.filter((c) => c < 42).length, collectedAllButUFO: () => s.owned.filter((c) => c !== 34).length, unaided: () => a.unaided || 0, eventsDone: () => ev.length, seasonsDone: () => new Set(ev.map(([k]) => k[0])).size,
+      perfectWorlds: () => s.rate.filter((r) => r.every((x) => x > 3)).length, dailies: () => a.dailies || 0, earned: () => a.earned || 0, spent: () => a.spent || 0 }[m]();
+  }
+  marked(s) { // the day each award was reached. Ones reached before awards were kept have no date (0)
+    const old = s.aw, a = old || { on: {}, paid: [], spring: 0, event: 0, earned: 0, spent: 0, dailies: 0, unaided: 0 }, fresh = AWARDS.filter((k) => a.on[k.id] === undefined && this.count(s, k.m) >= k.goal);
+    return old && !fresh.length ? old : { ...a, on: { ...a.on, ...Object.fromEntries(fresh.map((k) => [k.id, old ? dayNo() : 0])) } };
+  }
+  mark() { const s = this.g(), aw = this.marked(s); if (aw !== s.aw) this.up({ aw }); return this.g(); }
+  waiting(s) { return AWARDS.filter((k) => k.pay && s.aw && s.aw.on[k.id] !== undefined && !s.aw.paid.includes(k.id)); }
+  prizeOf(id) { // claim a trophy or a medal: one prize, once. Returns what was given
+    const s = this.mark(), k = this.waiting(s).find((x) => x.id === id); if (!k) return ''; const aw = { ...s.aw, paid: [...s.aw.paid, id] }, n = k.v, more = (x) => n + ' ' + x + (n > 1 ? 's' : ''); Sound.play('coin');
+    if (k.pay === 'button') { this.up({ aw, coins: s.coins + n }); return more('button'); }
+    if (k.pay === 'hint' || k.pay === 'check') { this.up({ aw, [k.pay + 's']: s[k.pay + 's'] + n }); return more(k.pay); }
+    if (s.owned.includes(n)) { this.up({ aw, coins: s.coins + 100 }); return '100 buttons'; } // they have it already
+    this.up({ aw, owned: [...s.owned, n] }); return COL[n][1];
   }
   code(s) { // everything but the puzzles begun, as a line of text for another device
     const b = [], num = (n) => { while (n > 127) { b.push((n % 128) + 128); n = Math.floor(n / 128); } b.push(n); }, list = (a) => { let at = 0; num(a.length); a.forEach((x) => { const d = x - at; num(d < 0 ? -2 * d - 1 : 2 * d); at = x; }); }, few = (a) => { num(a.length); for (let i = 0; i < a.length; i += 3) b.push(a[i] + 5 * (a[i + 1] || 0) + 25 * (a[i + 2] || 0)); }, day = (t) => list(t ? t.split('-').map(Number) : []);
     num(1); list(s.prog); few(s.rate.flat()); few(s.notes); list(s.owned); list(Object.keys(s.placed).map(Number)); list(Object.values(s.placed)); list([s.dp ? s.dp.w : s.w, s.dp ? s.dp.lv : s.lv, s.turned, s.day, s.claimed ? 1 : 0, s.spare, s.hints, s.checks, s.coins, s.streak, s.best, s.sday]); day(s.dayOn); day(s.on); [s.seen, s.solved, s.saved, s.wk].forEach(list);
-    const ev = Object.entries(s.ev); num(ev.length); ev.forEach(([k, x]) => { num(k.charCodeAt(0) - 97); num(+k.slice(1)); num(x); }); const c = check(b); return 'PURL.' + btoa(String.fromCharCode(...b, c >> 8, c & 255)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    const ev = Object.entries(s.ev); num(ev.length); ev.forEach(([k, x]) => { num(k.charCodeAt(0) - 97); num(+k.slice(1)); num(x); }); const aw = s.aw || {}; list(AWARDS.map((k) => (aw.on && aw.on[k.id] !== undefined ? aw.on[k.id] + 1 : 0))); list(AWARDS.map((k, i) => ((aw.paid || []).includes(k.id) ? i : -1)).filter((x) => x > -1)); list(['spring', 'event', 'earned', 'spent', 'dailies', 'unaided'].map((k) => aw[k] || 0)); const c = check(b); return 'PURL.' + btoa(String.fromCharCode(...b, c >> 8, c & 255)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   }
   uncode(text) { // null when it isn't a whole code
     try {
@@ -525,7 +588,7 @@ class Component extends DCLogic {
       let i = 0; const num = () => { let n = 0, k = 1, x; do { if (i >= b.length) throw 0; x = b[i++]; n += (x % 128) * k; k *= 128; } while (x > 127); return n; }, some = (f) => [...Array(num())].map(f), list = () => { let at = 0; return some(() => { const z = num(); return (at += z % 2 ? -(z + 1) / 2 : z / 2); }); }, few = () => { const n = num(), a = []; while (a.length < n) { const x = b[i++]; a.push(x % 5, Math.floor(x / 5) % 5, Math.floor(x / 25)); } return a.slice(0, n); };
       if (num() !== 1) return null; const d = { v: 1, rv: 2, prog: list() }, r = few(); d.rate = d.prog.map((_, w) => r.slice(w * 22, w * 22 + 22)); d.notes = few(); d.owned = list(); const at = list(), what = list(); d.placed = Object.fromEntries(at.map((k, j) => [k, what[j]]));
       const n = list(); ['w', 'lv', 'turned', 'day', 'claimed', 'spare', 'hints', 'checks', 'coins', 'streak', 'best', 'sday'].forEach((k, j) => { d[k] = n[j]; }); d.claimed = d.claimed === 1; d.kit = 1; d.dayOn = list().join('-'); d.on = list().join('-'); ['seen', 'solved', 'saved', 'wk'].forEach((k) => { d[k] = list(); });
-      d.ev = Object.fromEntries(some(() => [String.fromCharCode(97 + num()) + String(num()).padStart(4, '0'), num()])); return this.read(d);
+      d.ev = Object.fromEntries(some(() => [String.fromCharCode(97 + num()) + String(num()).padStart(4, '0'), num()])); if (i < b.length) { const on = list(), paid = list(), c = list(); d.aw = { on: {}, paid: paid.map((x) => (AWARDS[x] || {}).id) }; on.forEach((x, j) => { if (x && AWARDS[j]) d.aw.on[AWARDS[j].id] = x - 1; }); ['spring', 'event', 'earned', 'spent', 'dailies', 'unaided'].forEach((k, j) => { d.aw[k] = c[j]; }); } return this.read(d);
     } catch (e) { return null; }
   }
   copyCode() { const f = document.getElementById('code'), ok = () => { Sound.play('good'); this.setState({ copied: true }); }; f.focus(); f.setSelectionRange(0, f.value.length); let y = false; try { y = document.execCommand('copy'); } catch (e) { /* the other way is tried next */ } if (y) return ok(); if (navigator.clipboard) navigator.clipboard.writeText(f.value).then(ok, () => {}); } // if neither may copy, the code is left marked to copy by hand
@@ -544,7 +607,7 @@ class Component extends DCLogic {
   leave(s) { return { held: this.hold(s), dheld: this.dhold(s), eheld: this.ehold(s), nheld: this.nhold(s), np: null, p: null, dp: null, w: s.dp ? s.dp.w : s.w, lv: s.dp ? s.dp.lv : s.lv }; } // off the board, and back to where the map was
   save(s) {
     if (!this.real()) return;
-    const keep = { v: 1, rv: 2, held: this.hold(s), dheld: this.dhold(s), eheld: this.ehold(s), nheld: this.nhold(s) }; ['notes', 'turned', 'w', 'lv', 'prog', 'coins', 'hints', 'checks', 'kit', 'goals', 'owned', 'placed', 'day', 'claimed', 'dayOn', 'on', 'seen', 'streak', 'best', 'sday', 'solved', 'rate', 'spare', 'saved', 'ev', 'wk'].forEach((k) => { keep[k] = s[k]; }); if (s.dp) { keep.w = s.dp.w; keep.lv = s.dp.lv; } keep.open = this.opened(s);
+    const keep = { v: 1, rv: 2, held: this.hold(s), dheld: this.dhold(s), eheld: this.ehold(s), nheld: this.nhold(s) }; ['notes', 'turned', 'w', 'lv', 'prog', 'coins', 'hints', 'checks', 'kit', 'goals', 'owned', 'placed', 'day', 'claimed', 'dayOn', 'on', 'seen', 'streak', 'best', 'sday', 'solved', 'rate', 'spare', 'saved', 'ev', 'wk', 'aw'].forEach((k) => { keep[k] = s[k]; }); if (s.dp) { keep.w = s.dp.w; keep.lv = s.dp.lv; } keep.open = this.opened(s);
     try { localStorage.setItem(SAVE, JSON.stringify(keep)); this.kept = true; } catch (e) { this.kept = false; }
   }
   tag(s) { const L = this.model(s).L; return [L.t, ...L.w, L.b, JSON.stringify([L.g, L.c, L.j, L.z])].join(' '); } // a saved puzzle only fits the words it was saved with
@@ -553,7 +616,8 @@ class Component extends DCLogic {
   dressed(s, w) { return s.prog[w] > 19; }
   opened(s) { return s.open.map((o, i) => o || (!!s.go && i === s.w)); }
   g() { return this.state.g || (this.g0 && this.key === this.props.screen + '|' + this.props.world ? this.g0 : ((this.key = this.props.screen + '|' + this.props.world), (this.g0 = this.init()))); }
-  up(x) { this.busy = Date.now() + 2500; if (!this.auto) this.touched = true; const g = { ...this.g(), ...x }; this.setState({ g }); this.save(g); }
+  up(x) { this.busy = Date.now() + 2500; if (!this.auto) this.touched = true; const was = this.g(), g = { ...was, ...x }; if (was.aw && g.aw && x.coins !== undefined && x.coins !== was.coins) { const n = x.coins - was.coins, k = n > 0 ? 'earned' : 'spent'; g.aw = { ...g.aw, [k]: (g.aw[k] || 0) + Math.abs(n) }; } // what was earned and spent, for the awards
+    this.setState({ g }); this.save(g); }
   // ---- puzzle
   model(s) {
     const k = W[s.w].k, away = !!s.dp && !!s.dp.t, L = away ? eventPuzzle(s.dp) : s.dp ? dayPuzzle(s.dp.n, k) : OWN[k][s.lv], n = L.w.length, ws = [...L.w, L.b], id = (w, i) => w * 10 + i, up = {}, links = [], cog = {};
@@ -717,7 +781,9 @@ class Component extends DCLogic {
     if (s.dp && !s.dp.t && !g.daily) { g.daily = true; hints++; }
     if (!s.dp && g.lv < 3 && ++g.lv === 3) checks++;
     if (s.p.early && !g.early) { g.early = true; hints++; }
-    return { ...x, goals: g, hints, checks };
+    const a = { ...(s.aw || this.marked(s)) }, early = s.p.early > 0, mo = new Date().getMonth(), once = s.dp || s.rate[s.w][s.lv] < 4; // a level's rosette counts once
+    if (s.dp && !s.dp.t) a.dailies++; if (!s.dp && this.first(s) && !s.p.used) a.unaided++; if (early && once && mo > 1 && mo < 5) a.spring++; if (early && s.dp && s.dp.t === 's') a.event++;
+    return { ...x, goals: g, hints, checks, aw: a };
   }
   award(s, p) { // progress and prizes count the moment a level is finished
     if (s.dp) { // the daily puzzle: one more day in a row, and a gift on some of them
