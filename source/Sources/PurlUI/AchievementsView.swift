@@ -29,14 +29,47 @@ struct AwardsFolder: View {
     private static let teal = Color(red: 0.09, green: 0.28, blue: 0.29)
     private static let cream = Color(red: 0.965, green: 0.875, blue: 0.686)
 
+    /// Trophies and medals: a whole medal (m1 to m9), or a felt circle and what stands on it (1 gold cup, 2 silver, 3 teal, 4 and 5 rosettes, 6 star medal).
+    private static let look: [String: String] = [
+        "first-stitch": "11",
+        "bonus-first": "34",
+        "rosette-collector": "45",
+        "rosette-royalty": "84",
+        "secret-keeper": "56",
+        "full-wall": "63",
+        "every-message": "51",
+        "woolly-hollow-done": "22",
+        "seven-worlds": "41",
+        "star-stitcher": "36",
+        "perfect-quilt": "21",
+        "three-days": "73",
+        "week-of-purl": "12",
+        "home-sweet-home": "25",
+        "decorator": "83",
+        "no-help-needed": "16",
+        "winter-week": "52",
+        "hundred-rosettes": "m5",
+        "every-rosette": "m9",
+        "perfect-world": "m1",
+        "perfect-everything": "m8",
+        "thirty-days": "m7",
+        "hundred-dailies": "m2",
+        "year-of-seasons": "m6",
+        "button-jar": "86",
+        "big-spender": "m4",
+        "full-house": "56",
+        "collector": "m3",
+        "unaided": "26",
+    ]
+
     private func items(_ s: Shelf) -> [Item] {
         switch s {
-        case .rosettes: return RosetteAward.all.map { Item(id: $0.id, title: $0.title, detail: $0.detail, goal: $0.goal, art: "p-aw-" + $0.id, rosette: $0) }
+        case .rosettes: return RosetteAward.all.map { Item(id: $0.id, title: $0.title, detail: $0.detail, goal: $0.goal, art: $0.id, rosette: $0) }
         case .trophies, .medals:
             let main = s == .trophies, ready = Set(app.profile.claimable.map(\.id))
             let all = Achievements.all.filter { ($0.group == .main) == main }
             return (all.filter { ready.contains($0.id) } + all.filter { !ready.contains($0.id) })       // the ones to claim come first
-                .map { Item(id: $0.id, title: $0.title, detail: $0.detail, goal: $0.goal, art: main ? "p-aw-t" : "p-aw-m", prize: $0) }
+                .map { Item(id: $0.id, title: $0.title, detail: $0.detail, goal: $0.goal, art: Self.look[$0.id] ?? "11", prize: $0) }
         }
     }
     private func waiting(_ s: Shelf) -> Int { s == .rosettes ? 0 : app.profile.claimable.filter { ($0.group == .main) == (s == .trophies) }.count }
@@ -141,14 +174,14 @@ struct AwardsFolder: View {
         let got = k.prize.map { p.progress($0) } ?? k.rosette.map { p.progress($0) } ?? 0
         let has = day != nil || got >= k.goal, ready = has && k.prize.map { !p.isClaimed($0) } ?? false
         return ZStack(alignment: .topLeading) {
-            Pic("p-aw-card", stretch: true) { RoundedRectangle(cornerRadius: 26 * c).fill(Theme.cream) }.frame(width: 214 * c, height: 368 * c).accessibilityHidden(true)
-            Pic(k.art + (has ? "" : "x")).frame(width: 196 * c, height: 199 * c)
+            Pic(has ? "p-aw-card" : "p-aw-cardx", stretch: true) { RoundedRectangle(cornerRadius: 26 * c).fill(Theme.cream) }.frame(width: 214 * c, height: 368 * c).accessibilityHidden(true)
+            badge(k.art, has, c).frame(width: 196 * c, height: 199 * c)
                 .keyframeAnimator(initialValue: CGFloat(1), trigger: hops[k.id] ?? 0) { v, s in v.scaleEffect(s) } keyframes: { _ in
                     SpringKeyframe(1.18, duration: 0.16); SpringKeyframe(0.96, duration: 0.16); SpringKeyframe(1, duration: 0.18)
                 }
                 .position(x: 107 * c, y: 115 * c).accessibilityHidden(true)
             words(k.title, 30 * c, .heavy).foregroundStyle(Self.teal).frame(width: 188 * c, height: 36 * c).position(x: 107 * c, y: 236 * c)
-            words(won[k.id].map { S.awGot($0) } ?? k.detail, 21 * c, .semibold, lines: 2).multilineTextAlignment(.center)
+            words(won[k.id].map { S.awGot($0) } ?? k.detail.replacingOccurrences(of: "-day", with: "\u{2011}day"), 21 * c, .semibold, lines: 2).multilineTextAlignment(.center)
                 .frame(width: 186 * c, height: 48 * c).position(x: 107 * c, y: 278 * c)
             Group {
                 if ready, let a = k.prize { claimBar(a, c) } else if has { date(day ?? 0, c) } else { progress(got, k.goal, c) }
@@ -157,6 +190,28 @@ struct AwardsFolder: View {
         }
         .frame(width: 214 * c, height: 368 * c)
         .accessibilityElement(children: ready ? .contain : .combine)
+    }
+
+    /// Her whole rosettes and medals are one picture; a trophy is a circle, the cup on it, and a padlock until it is won.
+    @ViewBuilder private func badge(_ art: String, _ has: Bool, _ c: CGFloat) -> some View {
+        if art.hasPrefix("r") || art.hasPrefix("m") {
+            Pic("p-aw-" + art + (has ? "" : "x"))
+        } else {
+            let thing = Int(String(art.suffix(1))) ?? 1, shown = has ? thing : (thing < 4 ? 7 : thing < 6 ? 8 : 9)
+            ZStack {
+                Pic("p-aw-d" + (has ? String(art.prefix(1)) : "7")).frame(width: 190 * c, height: 190 * c)
+                Pic("p-aw-c\(shown)").frame(width: 180 * c, height: (thing < 4 ? 142 : 152) * c)
+                    .shadow(color: Color(red: 0.2, green: 0.09, blue: 0.03).opacity(0.5), radius: 3 * c, y: 4 * c)
+            }
+            .frame(width: 196 * c, height: 199 * c)
+            .overlay(alignment: .bottomTrailing) {
+                if !has {
+                    Pic("p-aw-lock").frame(width: 62 * c, height: 78 * c).shadow(color: .black.opacity(0.45), radius: 2 * c, y: 3 * c).padding(4 * c)
+                } else if thing < 4 {
+                    Pic("p-aw-spark").frame(width: 46 * c, height: 26 * c).padding(.trailing, 16 * c).padding(.bottom, 36 * c)
+                }
+            }
+        }
     }
 
     private func claimBar(_ a: Achievement, _ c: CGFloat) -> some View {
@@ -179,7 +234,7 @@ struct AwardsFolder: View {
         Pic("p-aw-date", stretch: true) { Capsule().fill(Theme.stitch) }.frame(width: 178 * c, height: 47 * c)
             .overlay(alignment: .leading) {
                 words(day > 0 ? Self.format.string(from: Date(timeIntervalSince1970: Double(day) * 86400)) : S.awEarned, 23 * c)
-                    .foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.06)).frame(width: 127 * c).offset(x: 40 * c)
+                    .foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.06)).frame(width: 121 * c).offset(x: 46 * c)
             }
     }
     private static let format: DateFormatter = {
@@ -189,9 +244,10 @@ struct AwardsFolder: View {
     private func progress(_ got: Int, _ goal: Int, _ c: CGFloat) -> some View {
         let n = min(got, goal), w = 172 * c
         return ZStack(alignment: .leading) {
-            Capsule().fill(Color(red: 0.75, green: 0.69, blue: 0.55).shadow(.inner(color: Color(red: 0.29, green: 0.18, blue: 0.05).opacity(0.55), radius: 2 * c, y: 2 * c)))
-            Pic("p-aw-fill", stretch: true) { Theme.stitch }.frame(width: w, height: 36 * c)
-                .mask(alignment: .leading) { Capsule().frame(width: w * CGFloat(n) / CGFloat(max(1, goal))) }
+            Pic("p-aw-track", stretch: true) { Capsule().fill(Color(red: 0.75, green: 0.69, blue: 0.55)) }.frame(width: w, height: 36 * c)
+            Pic("p-aw-fill", stretch: true) { Theme.stitch }.frame(width: w - 8 * c, height: 28 * c)
+                .mask(alignment: .leading) { Capsule().frame(width: n == 0 ? 0 : (w - 8 * c) * max(0.14, CGFloat(n) / CGFloat(max(1, goal)))) }
+                .padding(.leading, 4 * c)
             words("\(n.formatted()) / \(goal.formatted())", (goal > 999 ? 19 : 24) * c).foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.06))
                 .frame(width: 150 * c)
         }

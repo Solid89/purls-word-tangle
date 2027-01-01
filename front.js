@@ -222,16 +222,23 @@
   const as = document.createElement('div'); as.className = 'cal aws'; as.setAttribute('role', 'dialog'); as.setAttribute('aria-modal', 'true'); as.setAttribute('aria-label', 'Awards'); $('fMap').appendChild(as);
   const box = document.createElement('div'); box.className = 'ac'; as.appendChild(box);
   const SHELVES = [['t', 'Trophies', 'i1'], ['m', 'Medals', 'i2'], ['r', 'Rosettes', 'i3']], PAY = { button: 'coin', hint: 'i-bulb', check: 'i-check', gift: 'cal-mug' };
+  // trophies and medals: a whole medal (m1 to m9), or a felt circle and what stands on it (1 gold cup, 2 silver, 3 teal, 4 and 5 rosettes, 6 star medal)
+  const LOOK = { 'first-stitch': '11', 'bonus-first': '34', 'rosette-collector': '45', 'rosette-royalty': '84', 'secret-keeper': '56', 'full-wall': '63', 'every-message': '51', 'woolly-hollow-done': '22', 'seven-worlds': '41', 'star-stitcher': '36', 'perfect-quilt': '21', 'three-days': '73', 'week-of-purl': '12', 'home-sweet-home': '25', decorator: '83', 'no-help-needed': '16', 'winter-week': '52', 'hundred-rosettes': 'm5', 'every-rosette': 'm9', 'perfect-world': 'm1', 'perfect-everything': 'm8', 'thirty-days': 'm7', 'hundred-dailies': 'm2', 'year-of-seasons': 'm6', 'button-jar': '86', 'big-spender': 'm4', 'full-house': '56', collector: 'm3', unaided: '26' };
   let shelf = 'r', order = {}, won = {}, leaving = 0;
   const onDay = (n) => new Date(n * 864e5).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
   function foot(s, k, v, on) { // under each award: how far it is, its prize to claim, or the day it was won
-    if (on === undefined) return `<div class="ab" role="img" aria-label="${v.toLocaleString('en-US')} of ${k.goal.toLocaleString('en-US')}"><i style="width:${(100 * v / k.goal).toFixed(1)}%"><b style="${back('aw-fill')}"></b></i><span${k.goal > 999 ? ' class="sm"' : ''}>${v.toLocaleString('en-US')} / ${k.goal.toLocaleString('en-US')}</span><img src="${art('aw-ball')}" alt=""></div>`;
+    if (on === undefined) return `<div class="ab" role="img" aria-label="${v.toLocaleString('en-US')} of ${k.goal.toLocaleString('en-US')}"><i class="tr" style="${back('aw-track')}"></i><i class="go"><b style="width:${v ? Math.max(14, 100 * v / k.goal).toFixed(1) : 0}%;${back('aw-fill')}"></b></i><span${k.goal > 999 ? ' class="sm"' : ''}>${v.toLocaleString('en-US')} / ${k.goal.toLocaleString('en-US')}</span><img src="${art('aw-ball')}" alt=""></div>`;
     if (k.pay && !s.aw.paid.includes(k.id)) return `<button class="ap" type="button" data-id="${k.id}" style="${back('cal-claim')}" aria-label="Claim ${k.pay === 'gift' ? 'a gift' : k.v + ' ' + k.pay + (k.v > 1 ? 's' : '')} for ${k.n}"><span>Claim</span><img src="${k.pay === 'gift' ? A['c-' + COL[k.v][0]] : art(PAY[k.pay])}" alt="">${k.pay === 'gift' ? '' : `<span>${k.v}</span>`}</button>`;
     return `<div class="ad" style="${back('aw-date')}"><span>${on ? onDay(on) : 'Earned'}</span></div>`;
   }
+  function badgeOf(p, no) { // her whole rosettes and medals are one picture; trophies are a circle, the cup on it, and a padlock until it is won
+    const say = no ? 'Locked' : 'Won'; if (/^[rm]/.test(p)) return `<img class="ag" src="${art('aw-' + p + (no ? 'x' : ''))}" alt="${say}">`;
+    const o = no ? { 1: 7, 2: 7, 3: 7, 4: 8, 5: 8, 6: 9 }[p[1]] : p[1];
+    return `<div class="ag at3" role="img" aria-label="${say}"><img src="${art('aw-d' + (no ? 7 : p[0]))}" alt=""><img class="o${o}" src="${art('aw-c' + o)}" alt="">${no ? `<img class="lk" src="${art('aw-lock')}" alt="">` : p[1] < 4 ? `<img class="sp" src="${art('aw-spark')}" alt="">` : ''}</div>`;
+  }
   function award(s, k) {
-    const on = s.aw.on[k.id], v = Math.min(k.goal, game.count(s, k.m)), pic = k.shelf === 'r' ? k.id : k.shelf, d = won[k.id] ? 'You got ' + won[k.id] + '!' : k.d;
-    return `<article class="aa${on === undefined ? '' : ' won'}" data-a="${k.id}" style="${back('aw-card')}"><img class="ag" src="${art('aw-' + pic + (on === undefined ? 'x' : ''))}" alt="${on === undefined ? 'Locked' : 'Won'}"><h3><b>${k.n}</b></h3><p><b>${d}</b></p>${foot(s, k, v, on)}</article>`;
+    const on = s.aw.on[k.id], v = Math.min(k.goal, game.count(s, k.m)), no = on === undefined, pic = LOOK[k.id] || k.id, d = won[k.id] ? 'You got ' + won[k.id] + '!' : k.d;
+    return `<article class="aa${on === undefined ? '' : ' won'}" data-a="${k.id}" style="${back(no ? 'aw-cardx' : 'aw-card')}">${badgeOf(pic, no)}<h3><b>${k.n}</b></h3><p><b>${d.replace(/\d+-day/, '<span style="white-space:nowrap">$&</span>')}</b></p>${foot(s, k, v, on)}</article>`;
   }
   function folder(keep) {
     const s = game.g(), wait = game.waiting(s), list = (order[shelf] = order[shelf] || AWARDS.filter((k) => k.shelf === shelf).sort((a, b) => wait.includes(b) - wait.includes(a))), old = box.querySelector('.al'), y = keep && old ? old.scrollTop : 0;
@@ -255,7 +262,7 @@
   function awards() { clearTimeout(leaving); game.mark(); order = {}; won = {}; dragged = false; const w = game.waiting(game.g())[0]; shelf = w ? w.shelf : 'r'; as.style.display = 'block'; folder(); box.style.transform = ''; as.classList.remove('hold'); void box.offsetWidth; as.classList.add('on'); }
   function close() { as.classList.remove('on', 'hold'); box.style.transform = ''; clearTimeout(leaving); leaving = setTimeout(() => { as.style.display = 'none'; }, calm ? 0 : 280); }
   pulls(as, box, close, (t, d) => { const l = inList(t); return !l || (d > 0 && l.scrollTop <= 0); });
-  let early = false; function ahead() { if (early) return; early = true; ['frame', 'tab', 'tabon', 'card', 'i1', 'i2', 'i3', 'date', 'fill', 'ball', 't', 'tx', 'm', 'mx', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => ['r' + i, 'r' + i + 'x'])].forEach((n) => { const i = new Image(); i.src = art('aw-' + n); early = [].concat(early, i); }); } // its pictures are fetched before it is opened
+  let early = false; function ahead() { if (early) return; early = true; ['frame', 'tab', 'tabon', 'card', 'i1', 'i2', 'i3', 'date', 'fill', 'ball', 'track', 'cardx', 'lock', 'spark', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => ['r' + i, 'r' + i + 'x', 'm' + i, 'm' + i + 'x', 'c' + i, ...(i < 9 ? ['d' + i] : [])])].forEach((n) => { const i = new Image(); i.src = art('aw-' + n); early = [].concat(early, i); }); } // its pictures are fetched before it is opened
   function badge(s) { setTimeout(ahead, 900); const n = game.waiting(s).length, b = $('mAwards'); let e = b.querySelector('em'); if (!n) { if (e) e.remove(); } else { if (!e) { e = document.createElement('em'); b.appendChild(e); } e.textContent = n; } b.setAttribute('aria-label', n ? `Awards, ${n} to claim` : 'Awards'); }
   // anything in the old game that still asks for its Daily page gets the level page with the two cards
   const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { return page(() => { up0({ ...x, screen: 'map' }); show('map'); calendar(); }); } return up0(x); };
