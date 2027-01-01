@@ -282,17 +282,26 @@ struct ObjectivesLabel: View {
 /// The envelope's giggle: a quick wobble and little hop, then a rest, over and over while a secret message is waiting.
 struct GiggleEffect: ViewModifier {
     let active: Bool
+
+    /// Angle (degrees) and scale at a moment of a 2-second loop: 0.6 s of giggling, then rest.
+    static func pose(at date: Date) -> (angle: Double, scale: Double) {
+        let t: Double = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.0)
+        if t >= 0.6 { return (0, 1) }
+        let fade: Double = 1.0 - t / 0.6
+        let wobble: Double = sin(t * 10.0 * Double.pi) * 9.0 * fade
+        let hop: Double = 1.0 + 0.1 * sin(t / 0.6 * Double.pi)
+        return (wobble, hop)
+    }
+
     func body(content: Content) -> some View {
         if active {
-            TimelineView(.animation) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.0)     // a 2-second loop
-                let giggling = t < 0.6
-                let fade = giggling ? 1 - t / 0.6 : 0
-                let angle = giggling ? sin(t * 2 * Double.pi * 5) * 9 * fade : 0
-                let hop = giggling ? 1 + 0.1 * sin(t / 0.6 * Double.pi) : 1
-                content.rotationEffect(.degrees(angle)).scaleEffect(hop)
+            TimelineView(.animation) { timeline in
+                let p = Self.pose(at: timeline.date)
+                content.rotationEffect(Angle.degrees(p.angle)).scaleEffect(p.scale)
             }
-        } else { content }
+        } else {
+            content
+        }
     }
 }
 #endif
