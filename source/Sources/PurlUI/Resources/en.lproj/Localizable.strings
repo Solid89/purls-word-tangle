@@ -46,7 +46,7 @@
 "streak.days" = "days";
 "buttons.lower" = "buttons";
 "daily.away" = "Borrowed words from a world you haven't opened yet";
-"daily.secretHint" = "A message you've read, with a brand-new key";
+"daily.secretHint" = "An extra message, with a brand-new key";
 "store.title" = "Store";
 "store.buttons" = "Buttons";
 "store.help" = "Hints and checks";
@@ -186,3 +186,10 @@
 "tip.6.2" = "There is one rock for each letter, and you need them all.";
 "tip.6.3" = "You still type the bonus word.";
 "tip.6.4" = "Lift off";
+"goals.title" = "Today's goals";
+"goals.daily" = "Solve the daily puzzle to earn 1 hint";
+"goals.levels" = "Finish 3 levels to earn 1 check";
+"goals.early" = "Solve a bonus word early to earn 1 hint";
+"goals.go" = "Go to the daily puzzle";
+"goals.close" = "Keep playing";
+"goals.done" = "Done";

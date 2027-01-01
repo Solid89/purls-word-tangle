@@ -50,7 +50,7 @@ enum S {
     static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + t("streak.days", "days") }
     static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
     static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
-    static var dailySecretHint: String { t("daily.secretHint", "A message you've read, with a brand-new key") }
+    static var dailySecretHint: String { t("daily.secretHint", "An extra message, with a brand-new key") }
     static var store: String { t("store.title", "Store") }
     static var storeButtons: String { t("store.buttons", "Buttons") }
     static var storeHelp: String { t("store.help", "Hints and checks") }
@@ -109,6 +109,13 @@ enum S {
                      t("remind.v4", "Today's puzzle is sitting here, all snug."), t("remind.v5", "Pop in for one quick puzzle?")]
         return lines[item.variant % lines.count]
     }
+    static var goalsTitle: String { t("goals.title", "Today's goals") }
+    static var goalDaily: String { t("goals.daily", "Solve the daily puzzle to earn 1 hint") }
+    static func goalLevels(_ n: Int) -> String { t("goals.levels", "Finish 3 levels to earn 1 check") + " (\(n)/\(DayGoals.levelsNeeded))" }
+    static var goalEarly: String { t("goals.early", "Solve a bonus word early to earn 1 hint") }
+    static var goalsGo: String { t("goals.go", "Go to the daily puzzle") }
+    static var goalsClose: String { t("goals.close", "Keep playing") }
+    static var goalDone: String { t("goals.done", "Done") }
     static var objectives: String { t("objectives.title", "Goals") }
     static var eventTitle: String { t("event.title", "Seasonal event") }
     static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }

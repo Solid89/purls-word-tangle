@@ -65,6 +65,8 @@ struct LevelMapView: View {
         ("m-d15", 606, 1220, 658, 1271)
     ]
 
+    @State private var goalsOpen = false
+
     private var world: Int {
         let p = app.profile
         for w in 0..<Profile.worlds where p.isOpen(world: w) && p.prog[w] < Profile.pathLevels { return w }
@@ -86,6 +88,7 @@ struct LevelMapView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
+        .overlay { if goalsOpen { GoalsCard(profile: app.profile, daily: { goalsOpen = false; app.go(.daily) }, close: { goalsOpen = false }) } }
         .ignoresSafeArea()      // the reader then spans the whole screen, and its insets say where the safe area is
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
@@ -252,7 +255,7 @@ struct LevelMapView: View {
                 }
                 .buttonStyle(SquashStyle()).accessibilityLabel(it.0).position(x: g.x0 + xs[i] * g.k, y: g.y0 + 1316 * g.k)
             }
-            Button { app.go(.daily) } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 96 * g.k).frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle()) }
+            Button { goalsOpen = true } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 96 * g.k).frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle()) }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.objectives).position(x: g.x0 + xs[3] * g.k, y: g.y0 + 1316 * g.k)
         }
     }
@@ -260,8 +263,7 @@ struct LevelMapView: View {
 
 /// The daily objectives: the clipboard with three boxes, and a felt check that pops into each box the moment that objective is done.
 enum Objectives {
-    /// Today's objectives, done or not. For now only the first is tracked: finish today's Daily puzzle.
-    static func done(_ p: Profile) -> [Bool] { [p.lastDaily == DayClock.dayNumber(), false, false] }
+    static func done(_ p: Profile) -> [Bool] { p.goalsDone(on: DayClock.dayNumber()) }
 }
 
 struct ObjectivesLabel: View {

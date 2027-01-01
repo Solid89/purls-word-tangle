@@ -12,6 +12,8 @@ struct TutorialPage: View {
     let title: String
     let lines: [String]
     let go: String
+    var checked: [Bool] = []            // a finished goal shows a check in place of its number
+    var dismiss: (() -> Void)?          // set when tapping outside the card may close it
     var settled = false                 // pictures for the tests start with the card already up
     let done: () -> Void
     @State private var up = false
@@ -22,6 +24,7 @@ struct TutorialPage: View {
             let k = TutorialPage.unit(geo.size), shown = up || settled
             ZStack(alignment: .bottom) {
                 Color(red: 0.03, green: 0.13, blue: 0.15).opacity(shown ? 0.38 : 0).ignoresSafeArea()
+                    .contentShape(Rectangle()).onTapGesture { if let dismiss { close(then: dismiss) } }
                 card(k).frame(width: min(1540 * k, geo.size.width - 24 * k))
                     .offset(y: shown ? 72 * k : geo.size.height)
             }
@@ -34,10 +37,10 @@ struct TutorialPage: View {
     }
 
     /// The card goes back down, then the level starts.
-    private func close() {
-        if still { done(); return }
+    private func close(then next: @escaping () -> Void) {
+        if still { next(); return }
         withAnimation(.easeIn(duration: 0.25)) { up = false }
-        Task { try? await Task.sleep(nanoseconds: 260_000_000); done() }
+        Task { try? await Task.sleep(nanoseconds: 260_000_000); next() }
     }
 
     /// Points for one pixel of the mockup; larger on a phone, so the words stay readable.
@@ -74,14 +77,14 @@ struct TutorialPage: View {
 
     private func line(_ i: Int, _ k: CGFloat) -> some View {
         HStack(spacing: 30 * k) {
-            Pic("p-tu-n\(i + 1)").frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
-            Text(lines[i]).font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+            Pic(i < checked.count && checked[i] ? "n-check" : "p-tu-n\(i + 1)").frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
+            Text(lines[i]).accessibilityValue(i < checked.count && checked[i] ? S.goalDone : "").font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
 
     private func button(_ k: CGFloat) -> some View {
-        Button(action: close) {
+        Button { close(then: done) } label: {
             Pic("p-tu-btn", stretch: true) { Capsule().fill(Theme.stitch) }.aspectRatio(907.0 / 159.0, contentMode: .fit)
                 .overlay {
                     Text(go).font(.system(size: 80 * k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
@@ -89,6 +92,19 @@ struct TutorialPage: View {
                 }
         }
         .buttonStyle(SquashStyle()).feltShadow(1)
+    }
+}
+
+/// Today's goals: what the clipboard opens. The same felt card, with the day's three tasks and their prizes.
+struct GoalsCard: View {
+    let profile: Profile
+    var settled = false
+    let daily: () -> Void
+    let close: () -> Void
+    var body: some View {
+        let day = DayClock.dayNumber(), done = profile.goalsDone(on: day)
+        TutorialPage(title: S.goalsTitle, lines: [S.goalDaily, S.goalLevels(profile.goals(on: day).levels), S.goalEarly], go: done[0] ? S.goalsClose : S.goalsGo,
+                     checked: done, dismiss: close, settled: settled, done: done[0] ? close : daily)
     }
 }
 

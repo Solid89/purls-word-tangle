@@ -90,18 +90,28 @@
     c.querySelectorAll('.m-node.lock,.m-node.fin').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
     const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const el = c.querySelector(`[data-lv="${cur}"]`); if (el) sc.scrollTop = el.offsetTop - sc.clientHeight * 0.6; });
     // the secret-message level: a padlock with a countdown, the envelope once it opens
-    const notes = s.notes || [], left = notes.slice(w * 10, w * 10 + 10).every(Boolean) ? null : game.noteLeft(s, w);
+    const notes = s.notes || [], left = game.nextNote(s, w) < 0 ? null : game.noteLeft(s, w);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';
     $('mCount').textContent = left ? String(left) : ''; $('mCount').style.display = left ? 'flex' : 'none';
     $('mLock').setAttribute('aria-label', left ? `Secret message opens in ${left} levels` : 'Secret messages');
-    // the daily objectives: a felt check pops into each box as it is done (today only the Daily puzzle is tracked)
-    const dn = typeof dayNo === 'function' ? dayNo() : 0, dn1 = !!(dn && s.sday >= dn), now = [dn1, false, false];
+    // the daily objectives: a felt check pops into each box as it is done 
+    const now = goals().map((g) => g.done);
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
   $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = to('map');
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
-  $('mDaily').onclick = to('daily'); $('mGoals').onclick = to('daily');
+  $('mDaily').onclick = to('daily'); $('mGoals').onclick = () => sheet();
+  // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
+  const art = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
+  function goals() { const s = game.g(), g = game.today(s); return [{ done: g.daily || s.sday === g.n, t: 'Solve the daily puzzle to earn 1 hint' }, { done: g.lv > 2, t: `Finish 3 levels to earn 1 check (${g.lv} of 3)` }, { done: g.early, t: 'Solve a bonus word early to earn 1 hint' }]; }
+  const gs = document.createElement('div'); gs.className = 'tut'; gs.setAttribute('role', 'dialog'); gs.setAttribute('aria-modal', 'true'); gs.setAttribute('aria-label', 'Today’s goals'); $('fMap').appendChild(gs);
+  function sheet() {
+    const all = goals(), play = !all[0].done;
+    gs.innerHTML = `<div class="tc"><img class="tk" src="${art('tu-cat')}" alt=""><img class="tt" src="${art('tu-tag')}" alt="Purl"><h2>Today’s goals</h2><ol>${all.map((g, i) => `<li><img src="${g.done ? 'img/m-chk.webp' : art('tu-n' + (i + 1))}" alt="${g.done ? 'Done' : ''}"><span>${g.t}</span></li>`).join('')}</ol><button class="t-go" type="button">${play ? 'Go to the daily puzzle' : 'Keep playing'}</button></div>`;
+    const shut = (then) => { if (gs.classList.contains('off')) return; gs.classList.add('off'); setTimeout(() => { gs.classList.remove('on', 'off'); if (then) then(); }, 250); };
+    gs.onclick = (e) => { if (e.target === gs) shut(); }; gs.querySelector('.t-go').onclick = () => shut(play ? to('daily') : null); gs.classList.add('on');
+  }
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }

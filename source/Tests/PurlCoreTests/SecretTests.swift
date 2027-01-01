@@ -63,8 +63,8 @@ final class SecretTests: XCTestCase {
         let paid = pr.finishMessage(0, puzzle: p)
         XCTAssertEqual(paid?.buttons, 55); XCTAssertEqual(pr.buttons, 55)
         XCTAssertNil(pr.finishMessage(0, puzzle: p)); XCTAssertEqual(pr.buttons, 55)
-        XCTAssertFalse(pr.canRead(message: 1)); XCTAssertTrue(pr.canRead(message: 0))   // the next one waits for five more levels
-        pr.prog[0] = 9; XCTAssertFalse(pr.canRead(message: 1)); pr.prog[0] = 10; XCTAssertTrue(pr.canRead(message: 1))
+        XCTAssertFalse(pr.canRead(message: 3)); XCTAssertTrue(pr.canRead(message: 0))   // the next one waits for five more levels
+        pr.prog[0] = 9; XCTAssertFalse(pr.canRead(message: 3)); pr.prog[0] = 10; XCTAssertTrue(pr.canRead(message: 3)); XCTAssertFalse(pr.canRead(message: 1))
     }
 
     func testQuiltStaysClosedUntilFiveLevels() {
@@ -95,17 +95,17 @@ final class MessageDailyTests: XCTestCase {
         XCTAssertNotNil(MessageDailyPlan(day: 20001, profile: profileWithRead(1)))
     }
 
-    func testOnlyReadMessagesAreUsedAndKeyChangesWithDay() {
+    func testOnlyExtraMessagesAreUsedAndKeyChangesWithDay() {
         let p = profileWithRead(4)
         var seen = Set<Int>(); var keys = Set<String>()
         for d in stride(from: 20001, to: 20041, by: 2) {
             let plan = MessageDailyPlan(day: d, profile: p)!
-            XCTAssertLessThan(plan.source, 4); seen.insert(plan.source)
+            XCTAssertLessThan(plan.source, 10); XCTAssertFalse(Profile.story(world: 0).contains(plan.source)); seen.insert(plan.source)
             let m = plan.message()
             XCTAssertEqual(m.rows, Content.shared.messages[plan.source].rows)
             keys.insert(m.symbols.sorted { $0.key < $1.key }.map { "\($0.key)\($0.value)" }.joined())
         }
-        XCTAssertEqual(seen.count, 4); XCTAssertGreaterThan(keys.count, 10)
+        XCTAssertEqual(seen.count, 6); XCTAssertGreaterThan(keys.count, 10)
     }
 
     func testRekeyedKeyIsOneIconPerLetterAndDeterministic() {

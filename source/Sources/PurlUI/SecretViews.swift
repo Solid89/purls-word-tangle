@@ -31,7 +31,7 @@ final class SecretModel {
         puzzle = SecretPuzzle(Content.shared.messages[index])
     }
 
-    /// Today's Secret Messages daily: a message already read, with a fresh key.
+    /// Today's Secret Messages daily: an extra message, with a fresh key.
     init?(app: AppModel, daily plan: MessageDailyPlan) {
         guard !plan.isDone(app.profile) else { return nil }
         self.app = app; index = plan.source; daily = plan
@@ -101,7 +101,7 @@ struct MessagesView: View {
                     }
                     ForEach(content.worlds, id: \.index) { w in
                         Text(w.name).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
-                        LazyVGrid(columns: columns, spacing: 12) { ForEach(w.index * 10..<(w.index * 10 + 10), id: \.self) { hoop($0) } }
+                        LazyVGrid(columns: columns, spacing: 12) { ForEach(shown(w.index), id: \.self) { hoop($0) } }
                     }
                 }
                 .padding(16)
@@ -110,22 +110,26 @@ struct MessagesView: View {
         .purlScreen(S.secretTitle)
     }
 
+    /// A world's four story messages, and any other one the player read before the story was shortened.
+    func shown(_ w: Int) -> [Int] { (w * 10..<(w * 10 + 10)).filter { Profile.story(world: w).contains($0) || app.profile.messages[$0] > 0 } }
+
     func hoop(_ i: Int) -> some View {
         let can = app.profile.canRead(message: i), read = app.profile.messages[i] > 0
+        let place = (shown(i / 10).firstIndex(of: i) ?? 0) + 1
         return Button { if can { app.go(.secret(i)) } } label: {
             ZStack {
                 Circle().fill(can ? Theme.cream : Theme.teal)
                 Circle().inset(by: 5).stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
                 VStack(spacing: 2) {
                     Image(systemName: read ? "checkmark.seal.fill" : (can ? "envelope.fill" : "lock.fill")).font(.title2)
-                    Text("\(i % 10 + 1)").font(.system(.headline, design: .rounded, weight: .heavy))
+                    Text("\(place)").font(.system(.headline, design: .rounded, weight: .heavy))
                 }
                 .foregroundStyle(can ? Theme.ink : Theme.cream)
             }
             .aspectRatio(1, contentMode: .fit)
         }
         .buttonStyle(SquashStyle()).disabled(!can)
-        .accessibilityLabel("Message \(i % 10 + 1), " + (read ? "read, \(S.starsOf(app.profile.messages[i]))" : (can ? "to read" : S.locked)))
+        .accessibilityLabel("Message \(place), " + (read ? "read, \(S.starsOf(app.profile.messages[i]))" : (can ? "to read" : S.locked)))
     }
 }
 

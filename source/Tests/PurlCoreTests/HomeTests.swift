@@ -43,7 +43,7 @@ final class HomeTests: XCTestCase {
         XCTAssertFalse(p.buyDecoration(23, steps: [[23, 1]])); XCTAssertEqual(p.buttons, 0)   // broke: refused, nothing taken
     }
     func testHung() {
-        var p = Profile(); p.messages = [2, 0, 10, 12]
-        XCTAssertEqual(p.hung, [0, 1] + Array(20...39))   // a world's count past ten stays ten
+        var p = Profile(); p.messages[0] = 2; p.messages[3] = 4; p.messages[69] = 1     // each entry is the stars of one message
+        XCTAssertEqual(p.hung, [0, 3, 69])
     }
 }

@@ -45,8 +45,8 @@ extension Profile {
         return true
     }
 
-    /// Secret messages hung up so far: the first `messages[w]` of each world's ten.
+    /// Secret messages hung up so far, in story order.
     public var hung: [Int] {
-        (0..<messages.count).flatMap { w in (0..<min(10, messages[w])).map { w * 10 + $0 } }
+        messages.indices.filter { messages[$0] > 0 }
     }
 }

@@ -43,15 +43,15 @@ public enum DailyMode: Equatable, Sendable {
     public static func of(day n: Int) -> DailyMode { ((n % 2) + 2) % 2 == 0 ? .worlds : .messages }
 }
 
-/// The Secret Messages daily: a message the player has already read, picked by the day number, with a fresh
+/// The Secret Messages daily: one of the six messages of a world that are not on the path, picked by the day number, with a fresh
 /// symbol key for that day (same words, new puzzle). Pays the normal daily and keeps the streak; never touches
-/// the story message's own reward. Nobody who has not read a message yet gets one, so those days fall back to Worlds.
+/// the story message's own reward. Only worlds whose first story message has been read take part. Nobody who has not read one yet gets one, so those days fall back to Worlds.
 public struct MessageDailyPlan: Equatable, Sendable {
     public let day: Int
     public let source: Int          // index of the message whose words are used
 
     public init?(day n: Int, profile p: Profile) {
-        let read = (0..<Profile.messageCount).filter { p.messages[$0] > 0 }
+        let read = (0..<Profile.worlds).filter { p.storyRead(world: $0) > 0 }.flatMap { w in (w * 10..<(w * 10 + 10)).filter { !Profile.story(world: w).contains($0) } }
         guard DailyMode.of(day: n) == .messages, !read.isEmpty else { return nil }
         day = n
         source = read[(((n - 1) / 2) % read.count + read.count) % read.count]

@@ -220,8 +220,6 @@ struct PuzzleBody: View {
             Text(lv.title).font(.system(size: big ? 64 : 40, weight: .black, design: .rounded)).foregroundStyle(Theme.cream)
                 .shadow(color: Color(red: 0.05, green: 0.25, blue: 0.3).opacity(0.7), radius: 0, x: 0, y: big ? 4 : 2.5)
                 .feltShadow(big ? 0.8 : 0.5, strength: 0.6).lineLimit(1).minimumScaleFactor(0.5)
-            Text(lv.hint).font(.system(size: big ? 20 : 13, weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream.opacity(0.9))
-                .lineLimit(1).minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }

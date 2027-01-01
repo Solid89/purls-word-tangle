@@ -39,7 +39,7 @@ public struct EventAward: Equatable, Sendable {
 public extension Profile {
     /// Finish a path or star level. Progress and prizes count the moment the puzzle is won.
     @discardableResult
-    mutating func finishLevel(world w: Int, level lv: Int, puzzle p: PuzzleState) -> LevelAward {
+    mutating func finishLevel(world w: Int, level lv: Int, puzzle p: PuzzleState, today: Int = DayClock.dayNumber()) -> LevelAward {
         let first = lv < Profile.pathLevels ? lv >= prog[w] : rate[w][lv] == 0
         let at = Pay.finds.firstIndex(of: lv)
         let c = (at != nil && at! < 3) ? Pay.find(world: w, at: at!) : nil
@@ -54,6 +54,7 @@ public extension Profile {
         if rosetted { rosette[w][lv] = true }
         if let got { owned.append(got) }
         buttons += earn; noteEarned(earn)
+        noteGoal(day: today, level: true, early: p.early > 0)
         if first && p.used == 0 { var s = stats; s.unaided += 1; stats = s }
         return LevelAward(buttons: earn, stars: shone, first: first, collectible: got, rosette: rosetted, finishedWorld: first && lv == 19)
     }
@@ -75,18 +76,20 @@ public extension Profile {
         streak = newStreak; best = max(best, newStreak); lastDaily = n
         owned += gifts; buttons += earn; noteEarned(earn)
         var st = stats; st.dailies += 1; stats = st
+        noteGoal(day: n, daily: true, early: early > 0)
         return DailyAward(buttons: earn, streak: newStreak, collectibles: gifts, usedSpare: save)
     }
 
     /// Finish level `index` (0...4) of a seasonal event. `key` is the event's key for that year, `collectible` its prize.
     @discardableResult
-    mutating func finishEvent(key: String, index i: Int, collectible c: Int, puzzle p: PuzzleState) -> EventAward {
+    mutating func finishEvent(key: String, index i: Int, collectible c: Int, puzzle p: PuzzleState, today: Int = DayClock.dayNumber()) -> EventAward {
         let done = max(events[key] ?? 0, i + 1)
         events[key] = done
         let got = (done > 4 && !owned.contains(c)) ? c : nil
         if let got { owned.append(got) }
         let earn = Pay.eventLevel + p.early * Pay.earlyBonusLetter
         buttons += earn; noteEarned(earn)
+        noteGoal(day: today, early: p.early > 0)
         return EventAward(buttons: earn, collectible: got, done: done)
     }
 
@@ -149,7 +152,14 @@ public extension Profile {
     }
 
     /// The message a player may read next in a world (the first one not yet read).
-    func nextMessage(world w: Int) -> Int? { (w * 10..<(w * 10 + 10)).first { messages[$0] == 0 } }
+    func nextMessage(world w: Int) -> Int? { Self.story(world: w).first { messages[$0] == 0 } }
+
+    /// The four messages of each world that open on the path, at levels 5, 10, 15 and 20: the theft, a clue, the next friend to ask, and
+    /// the ending. The other six of each world are the Daily's secret messages.
+    static let storyPicks = [[0, 3, 8, 9], [0, 5, 7, 9], [0, 1, 6, 9], [0, 3, 8, 9], [0, 4, 5, 9], [0, 5, 7, 9], [0, 3, 7, 9]]
+    static func story(world w: Int) -> [Int] { storyPicks[w].map { w * 10 + $0 } }
+    static var storyCount: Int { storyPicks.joined().count }
+    func storyRead(world w: Int) -> Int { Self.story(world: w).filter { messages[$0] > 0 }.count }
 
     /// How many main levels a player finishes in a world before its next secret message opens (counting 5, 4 … 0 on the level page).
     public static let levelsPerMessage = 5
@@ -159,16 +169,18 @@ public extension Profile {
     /// envelope once it reaches 0. Finishing the message makes the countdown start again.
     public func secretStatus(world w: Int) -> (index: Int, left: Int)? {
         guard w >= 0, w < Self.worlds, let i = nextMessage(world: w) else { return nil }
-        let readHere = (w * 10..<(w * 10 + 10)).filter { messages[$0] > 0 }.count
-        return (i, max(0, (readHere + 1) * Self.levelsPerMessage - prog[w]))
+        let place = Self.story(world: w).firstIndex(of: i)!
+        return (i, max(0, (place + 1) * Self.levelsPerMessage - prog[w]))
     }
 
     /// A message can be opened if it is read already (to read again) or is the next one in its world and the countdown has run out.
     func canRead(message i: Int) -> Bool {
-        guard isQuiltTurned, i >= 0, i < Self.messageCount else { return false }
+        guard i >= 0, i < Self.messageCount else { return false }
+        if messages[i] > 0 { return true }
+        guard isQuiltTurned else { return false }
         let w = i / 10
         guard w < messageWorldsOpen else { return false }
-        return messages[i] > 0 || (nextMessage(world: w) == i && secretStatus(world: w)?.left == 0)
+        return nextMessage(world: w) == i && secretStatus(world: w)?.left == 0
     }
 
     /// Record a finished message and pay once. Reading a message again never pays.

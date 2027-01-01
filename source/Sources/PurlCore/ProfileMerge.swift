@@ -39,6 +39,10 @@ public enum ProfileMerge {
         let lead = aLead ? a : b
         m.ladderDay = lead.ladderDay; m.ladderClaimed = lead.ladderClaimed; m.ladderOn = lead.ladderOn
         m.today = max(a.today, b.today)
+        // Today's goals: the newer day, or both devices' work on the same day.
+        if let x = a.goals, let y = b.goals {
+            m.goals = x.day == y.day ? DayGoals(day: x.day, daily: x.daily || y.daily, levels: max(x.levels, y.levels), early: x.early || y.early) : (x.day > y.day ? x : y)
+        } else { m.goals = a.goals ?? b.goals }
         // Settings follow the newest save.
         m.settings = (a.stamp ?? 0) >= (b.stamp ?? 0) ? a.settings : b.settings
         m.stamp = max(a.stamp ?? 0, b.stamp ?? 0)

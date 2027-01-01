@@ -48,8 +48,8 @@ public enum Achievements {
             a("rosette-collector", "Rosette Collector", "Win 10 rosettes", .main, .rosettes, 10, .buttons(150)),
             a("rosette-royalty", "Rosette Royalty", "Win 50 rosettes", .main, .rosettes, 50, .collectible(Prize.teddy)),
             a("secret-keeper", "Secret Keeper", "Hang your first secret message", .main, .messagesRead, 1, .buttons(100)),
-            a("full-wall", "Full Wall", "Hang 10 messages in one world", .main, .messagesInOneWorld, 10, .collectible(Prize.spool)),
-            a("every-message", "Every Message", "Hang all 70 messages", .main, .messagesRead, 70, .collectible(Prize.trophy)),
+            a("full-wall", "Full Wall", "Hang all 4 messages in one world", .main, .messagesInOneWorld, 4, .collectible(Prize.spool)),
+            a("every-message", "Every Message", "Hang all 28 messages", .main, .messagesRead, 28, .collectible(Prize.trophy)),
             a("woolly-hollow-done", "Woolly Hollow Done", "Finish Woolly Hollow", .main, .woollyHollowDone, 1, .buttons(200)),
             a("seven-worlds", "Seven Worlds", "Finish every world", .main, .worldsDone, 7, .collectible(Prize.castle)),
             a("star-stitcher", "Star Stitcher", "Earn 100 stars", .main, .stars, 100, .checks(2)),
@@ -103,8 +103,8 @@ public extension Profile {
         switch a.metric {
         case .levelsDone: return rate.joined().filter { $0 > 0 }.count
         case .rosettes: return totalRosettes
-        case .messagesRead: return messages.filter { $0 > 0 }.count
-        case .messagesInOneWorld: return (0..<Self.worlds).map { w in messages[(w * 10)..<(w * 10 + 10)].filter { $0 > 0 }.count }.max() ?? 0
+        case .messagesRead: return (0..<Self.worlds).map { storyRead(world: $0) }.reduce(0, +)
+        case .messagesInOneWorld: return (0..<Self.worlds).map { storyRead(world: $0) }.max() ?? 0
         case .woollyHollowDone: return prog[0] >= Self.pathLevels ? 1 : 0
         case .worldsDone: return prog.filter { $0 >= Self.pathLevels }.count
         case .stars: return (0..<Self.worlds).map { stars(world: $0) }.reduce(0, +)

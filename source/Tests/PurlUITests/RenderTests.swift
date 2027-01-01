@@ -40,6 +40,7 @@ final class RenderTests: XCTestCase {
         let l = AppModel(store: nil)
         l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
         try render("tutorial", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l).overlay { WorldsTutorial(world: 0, settled: true) {}.environment(l) }, size: CGSize(width: 393, height: 852))
+        try render("goals", LevelMapView(flat: true).environment(l).overlay { GoalsCard(profile: l.profile, settled: true, daily: {}, close: {}).environment(l) }, size: CGSize(width: 393, height: 852))
         try render("tutorial-ice", WorldsTutorial(world: 4, settled: true) {}.environment(l), size: CGSize(width: 393, height: 852))
         try render("tutorial-ipad", WorldsTutorial(world: 0, settled: true) {}.environment(l), size: CGSize(width: 1194, height: 834))
         try render("puzzle-first", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 393, height: 852))

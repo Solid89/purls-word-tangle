@@ -33,6 +33,7 @@ public struct Profile: Codable, Equatable, Sendable {
     public var settings = Settings()
     public var statsRecord: StatsRecord?         // lifetime counters and claimed achievements (nil until needed)
     public var store: StoreRecord?               // purchases (nil until the first one, so older saves still load)
+    public var goals: DayGoals?                  // today's three clipboard goals (nil until one is started)
     public var stamp: Double?                    // when this copy was last saved (for iCloud merging; nil in older saves)
 
     public struct Settings: Codable, Equatable, Sendable {
@@ -111,6 +112,7 @@ public struct Profile: Codable, Equatable, Sendable {
         for i in 0..<Self.messageCount where i < messages.count { s.messages[i] = int(messages[i], 0, 4) }
         s.ladderDay = int(ladderDay, 1, 7); s.ladderClaimed = ladderClaimed; s.ladderOn = ladderOn; s.today = today
         s.settings = settings
+        if var g = goals { g.levels = int(g.levels, 0, DayGoals.levelsNeeded); s.goals = g }
         if let r = statsRecord {
             var st = StatsRecord()
             st.earned = max(0, min(r.earned, 1_000_000_000)); st.spent = max(0, min(r.spent, 1_000_000_000))
