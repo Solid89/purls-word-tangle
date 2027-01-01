@@ -35,8 +35,9 @@ struct LoadingView: View {
     }
 }
 
-/// A strand of yarn that fills from the left: a dark groove, then a twisted coral rope with a ball of yarn riding the end.
-/// Drawn in code (no picture), so it scales to any screen. The fill is also a shape (length), never colour alone.
+/// A strand of yarn that fills from the left: a dark groove, then Kelly's twisted red rope laid end to end along it, with a ball of
+/// her coral yarn riding the end. The rope tile is a picture; the groove is drawn in code, so it scales to any screen. The fill is
+/// also a shape (length), never colour alone.
 struct YarnBar: View {
     var value: Double
     var body: some View {
@@ -44,27 +45,28 @@ struct YarnBar: View {
             let h = geo.size.height, w = geo.size.width
             let v = min(1, max(0, value))
             let fill = max(h, w * v)
+            let rope = h * 0.86
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.black.opacity(0.28)).overlay(Capsule().stroke(Theme.cream.opacity(0.55), style: StrokeStyle(lineWidth: max(2, h * 0.1), dash: [h * 0.5, h * 0.35])).padding(h * 0.08))
-                Capsule().fill(Theme.stitch).frame(width: fill - h * 0.1, height: h * 0.78).padding(.leading, h * 0.11)
-                    .overlay(alignment: .leading) {
-                        // the twist: slanted light strokes along the rope
-                        Canvas { ctx, size in
-                            var x: CGFloat = h * 0.3
-                            while x < size.width - h * 0.3 {
-                                var path = Path(); path.move(to: CGPoint(x: x, y: size.height * 0.82)); path.addLine(to: CGPoint(x: x + h * 0.22, y: size.height * 0.18))
-                                ctx.stroke(path, with: .color(Color(red: 0.99, green: 0.62, blue: 0.52)), style: StrokeStyle(lineWidth: max(2, h * 0.1), lineCap: .round))
-                                x += h * 0.3
-                            }
-                        }
-                        .frame(width: fill - h * 0.1, height: h * 0.78).padding(.leading, h * 0.11).clipShape(Capsule())
-                    }
+                ropeFill(width: fill - h * 0.1, height: rope).padding(.leading, h * 0.11)
                 // the end of the strand is a real ball of Kelly's coral yarn, riding the fill
                 Pic("n-yarn-coral").frame(width: h * 2.1).shadow(color: .black.opacity(0.5), radius: h * 0.16, y: h * 0.12)
                     .offset(x: min(w - h * 2.1, fill - h * 1.05), y: 0)
             }
         }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func ropeFill(width: CGFloat, height: CGFloat) -> some View {
+        #if canImport(ImageIO)
+        if let cg = PicCache.image("n-rope-h") {
+            Image(decorative: cg, scale: CGFloat(cg.height) / height).resizable(resizingMode: .tile)
+                .frame(width: max(height, width), height: height).clipShape(Capsule())
+                .shadow(color: .black.opacity(0.4), radius: height * 0.08, y: height * 0.06)
+        } else { Capsule().fill(Theme.stitch).frame(width: max(height, width), height: height) }
+        #else
+        Capsule().fill(Theme.stitch).frame(width: max(height, width), height: height)
+        #endif
     }
 }
 #endif
