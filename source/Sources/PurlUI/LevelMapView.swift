@@ -45,7 +45,6 @@ struct LevelMapView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var flat = false                         // draw without the scroll view, for the Mac render test
-    @State private var pulse = false
     /// How far the change after a win has played: 0 the page as it was, 1 the number leaves, 2 the paw is stamped in, 3 the next lock
     /// shakes, 4 it opens and its circle turns coral, 5 the lock drops away, 6 the number pops in. Afterwards `app.justWon` is nil.
     @State var step = 0
@@ -105,9 +104,6 @@ struct LevelMapView: View {
         let st = app.profile.secretStatus(world: world)
         if let st, st.left == 0 {
             button("m-d9", g.rect(429, 670, 661, 964), S.messages, giggle: true) { app.go(.secret(st.index)) }
-                .overlay { Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
-                    .frame(width: 250 * g.k, height: 250 * g.k).scaleEffect(pulse && !reduceMotion ? 1.06 : 1).position(x: g.x0 + 545 * g.k, y: g.y0 + 812 * g.k).allowsHitTesting(false)
-                    .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } } }
         } else {
             let r = g.rect(474, 316, 632, 470)
             ZStack {
