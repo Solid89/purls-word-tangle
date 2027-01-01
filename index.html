@@ -324,6 +324,31 @@ button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!importa
 #front .f-play2.pop{animation:fPop .65s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes fPop{0%{transform:translate(-50%,-50%) scale(.35);opacity:0}45%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#front .f-tray i{animation:none!important;width:87.2%}#front .f-splash,#front .f-play2.pop{animation:none!important}#fLoad.fadeout{transition:none}}
+/* the main level page: Kelly's mockup, positioned by its 672 x 1432 canvas */
+#fMap{padding:0}
+#fMap .mk{position:absolute;inset:0;background:#1C5A66 url(img/m-knit-big.webp) center/1404px 1638px no-repeat}
+#fMap .ms{--sw:min(100cqw,calc(100cqh*.4693));--u:calc(var(--sw)/672);position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--sw);height:calc(var(--sw)*2.1310)}
+#fMap .mp,#fMap .mb{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*8) rgba(0,0,0,.4))}
+#fMap .mb{border:0;background:none;padding:0;cursor:pointer}
+#fMap .mb img{width:100%;height:auto;display:block}
+#fMap .mb:active,#fMap .m-node:active,#fMap .mi:active{transform:scale(.95);filter:brightness(.94)}
+#fMap .m-scroll{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*1240);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#fMap .m-scroll::-webkit-scrollbar{display:none}
+#fMap .m-content{position:relative;width:100%}
+#fMap .m-rib{position:absolute;left:calc(var(--u)*246);width:calc(var(--u)*182);top:0;bottom:0;background:url(img/m-strip.webp) top left/100% calc(var(--u)*236) repeat-y;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.35))}
+#fMap .m-line{position:absolute;left:calc(var(--u)*337 - 1.75px);top:0;bottom:0;width:0;border-left:calc(var(--u)*3.5) dotted #E8612F}
+#fMap .m-node{position:absolute;left:calc(var(--u)*333.5);width:calc(var(--u)*122);height:calc(var(--u)*122);transform:translate(-50%,-50%);border:0;padding:0;background:url(img/m-circle.webp) center/100% 100% no-repeat;color:#FAEBD1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;text-shadow:0 calc(var(--u)*2) 0 rgba(90,20,10,.6)}
+#fMap .m-node b{font-size:calc(var(--u)*50);font-weight:800;line-height:1}
+#fMap .m-node i{font-style:normal;font-size:calc(var(--u)*22);color:#F6C453;letter-spacing:0;line-height:1.1;text-shadow:0 1px 0 rgba(90,20,10,.6)}
+#fMap .m-node.lock{filter:saturate(.15) brightness(.72);cursor:default}
+#fMap .m-node.lock i{color:#FAEBD1;font-size:calc(var(--u)*26);font-weight:800}
+#fMap .m-node.here::after{content:"";position:absolute;inset:-9%;border-radius:50%;border:calc(var(--u)*4) dashed #FCC74D;animation:mPulse .9s ease-in-out infinite alternate}
+@keyframes mPulse{to{transform:scale(1.08)}}
+#fMap .m-bar{position:absolute;left:0;width:100%;top:var(--t);height:calc(var(--u)*218)}
+#fMap .m-bar>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 calc(var(--u)*-3) calc(var(--u)*6) rgba(0,0,0,.4))}
+#fMap .mi{position:absolute;width:calc(var(--u)*112);border:0;background:none;padding:0;color:#FAEBD1;font-family:inherit;font-weight:800;font-size:calc(var(--u)*24);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#fMap .mi img{width:calc(var(--u)*62);height:calc(var(--u)*62);object-fit:contain}
+@media (prefers-reduced-motion:reduce){#fMap .m-node.here::after{animation:none}}
 #front .f-play2{position:absolute;left:50%;top:87.8%;transform:translate(-50%,-50%);width:calc(var(--sw)*.74);aspect-ratio:3.1;filter:drop-shadow(0 calc(var(--sw)*.02) calc(var(--sw)*.022) rgba(0,0,0,.6));border:0;background:none;padding:0;cursor:pointer}
 #front .f-play2>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #front .f-play2 .pw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FAEBD1;font-weight:800;font-size:calc(var(--sw)*.13);text-shadow:0 .04em 0 rgba(90,20,10,.45)}

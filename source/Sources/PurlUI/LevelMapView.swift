@@ -125,7 +125,8 @@ struct LevelMapView: View {
         let n = Profile.levelsPerWorld
         let barTop = g.y0 + 1214 * g.k
         let topPad = g.y0 + 380 * g.k
-        let bottomPad: CGFloat = 0
+        let under: CGFloat = 26 * g.k                // the ribbon runs a little under the felt bar, as in the mockup
+        let bottomPad = under
         let total = topPad + CGFloat(n) * pitch + bottomPad
         let content = ZStack(alignment: .topLeading) {
             ribbon(g, height: total)
@@ -136,14 +137,14 @@ struct LevelMapView: View {
         }
         .frame(width: g.screen.width, height: total, alignment: .topLeading)
         if flat {
-            content.offset(y: barTop - total).frame(width: g.screen.width, height: barTop, alignment: .topLeading).clipped()
+            content.offset(y: barTop + under - total).frame(width: g.screen.width, height: barTop + under, alignment: .topLeading).clipped()
         } else {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) { content }
-                    .frame(width: g.screen.width, height: barTop)
+                    .frame(width: g.screen.width, height: barTop + under)
                     .onAppear { proxy.scrollTo(currentLevel, anchor: UnitPoint(x: 0.5, y: 0.6)) }
             }
-            .frame(width: g.screen.width, height: barTop, alignment: .top).position(x: g.screen.width / 2, y: barTop / 2)
+            .frame(width: g.screen.width, height: barTop + under, alignment: .top).position(x: g.screen.width / 2, y: (barTop + under) / 2)
         }
     }
 
