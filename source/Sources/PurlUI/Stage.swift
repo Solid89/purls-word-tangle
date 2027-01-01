@@ -156,16 +156,23 @@ struct PlaySplash: View {
     let go: Bool, size: CGFloat
     @State private var t: CGFloat = 0
     private let colors: [Color] = [Color(red: 0.94, green: 0.54, blue: 0.24), Color(red: 0.91, green: 0.66, blue: 0.22), Color(red: 0.89, green: 0.38, blue: 0.29), Color(red: 0.18, green: 0.56, blue: 0.58), Color(red: 0.96, green: 0.77, blue: 0.33)]
+    private var ringScale: CGFloat { 0.8 + 2.2 * t }
+    private var ringOpacity: Double { Double(1 - t) * 0.95 }
+    private func dot(_ k: Int) -> some View {
+        let a: Double = (Double(k) * 360.0 / 14.0 + 8.0) * Double.pi / 180.0
+        let r: CGFloat = size * (0.12 + 0.34 * t)
+        let d: CGFloat = size * 0.065
+        let dx: CGFloat = CGFloat(cos(a)) * r
+        let dy: CGFloat = CGFloat(sin(a)) * r
+        let op: Double = t < 0.6 ? 1.0 : Double((1 - t) / 0.4)
+        return Circle().fill(colors[k % colors.count]).frame(width: d, height: d)
+            .scaleEffect(1.1 - 0.8 * t).offset(x: dx, y: dy).opacity(op)
+    }
     var body: some View {
         ZStack {
             Capsule().stroke(Color(red: 0.94, green: 0.54, blue: 0.24), lineWidth: size * 0.012)
-                .frame(width: size * 0.3, height: size * 0.1).scaleEffect(0.8 + 2.2 * t).opacity(Double(1 - t) * 0.95)
-            ForEach(0..<14, id: \.self) { k in
-                let a = (Double(k) * 360 / 14 + 8) * .pi / 180
-                let r = size * (0.12 + 0.34 * Double(t))
-                Circle().fill(colors[k % colors.count]).frame(width: size * 0.065, height: size * 0.065)
-                    .scaleEffect(1.1 - 0.8 * t).offset(x: CGFloat(cos(a) * r), y: CGFloat(sin(a) * r)).opacity(Double(t < 0.6 ? 1 : (1 - t) / 0.4))
-            }
+                .frame(width: size * 0.3, height: size * 0.1).scaleEffect(ringScale).opacity(ringOpacity)
+            ForEach(0..<14, id: \.self) { k in dot(k) }
         }
         .allowsHitTesting(false)
         .onChange(of: go) { _, now in if now { withAnimation(.easeOut(duration: 0.9)) { t = 1 } } }
