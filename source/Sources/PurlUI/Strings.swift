@@ -7,6 +7,7 @@ enum S {
     static func t(_ key: String, _ fallback: String) -> String {
         NSLocalizedString(key, tableName: "Localizable", bundle: .module, value: fallback, comment: "")
     }
+    static var loading: String { t("loading", "Loading...") }
     static var title: String { t("title", "Purl's Word Tangle") }
     static var worlds: String { t("hub.worlds", "Worlds") }
     static var messages: String { t("hub.messages", "Secret Messages") }

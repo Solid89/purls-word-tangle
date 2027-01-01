@@ -43,12 +43,21 @@ final class RenderTests: XCTestCase {
         try render("puzzle-landscape-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 1180, height: 820))
     }
 
-    /// The title page, the Daily screen (done and not done) and Settings, to look at the new art.
+    /// The loading screen and main page at the three sizes that matter: iPhone upright, iPad upright, iPad on its side.
+    func testIntroRenders() throws {
+        let a = AppModel(store: nil)
+        let sizes: [(String, CGSize)] = [("iphone", CGSize(width: 393, height: 852)), ("ipad", CGSize(width: 820, height: 1180)), ("ipad-land", CGSize(width: 1180, height: 820))]
+        for (n, sz) in sizes {
+            try render("loading-\(n)", LoadingView(progress: 0.55) { }.environment(a), size: sz)
+            try render("main-\(n)", MainPageView { }.environment(a), size: sz)
+        }
+    }
+
+    /// The Daily screen (done and not done) and Settings, to look at the new art.
     func testTitleDailyAndSettingsRender() throws {
         let a = AppModel(store: nil)
         a.update { p in p.streak = 4; p.best = 6; p.ladderDay = 3; p.ladderClaimed = true; p.buttons = 300 }
         let size = CGSize(width: 393, height: 852)
-        try render("title", TitleView { }.environment(a), size: size)
         try render("outof", ZStack { Color.gray; OutOfCard(hint: true, more: {}, close: {}) }.environment(a), size: size)
         try render("poses", HStack { PurlPose("happy"); PurlPose("surprised"); PurlPose("basket"); PurlPose("scarf") }.padding().background(Color.gray).environment(a), size: CGSize(width: 393, height: 180))
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)

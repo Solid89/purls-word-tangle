@@ -1,4 +1,5 @@
 /* English strings for Purl's Word Tangle. Every visible word lives here (none baked into art). */
+"loading" = "Loading...";
 "title" = "Purl's Word Tangle";
 "hub.worlds" = "Worlds";
 "hub.messages" = "Secret Messages";
