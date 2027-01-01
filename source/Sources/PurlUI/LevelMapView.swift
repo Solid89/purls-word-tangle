@@ -77,15 +77,10 @@ struct LevelMapView: View {
                 MapKnit(screen: geo.size)
                 ForEach(Array(Self.deco.enumerated()), id: \.offset) { _, d in piece(d.0, g.rect(d.1, d.2, d.3, d.4)) }
                 path(g)
-                Group {
-                    piece("m-d3", g.rect(470, 162, 672, 576))                                  // needles and the padlock: the worlds
-                    Button { app.go(.worlds) } label: { Color.clear }.frame(width: 150 * g.k, height: 150 * g.k)
-                        .contentShape(Rectangle()).position(x: g.x0 + 552 * g.k, y: g.y0 + 392 * g.k)
-                        .buttonStyle(SquashStyle()).accessibilityLabel(S.worlds)
-                    button("m-d9", g.rect(429, 670, 661, 964), S.messages) { app.go(.messages) }   // the envelope: secret messages
-                    button("m-e1", g.rect(0, 0, 376, 295), S.eventTitle) { app.go(.event) }
-                    button("m-e2", g.rect(507, 12, 668, 176), S.settings) { app.go(.settings) }
-                }
+                piece("m-d3b", g.rect(470, 162, 672, 576))                                    // needles, yarn and leaves round the tile
+                secretTile(g)
+                button("m-e1", g.rect(0, 0, 376, 295), S.eventTitle) { app.go(.event) }
+                button("m-e2", g.rect(507, 12, 668, 176), S.settings) { app.go(.settings) }
                 bar(g)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -94,6 +89,30 @@ struct LevelMapView: View {
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
+    }
+
+    /// The secret-message level (top right): a padlock with the number of levels still to finish before it opens. When it opens, the
+    /// envelope takes its place and can be tapped; finishing the message brings the padlock and a new countdown back.
+    @ViewBuilder func secretTile(_ g: MapGeo) -> some View {
+        let st = app.profile.secretStatus(world: world)
+        if let st, st.left == 0 {
+            button("m-d9", g.rect(429, 670, 661, 964), S.messages) { app.go(.secret(st.index)) }
+                .overlay { Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
+                    .frame(width: 250 * g.k, height: 250 * g.k).scaleEffect(pulse && !reduceMotion ? 1.06 : 1).position(x: g.x0 + 545 * g.k, y: g.y0 + 812 * g.k).allowsHitTesting(false) }
+        } else {
+            let r = g.rect(474, 316, 632, 470)
+            ZStack {
+                piece("m-lock-tile", r)
+                if let st {
+                    Text("\(st.left)").font(.system(size: 40 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                        .frame(width: 58 * g.k, height: 58 * g.k).background(Circle().fill(Color(red: 0.89, green: 0.33, blue: 0.22)))
+                        .overlay(Circle().stroke(Theme.cream.opacity(0.9), style: StrokeStyle(lineWidth: 2.5 * g.k, dash: [5 * g.k, 4 * g.k])).padding(4 * g.k))
+                        .position(x: r.maxX - 14 * g.k, y: r.maxY - 14 * g.k)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(st.map { "\(S.messages): \($0.left)" } ?? S.messages)
+        }
     }
 
     func piece(_ name: String, _ r: CGRect) -> some View {
@@ -111,28 +130,29 @@ struct LevelMapView: View {
 
     static let pitch: CGFloat = 158.2           // canvas pixels between one level and the next
 
-    private func cellInfo(_ lv: Int) -> (can: Bool, stars: Int) {
-        (app.profile.canPlay(world: world, level: lv), app.profile.rate[world][lv])
+    /// The levels on this page: the twenty path levels, then a bonus level only once its stars have opened it.
+    private var levels: [Int] {
+        Array(0..<Profile.pathLevels) + (Profile.pathLevels..<Profile.levelsPerWorld).filter { app.profile.canPlay(world: world, level: $0) && !done($0) }
     }
-
-    private var currentLevel: Int {
-        for lv in 0..<Profile.levelsPerWorld { let c = cellInfo(lv); if c.can && c.stars == 0 && lv < Profile.pathLevels { return lv } }
-        return Profile.pathLevels - 1
-    }
+    private func done(_ lv: Int) -> Bool { lv < Profile.pathLevels ? lv < app.profile.prog[world] : app.profile.rate[world][lv] > 0 }
+    /// The level to play now. The page only moves up: finished levels are not played again.
+    private var currentLevel: Int { min(app.profile.prog[world], Profile.pathLevels - 1) }
+    static let windowBefore = 5, windowAfter = 5      // how many finished / coming levels the player can scroll to
 
     @ViewBuilder func path(_ g: MapGeo) -> some View {
         let pitch = Self.pitch * g.k
-        let n = Profile.levelsPerWorld
+        let list = levels, cur = currentLevel
+        let lo = max(0, cur - Self.windowBefore), hi = min(list.count - 1, cur + Self.windowAfter)
+        let shown = Array(list[lo...hi])
         let barTop = g.y0 + 1214 * g.k
         let topPad = g.y0 + 380 * g.k
         let under: CGFloat = 26 * g.k                // the ribbon runs a little under the felt bar, as in the mockup
-        let bottomPad = under
-        let total = topPad + CGFloat(n) * pitch + bottomPad
+        let total = topPad + CGFloat(shown.count) * pitch + under
         let content = ZStack(alignment: .topLeading) {
             ribbon(g, height: total)
             centreLine(g, height: total)
-            ForEach(0..<n, id: \.self) { lv in
-                node(lv, g).position(x: g.x0 + 333.5 * g.k, y: total - bottomPad - (CGFloat(lv) + 0.5) * pitch).id(lv)
+            ForEach(Array(shown.enumerated()), id: \.element) { i, lv in
+                node(lv, g).position(x: g.x0 + 333.5 * g.k, y: total - under - (CGFloat(i) + 0.5) * pitch).id(lv)
             }
         }
         .frame(width: g.screen.width, height: total, alignment: .topLeading)
@@ -141,8 +161,9 @@ struct LevelMapView: View {
         } else {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) { content }
+                    .scrollBounceBehavior(.always, axes: .vertical)          // the rubber band at both ends of the path
                     .frame(width: g.screen.width, height: barTop + under)
-                    .onAppear { proxy.scrollTo(currentLevel, anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                    .onAppear { proxy.scrollTo(cur, anchor: UnitPoint(x: 0.5, y: 0.6)) }
             }
             .frame(width: g.screen.width, height: barTop + under, alignment: .top).position(x: g.screen.width / 2, y: (barTop + under) / 2)
         }
@@ -168,40 +189,38 @@ struct LevelMapView: View {
             .accessibilityHidden(true)
     }
 
-    /// One level button. The kind is clear from its shape as well as its colour: a number and stars to play or replay, a padlock when
-    /// closed, a gift and its star price for a bonus level.
+    /// One level button. Its state is clear from its shape as well as its colour: a paw print on a finished level, the number on the level
+    /// to play now (with a pulsing ring), the same padlock as the secret-message tile on levels still ahead, a gift for a bonus level.
     func node(_ lv: Int, _ g: MapGeo) -> some View {
-        let c = cellInfo(lv), bonus = lv >= Profile.pathLevels
-        let here = c.can && c.stars == 0 && lv == currentLevel
+        let finished = done(lv), bonus = lv >= Profile.pathLevels
+        let here = !finished && lv == currentLevel
+        let playable = here || (bonus && !finished)
         let d = 122 * g.k
-        return Button { if c.can { app.go(.play(world, lv)) } } label: {
+        return Button { if playable { app.go(.play(world, lv)) } } label: {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: d)
-                    .saturation(c.can ? 1 : 0.15).brightness(c.can ? 0 : -0.28)
+                    .saturation(finished || playable ? 1 : 0.15).brightness(finished || playable ? 0 : -0.28)
                 if here {
                     Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
                         .frame(width: d * 1.16, height: d * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
                         .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } }
                 }
-                if c.can {
-                    VStack(spacing: 2 * g.k) {
-                        if bonus { Image(systemName: "gift.fill").font(.system(size: 34 * g.k, weight: .heavy)) }
-                        else { Text("\(lv + 1)").font(.system(size: 50 * g.k, weight: .heavy, design: .rounded)) }
-                        HStack(spacing: 1 * g.k) { ForEach(0..<3, id: \.self) { i in StarPic(on: i < min(c.stars, 3), size: 22 * g.k) } }
+                if finished {
+                    Pic("m-paw", stretch: true).frame(width: 64 * g.k, height: 64 * g.k * 189 / 203).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.5), radius: 0, y: 2 * g.k)
+                } else if playable {
+                    Group {
+                        if bonus { Image(systemName: "gift.fill").font(.system(size: 52 * g.k, weight: .heavy)) }
+                        else { Text("\(lv + 1)").font(.system(size: 56 * g.k, weight: .heavy, design: .rounded)) }
                     }
                     .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.6), radius: 0, y: 2 * g.k)
                 } else {
-                    VStack(spacing: 2 * g.k) {
-                        Image(systemName: "lock.fill").font(.system(size: 40 * g.k, weight: .heavy))
-                        Text(bonus ? "\(Profile.starsNeeded[lv - Profile.pathLevels])★" : "\(lv + 1)").font(.system(size: 26 * g.k, weight: .heavy, design: .rounded))
-                    }
-                    .foregroundStyle(Theme.cream.opacity(0.9)).shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                    Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
                 }
             }
             .frame(width: d * 1.2, height: d * 1.2)
         }
-        .buttonStyle(SquashStyle()).disabled(!c.can)
-        .accessibilityLabel(c.can ? "\(S.level(lv + 1)), \(S.starsOf(min(c.stars, 3)))" : "\(S.level(lv + 1)), \(S.locked)")
+        .buttonStyle(SquashStyle()).disabled(!playable)
+        .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)")
     }
 
     // MARK: the felt icon bar
@@ -210,26 +229,63 @@ struct LevelMapView: View {
         let r = g.rect(0, 1214, 672, 1432)
         let items: [(String, String, String, () -> Void)] = [
             (S.home, "house.fill", "icon-home", { app.go(.home) }),
-            (S.daily, "calendar", "nav-calendar", { app.go(.daily) }),
-            (S.store, "cart.fill", "nav-cart", { app.go(.store) }),
-            (S.achievements, "rosette", "nav-trophy", { app.go(.achievements) }),
+            (S.daily, "calendar", "m-i-calendar", { app.go(.daily) }),
+            (S.store, "cart.fill", "m-i-cart", { app.go(.store) }),
+            (S.achievements, "rosette", "m-i-trophy", { app.go(.achievements) }),
         ]
+        let at = { (i: Int) -> CGPoint in CGPoint(x: g.x0 + (224 + CGFloat(i) * 92) * g.k, y: g.y0 + 1322 * g.k) }
         return ZStack(alignment: .topLeading) {
             Pic("m-bar", stretch: true).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY)
                 .shadow(color: .black.opacity(0.4), radius: 6 * g.k, y: -3 * g.k).accessibilityHidden(true)
-            ForEach(Array(items.enumerated()), id: \.offset) { i, it in
-                Button(action: it.3) {
-                    VStack(spacing: 2 * g.k) {
-                        Pic(it.2) { Image(systemName: it.1).font(.system(size: 44 * g.k, weight: .bold)).foregroundStyle(Theme.cream) }.frame(width: 62 * g.k, height: 62 * g.k)
-                        Text(it.0).font(.system(size: 24 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                            .lineLimit(1).minimumScaleFactor(0.6).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
-                    }
-                    .frame(width: 112 * g.k)
-                    .overlay(alignment: .topTrailing) { if i == 3 { ClaimBadge(count: app.profile.claimable.count) } }
-                }
-                .buttonStyle(SquashStyle()).accessibilityLabel(it.0)
-                .position(x: g.x0 + (248 + CGFloat(i) * 112) * g.k, y: g.y0 + 1322 * g.k)
+            // the pocket on the felt bar opens the worlds
+            Button { app.go(.worlds) } label: {
+                Text(S.worlds).font(.system(size: 26 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+                    .frame(width: 150 * g.k, height: 120 * g.k).contentShape(Rectangle())
             }
+            .buttonStyle(SquashStyle()).accessibilityLabel(S.worlds).position(x: g.x0 + 98 * g.k, y: g.y0 + 1345 * g.k)
+            ForEach(Array(items.enumerated()), id: \.offset) { i, it in
+                Button(action: it.3) { barLabel(it.0, it.1, it.2, g).overlay(alignment: .topTrailing) { if i == 3 { ClaimBadge(count: app.profile.claimable.count) } } }
+                    .buttonStyle(SquashStyle()).accessibilityLabel(it.0).position(at(i))
+            }
+            Button { app.go(.daily) } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 58 * g.k, title: S.objectives, font: 22 * g.k).frame(width: 90 * g.k) }
+                .buttonStyle(SquashStyle()).accessibilityLabel(S.objectives).position(at(4))
+        }
+    }
+
+    func barLabel(_ title: String, _ symbol: String, _ art: String, _ g: MapGeo) -> some View {
+        VStack(spacing: 2 * g.k) {
+            Pic(art) { Image(systemName: symbol).font(.system(size: 40 * g.k, weight: .bold)).foregroundStyle(Theme.cream) }.frame(width: 58 * g.k, height: 58 * g.k)
+            Text(title).font(.system(size: 22 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                .lineLimit(1).minimumScaleFactor(0.6).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+        }
+        .frame(width: 90 * g.k)
+    }
+}
+
+/// The daily objectives: the clipboard with three boxes, and a felt check that pops into each box the moment that objective is done.
+enum Objectives {
+    /// Today's objectives, done or not. For now only the first is tracked: finish today's Daily puzzle.
+    static func done(_ p: Profile) -> [Bool] { [p.lastDaily == Profile.dayNumber(), false, false] }
+}
+
+struct ObjectivesLabel: View {
+    let done: [Bool], size: CGFloat, title: String, font: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        VStack(spacing: 2) {
+            ZStack {
+                Pic("n-clipboard", stretch: true).frame(width: size * 0.78, height: size)
+                ForEach(0..<3, id: \.self) { i in
+                    // the boxes sit at 21%, 34% and 47% of the clipboard's width from the left, 34%, 52% and 69% down
+                    Pic("n-check", stretch: true).frame(width: size * 0.3, height: size * 0.3 * 563 / 640)
+                        .scaleEffect(done[i] ? 1 : 0.01).opacity(done[i] ? 1 : 0).rotationEffect(.degrees(done[i] ? 0 : -25))
+                        .animation(reduceMotion ? nil : .interpolatingSpring(stiffness: 220, damping: 9).delay(Double(i) * 0.08), value: done[i])
+                        .offset(x: -size * 0.78 * 0.24, y: size * (CGFloat(i) * 0.175 - 0.14 + 0.0))
+                }
+            }
+            .frame(width: size, height: size)
+            Text(title).font(.system(size: font, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                .lineLimit(1).minimumScaleFactor(0.6).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
         }
     }
 }

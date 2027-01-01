@@ -151,6 +151,19 @@ public extension Profile {
     /// The message a player may read next in a world (the first one not yet read).
     func nextMessage(world w: Int) -> Int? { (w * 10..<(w * 10 + 10)).first { messages[$0] == 0 } }
 
+    /// How many main levels a player finishes in a world before its next secret message opens (counting 2, 1, 0 on the level page).
+    /// Two levels per message lets all ten messages of a world open within its twenty path levels.
+    public static let levelsPerMessage = 2
+
+    /// The secret message waiting next in a world and how many path levels are left before it opens (0 = open now);
+    /// nil when every message in the world has been read. The level page shows a padlock with this countdown, and the
+    /// envelope once it reaches 0. Finishing the message makes the countdown start again.
+    public func secretStatus(world w: Int) -> (index: Int, left: Int)? {
+        guard w >= 0, w < Self.worlds, let i = nextMessage(world: w) else { return nil }
+        let readHere = (w * 10..<(w * 10 + 10)).filter { messages[$0] > 0 }.count
+        return (i, max(0, (readHere + 1) * Self.levelsPerMessage - prog[w]))
+    }
+
     /// A message can be opened if it is read already (to read again) or is the next one in an open world.
     func canRead(message i: Int) -> Bool {
         guard isQuiltTurned, i >= 0, i < Self.messageCount else { return false }

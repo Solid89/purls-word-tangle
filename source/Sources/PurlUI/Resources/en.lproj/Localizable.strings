@@ -96,6 +96,7 @@
 "remind.title" = "Purl's waiting";
 "remind.body" = "Today's puzzle is ready.";
 "event.title" = "Seasonal event";
+"objectives.title" = "Goals";
 "event.none" = "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.";
 "event.complete" = "Event complete!";
 "event.window" = "Runs";

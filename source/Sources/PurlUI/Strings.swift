@@ -109,6 +109,7 @@ enum S {
                      t("remind.v4", "Today's puzzle is sitting here, all snug."), t("remind.v5", "Pop in for one quick puzzle?")]
         return lines[item.variant % lines.count]
     }
+    static var objectives: String { t("objectives.title", "Goals") }
     static var eventTitle: String { t("event.title", "Seasonal event") }
     static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }
     static var eventComplete: String { t("event.complete", "Event complete!") }
