@@ -109,7 +109,9 @@ struct IntroStage<Bottom: View>: View {
                     ForEach(IntroLayout.edgePieces + IntroLayout.columnPieces) { p in
                         let f = lay.frame(p)
                         Pic(p.art, stretch: p.h != nil).frame(width: f.size.width, height: f.size.height)
-                            .rotationEffect(.degrees(p.tilt)).position(f.at)
+                            .rotationEffect(.degrees(p.tilt))
+                            .shadow(color: .black.opacity(0.35), radius: lay.sw * 0.014, y: lay.sw * 0.01)
+                            .position(f.at)
                     }
                     bottom(lay)
                 }
