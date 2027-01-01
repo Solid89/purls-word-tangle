@@ -63,17 +63,37 @@
   // the clipboard's Daily Puzzle button: straight onto today's board
   let straight = false;
   const daily = () => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); straight = true; game.openDaily(); } catch (e) { console.error(e); } show(null); };
-  // the win card's button: the next level at once. The end of a world, or a star level, goes back to the level page.
+  // the win card's button: back to the level page, where the finished level gets its paw and the next one unlocks.
   const oldNext = game.next.bind(game);
   game.next = () => {
     const s = game.g(); if (s.dp && !straight) return oldNext();
     if (s.dp) { straight = false; game.up({ ...game.leave(s), go: null, screen: 'map', turned: game.sides(s), open: game.opened(s) }); return show('map'); }   // from the clipboard, and back to the level page
-    const w = s.w, lv = s.lv + 1;
+    const w = s.w;
     if (s.lv === 9 && w < 6 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the tenth level opens the next world
-    if (s.lv < 19 && game.can(s, w, lv)) return startLevel(w, lv);
     game.up({ ...game.leave(s), go: null, screen: 'path', turned: game.sides(s), open: game.opened(s) }); show('map');
   };
   let lastDone = [false, false, false];
+  // What the page last showed. When a level was won since, the page opens as it was and the change plays once:
+  // the number leaves, a paw is stamped in its place, the next lock shakes and opens, its circle turns coral and its number pops in.
+  let before = null, playing = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const sound = (n, i = 0) => { try { Sound.play(n, i); } catch (e) { /* no sound */ } };
+  function celebrate(won, next, glide) {
+    const id = ++playing, at = (ms, f) => setTimeout(() => { if (id === playing && shown === 'map') f(); }, ms), EASE = 'cubic-bezier(.3,1.4,.5,1)';
+    let t = 450;
+    if (won) {
+      const paw = won.querySelector('.pw'), num = won.querySelector('b'); paw.style.opacity = 0;
+      at(t, () => { num.animate([{ scale: 1 }, { scale: 1.3, offset: 0.35 }, { scale: 0, opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = () => num.remove(); });
+      at(t + 300, () => { paw.style.opacity = ''; paw.animate([{ scale: 2.3, rotate: '-28deg', opacity: 0 }, { scale: 2, rotate: '-20deg', opacity: 1, offset: 0.25 }, { scale: 0.84, rotate: '3deg', offset: 0.55 }, { scale: 1.12, rotate: '0deg', offset: 0.78 }, { scale: 1, rotate: '0deg' }], { duration: 560, easing: 'ease-out' }); });
+      at(t + 600, () => { won.animate([{ scale: 1 }, { scale: '1.12 .86' }, { scale: '.95 1.07' }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); sound('drop'); try { navigator.vibrate && navigator.vibrate(12); } catch (e) { /* no haptics */ } });
+      t += 1050;
+    }
+    if (!next) return; const lock = next.querySelector('.lk2'), loop = lock.firstChild, num = next.querySelector('b'); num.style.opacity = 0;
+    at(t - 250, glide);
+    at(t + 150, () => { lock.animate([0, -13, 12, -10, 9, -5, 0].map((d) => ({ rotate: d + 'deg' })), { duration: 480 }); sound('tap'); });
+    at(t + 650, () => { loop.animate([{ transform: 'none' }, { transform: 'translate(3%,-17%)', offset: 0.45 }, { transform: 'translate(1%,-15%) rotate(24deg)' }], { duration: 340, easing: EASE, fill: 'forwards' }); sound('coin'); next.classList.add('opening'); next.classList.remove('lock'); next.animate([{ scale: 1 }, { scale: 1.16 }, { scale: 0.96 }, { scale: 1 }], { duration: 520, easing: 'ease-out' }); });
+    at(t + 1120, () => { lock.animate([{ translate: '0 0', opacity: 1 }, { translate: '6% -16%', offset: 0.25, opacity: 1 }, { translate: '34% 120%', rotate: '38deg', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).onfinish = () => lock.remove(); });
+    at(t + 1400, () => { num.style.opacity = ''; num.animate([{ scale: 0 }, { scale: 1.3, offset: 0.6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); next.classList.add('here'); next.classList.remove('opening'); sound('good'); });
+  }
   function buildMap() {
     const s = game.g(), w = curWorld(), c = $('mContent');
     const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
@@ -84,15 +104,17 @@
     c.style.height = `calc(var(--u)*${H})`;
     const LOCK = '<img class="lk" src="img/m-lock.webp" alt="">';
     let h = '<div class="m-rib"></div><div class="m-line"></div>';
+    const was = before, moved = !calm && was && (was.w !== w || was.prog < s.prog[w]), wonLv = moved && was.w === w ? s.prog[w] - 1 : -1, newLv = moved && s.prog[w] < 20 ? cur : -1; before = { w, prog: s.prog[w] }; playing++;
     shown.forEach((lv, i) => {
       const fin = isDone(lv), bonus = lv >= 20, here = !fin && lv === cur, play = here || (bonus && !fin), y = H - 26 - (i + 0.5) * PITCH;
-      const inner = fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : LOCK;
-      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
+      const inner = lv === wonLv ? `<b class="old">${lv + 1}</b><img class="pw" src="img/m-paw.webp" alt="">` : lv === newLv ? `<span class="lk2"><img src="img/m-lock-loop.webp" alt=""><img src="img/m-lock-body.webp" alt=""></span><b>${lv + 1}</b>` : fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : LOCK;
+      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${lv === newLv ? ' lock' : here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
     });
     c.innerHTML = h;
-    c.querySelectorAll('.m-node:not(.lock):not(.fin)').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
-    c.querySelectorAll('.m-node.lock,.m-node.fin').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
-    const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const el = c.querySelector(`[data-lv="${cur}"]`); if (el) sc.scrollTop = el.offsetTop - sc.clientHeight * 0.6; });
+    c.querySelectorAll('.m-node:not([aria-disabled])').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
+    c.querySelectorAll('.m-node[aria-disabled]').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
+    const sc = $('mScroll'); sc.scrollTop = 0; requestAnimationFrame(() => { const node = (lv) => c.querySelector(`[data-lv="${lv}"]`), go = (el, how) => { if (el) sc.scrollTo({ top: el.offsetTop - sc.clientHeight * 0.6, behavior: how }); }; go(node(wonLv) || node(cur), 'auto');
+      if (moved) celebrate(node(wonLv), node(newLv), () => go(node(newLv), 'smooth')); });
     // the secret-message level: a padlock with a countdown, the envelope once it opens
     const notes = s.notes || [], left = game.nextNote(s, w) < 0 ? null : game.noteLeft(s, w);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';

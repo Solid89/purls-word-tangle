@@ -88,6 +88,10 @@ final class RenderTests: XCTestCase {
         a.update { p in p.prog[0] = 7; p.rate[0] = (0..<22).map { $0 < 7 ? 3 : 0 }; p.buttons = 120 }
         let sizes: [(String, CGSize)] = [("iphone", CGSize(width: 393, height: 852)), ("ipad", CGSize(width: 820, height: 1180)), ("ipad-land", CGSize(width: 1180, height: 820))]
         for (n, sz) in sizes { try render("levels-\(n)", LevelMapView(flat: true).environment(a), size: sz) }
+        // back from a win, halfway: the paw is in, the next lock is open and its circle has turned coral
+        let u = AppModel(store: nil); u.update { $0.prog[0] = 3 }; u.justWon = .init(world: 0, level: 2)
+        try render("levels-won", LevelMapView(flat: true, step: 0).environment(u), size: CGSize(width: 393, height: 852))
+        try render("levels-unlock", LevelMapView(flat: true, step: 4).environment(u), size: CGSize(width: 393, height: 852))
     }
 
     /// The Daily screen (done and not done) and Settings, to look at the new art.

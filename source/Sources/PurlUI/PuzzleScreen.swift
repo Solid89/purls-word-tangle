@@ -321,7 +321,8 @@ struct TileView: View {
                 let land = play.lands[cell].map { TilePose.landing(now.timeIntervalSince($0)) } ?? .rest
                 let coat = self.coat(made: made, locked: locked, now: now)
                 ZStack {
-                    felt(shut ? "tile-wrapped" : frameArt, shut: shut, tileH)
+                    // the empty square is there until the letter lands; then the whole tile is the letter's, so its bounce is never hidden by a still frame
+                    if shut || value == nil || now < (play.lands[cell] ?? .distantPast).addingTimeInterval(0.13) { felt(shut ? "tile-wrapped" : frameArt, shut: shut, tileH) }
                     if selected {
                         RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: tileH * 1.1)
                             .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: tileH * 1.1))
@@ -460,11 +461,10 @@ struct WinCard: View {
     var body: some View {
         let a = play.session.award, daily = play.session.dailyAward, event = play.session.eventAward
         let stars = a?.stars ?? play.session.puzzle.state.stars
-        let next = play.session.nextLevel(profile: app.profile)
         ZStack {
             if a?.rosette == true && !still && !settled { Burst().offset(y: -120) }                       // buttons burst out for a rosette
-            FinishedCard(title: play.model.level.hint, go: next != nil ? S.next : (daily != nil ? S.goalDone : S.toPath), settled: settled,
-                         action: { app.back(); if let next { app.go(.play(world, next)) } }) { k in
+            FinishedCard(title: play.model.level.hint, go: a != nil && level < Profile.pathLevels - 1 ? S.next : (daily != nil ? S.goalDone : S.toPath), settled: settled,
+                         action: { if a != nil { app.home() } else { app.back() } }) { k in
                 if a != nil {
                     HStack(spacing: 24 * k) { ForEach(0..<3, id: \.self) { i in StarPic(on: i < stars, size: (i == 1 ? 180 : 145) * k).scaleEffect(still || settled || i < shown ? 1 : 0.01) } }
                         .padding(.top, 20 * k)
@@ -473,9 +473,6 @@ struct WinCard: View {
                 }
                 if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(size: 60 * k, weight: .heavy, design: .rounded)).padding(.top, 16 * k) }
                 Earnings(buttons: a?.buttons ?? daily?.buttons ?? event?.buttons ?? 0, note: note(a, daily, event), k: k)
-                if next != nil {
-                    Button(S.toPath) { app.back() }.buttonStyle(.plain).font(.system(size: 54 * k, weight: .bold, design: .rounded)).underline().frame(minHeight: 44)
-                }
             }
         }
         .task {

@@ -14,11 +14,12 @@
     <div class="w-board"><canvas aria-hidden="true"></canvas><div class="w-tiles"></div></div>
     <div class="w-tray"><button class="w-star" type="button"><img src="${im('bigstar')}" alt=""></button><div class="w-bonus"></div><img class="w-tick" src="${im('i-check')}" alt=""><div class="w-pay"><img src="${im('coin')}" alt=""><b></b></div></div>
     <div class="w-keys"></div>
-    <img class="dz orange" src="${im('tu-orange')}" alt=""><img class="dz spool" src="${im('tu-spool')}" alt=""><div class="w-tools">${[['hint', 'bulb'], ['undo', 'undo'], ['check', 'check']].map(([t, i]) => `<button type="button" data-t="${t}"><img class="ic" src="${im('i-' + i)}" alt=""><u></u></button>`).join('')}</div></div>`;
+    <div class="w-tools">${[['hint', 'bulb'], ['undo', 'undo'], ['check', 'check']].map(([t, i]) => `<button type="button" data-t="${t}"><img class="ic" src="${im('i-' + i)}" alt=""><u></u></button>`).join('')}</div></div>`;
   // the tutorial page (Kelly's mockup): the same page for every world, only the words change
   const tut = document.createElement('div'); tut.className = 'tut'; tut.setAttribute('role', 'dialog'); tut.setAttribute('aria-modal', 'true');
   tut.innerHTML = `<div class="tc"><img class="tk" src="${im('tu-cat')}" alt=""><img class="tt" src="${im('tu-tag')}" alt="Purl"><h2></h2>
     <ol>${[1, 2, 3].map((n) => `<li><img src="${im('tu-n' + n)}" alt=""><span></span></li>`).join('')}</ol><button class="t-go" type="button"></button></div>`;
+  box.insertAdjacentHTML('afterbegin', `<img class="dz orange" src="${im('tu-orange')}" alt=""><img class="dz spool" src="${im('tu-spool')}" alt="">`);   // in the corners of the screen itself, whatever the width of the game's column
   box.appendChild(tut); let tip = null; ['tu-card', 'tu-btn', 'board', 'bar'].forEach((n) => { new Image().src = im(n); });   // ready before they are first shown
   const showTip = (v) => {
     const now = on && v.tip ? v : null; if (!!now !== !!tip) { tut.classList.toggle('on', !!now); box.querySelector('.fw').inert = !!now; }
@@ -65,9 +66,25 @@
       }
     } return grow < 1 || (q.dyed && dye < 1) || (u < 1 && q.tug > 0);
   }
-  function frame(now) { raf = 0; if (!on || !G || !ctx) return; ctx.clearRect(0, 0, G.W, G.H); let busy = now < dance; R.forEach((_, x) => { if (rope(x, now)) busy = true; }); if (busy) raf = requestAnimationFrame(frame); }
-  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  function canvas() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); strips = {}; if (!raf) frame(performance.now()); }
+  // now and then a bead runs along a dyed rope. It is drawn right after its own rope, so a rope that crosses over that one crosses over the bead too.
+  let bead = null, was = null, dirty = true;
+  function spot(now) {
+    if (!bead) return null; const u = (now - bead.t0) / 2200, q = R[bead.i]; if (u >= 1 || !q || !q.dyed) { bead = null; dirty = true; return null; } if (u <= 0) return { skip: true };
+    const s = ease(u), p = curve(q.k, now, 0)(0.2 + 0.6 * (bead.up ? 1 - s : s)); return { x: p[0], y: p[1], z: G.t * 0.15 * Math.min(1, 0.3 + Math.min(u, 1 - u) * 14), c: bead.c };
+  }
+  function dot({ x, y, z, c }) { const g = ctx.createRadialGradient(x - z * 0.32, y - z * 0.44, 0, x - z * 0.32, y - z * 0.44, z * 1.5); [[0, '#fff'], [0.09, '#fff'], [0.46, c], [0.7, c], [1, 'rgb(90,35,15)']].forEach(([s, v]) => g.addColorStop(s, v)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, z, 0, 7); ctx.fill(); }
+  function frame(now) {
+    raf = 0; if (!on || !G || !ctx) return; const b = spot(now), all = dirty, at = b && !b.skip ? b : null, next = at ? [at.x - at.z - 2, at.y - at.z - 2, at.x + at.z + 2, at.y + at.z + 2] : null; let busy = all && now < dance;
+    const draw = () => R.forEach((_, x) => { if (rope(x, now)) busy = true; if (at && bead.i === x) dot(at); });
+    if (all) { ctx.clearRect(0, 0, G.W, G.H); draw(); }
+    else if (was || next) { // only the bead moves: redraw just the patch it left and the one it reached
+      const q = [was || next, next || was], f = (v) => Math.floor(v * dpr) / dpr, x = f(Math.min(q[0][0], q[1][0])), y = f(Math.min(q[0][1], q[1][1])), w = f(Math.max(q[0][2], q[1][2])) - x + 1 / dpr, h = f(Math.max(q[0][3], q[1][3])) - y + 1 / dpr;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.clearRect(x, y, w, h); draw(); ctx.restore();
+    }
+    dirty = busy; was = next; if (busy || bead) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
+  function canvas() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); strips = {}; dirty = true; if (!raf) frame(performance.now()); }
   const right = (k) => S.p.won || game.lock(M, S.p, k.w, k.i);                              // given, hinted, or in a word that is finished and right
   function dyeAll(fx) { // a rope is dyed only when its letter is given or one of its words is finished and right
     const now = performance.now(), fresh = R.filter((q) => !q.dyed && right(q.k)); R.forEach((q) => { if (q.dyed && !right(q.k)) { q.dyed = false; wake(); } }); if (!fresh.length) return wake();
@@ -78,26 +95,23 @@
     queue.sort((a, b) => reach[a] - reach[b]); while (queue.length) { const c = queue.shift(); fresh.forEach((q) => { if (q.dyed) return; const [a, b] = ends(q.k).map(([r, i]) => r * 10 + i), to = a === c ? b : b === c ? a : null; if (to === null) return; go(q, reach[c], b === c); if (reach[to] === undefined) { reach[to] = reach[c] + 0.55; queue.push(to); } }); }
     fresh.forEach((q) => { if (!q.dyed) go(q, 0, false); }); wake();
   }
-  // now and then a bead runs along a dyed rope, as in the first build
   const INK = { red: '#E2503F', teal: '#1FA39B', purple: '#8E55C9', blue: '#3C78CF', pink: '#E8639A', green: '#79A62B', orange: '#F0822A' }; let lastBead = -1;
-  (function bead() {
-    const now = performance.now(), all = on && !calm && !tip && S && !S.p.won && !raf && !document.hidden && document.getElementById('front').style.display === 'none' ? R.filter((q) => q.dyed && !q.k.side && q.from < now - 900 && q.x !== lastBead) : [], q = all[Math.floor(Math.random() * all.length)];
-    if (q) {
-      lastBead = q.x; const at = curve(q.k, 1e12, 0), up = Math.random() < 0.5, z = G.t * 0.3, e = document.createElement('i'), c = INK[ROPES[(M.hue[M.root(q.k.w, q.k.i)] || 0) % ROPES.length]]; e.className = 'w-bead'; e.style.cssText = `width:${z}px;height:${z}px;background:radial-gradient(circle at 34% 28%,#fff 0 9%,${c} 46%,${c} 70%,rgba(60,20,5,.55) 100%)`; cv.after(e);
-      const K = [...Array(25)].map((_, n) => { const s = ease(n / 24), p = at(0.2 + 0.6 * (up ? 1 - s : s)); return { transform: `translate(${p[0] - z / 2}px,${p[1] - z / 2}px) scale(${n === 0 || n === 24 ? 0.3 : 1})` }; }); e.animate(K, { duration: 2200 }).onfinish = () => e.remove();
-    } setTimeout(bead, 2600 + Math.random() * 1800);
+  (function run() {
+    const now = performance.now(), all = on && !calm && !tip && S && !S.p.won && !raf && !document.hidden && document.getElementById('front').style.display === 'none' ? R.map((q, i) => i).filter((i) => R[i].dyed && !R[i].k.side && R[i].from < now - 900 && i !== lastBead) : [], i = all[Math.floor(Math.random() * all.length)];
+    if (i !== undefined) { const k = R[i].k; lastBead = i; bead = { i, t0: now, up: Math.random() < 0.5, c: INK[ROPES[(M.hue[M.root(k.w, k.i)] || 0) % ROPES.length]] }; if (!raf) raf = requestAnimationFrame(frame); }
+    setTimeout(run, 2600 + Math.random() * 1800);
   })();
   const still = (el) => { if (el.style.animation) el.style.animation = ''; };
   const at = []; // every square's [row, place], in the order the game lists them
   function build() {
     at.length = 0; let a = '', b = '';
     M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="fc"><img class="fr" alt="" draggable="false"><b></b><span class="cr"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><span class="go"><img src="${im('t-coral')}" alt="" draggable="false"><b></b></span></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
-    tiles.innerHTML = a; bonus.innerHTML = b; box.querySelectorAll('.w-t').forEach((e) => { e.parts = Object.fromEntries(['bg', 'wn', 'fc', 'fr', 'cr', 'go', 'lid'].map((k) => [k, e.querySelector('.' + k)])); }); box.querySelectorAll('.w-bead,.w-fly').forEach((e) => e.remove());
+    tiles.innerHTML = a; bonus.innerHTML = b; box.querySelectorAll('.w-t').forEach((e) => { e.parts = Object.fromEntries(['bg', 'wn', 'fc', 'fr', 'cr', 'go', 'lid'].map((k) => [k, e.querySelector('.' + k)])); }); box.querySelectorAll('.w-fly').forEach((e) => e.remove());
     layout(); place(); arrive();
   }
   const wait = (r, i) => 90 + r * 65 + (i % 7) * 22;
   function arrive() { // the squares drop in one after another, row by row, then each rope runs out from the square above
-    const now = performance.now(); dance = 0; R = links().map(({ k, x }) => ({ k, x, born: calm ? -1e9 : now + wait(k.w, k.i) + 260, dyed: right(k), from: -1e9, back: false, tug: 0 })); canvas(); wake();
+    const now = performance.now(); dance = 0; bead = was = null; R = links().map(({ k, x }) => ({ k, x, born: calm ? -1e9 : now + wait(k.w, k.i) + 260, dyed: right(k), from: -1e9, back: false, tug: 0 })); canvas(); wake();
     if (!calm) { box.classList.add('late'); clearTimeout(box.late); box.late = setTimeout(() => box.classList.remove('late'), 420); }
     if (!calm) box.querySelectorAll('.w-t').forEach((e) => { const [r, i] = at[+e.dataset.n]; e.firstChild.animate([{ scale: 0.3, translate: '0 -60%' }, { scale: 1.09, translate: '0 5%', offset: 0.7 }, { scale: 1, translate: '0 0' }], { duration: 380, delay: wait(r, i), easing: 'ease-out', fill: 'backwards' }); });
   }

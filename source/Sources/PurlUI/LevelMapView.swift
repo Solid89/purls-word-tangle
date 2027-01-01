@@ -46,6 +46,9 @@ struct LevelMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var flat = false                         // draw without the scroll view, for the Mac render test
     @State private var pulse = false
+    /// How far the change after a win has played: 0 the page as it was, 1 the number leaves, 2 the paw is stamped in, 3 the next lock
+    /// shakes, 4 it opens and its circle turns coral, 5 the lock drops away, 6 the number pops in. Afterwards `app.justWon` is nil.
+    @State var step = 0
     @State private var giggled: [Int: Date] = [:]      // when a locked or finished level was last tapped (it giggles, nothing else happens)
 
     /// The loose yarn, leaves and flowers: (picture, left, top, right, bottom) on the 672 x 1432 mockup.
@@ -173,9 +176,31 @@ struct LevelMapView: View {
                 ScrollView(showsIndicators: false) { content }
                     .scrollBounceBehavior(.always, axes: .vertical)          // the rubber band at both ends of the path
                     .frame(width: g.screen.width, height: barTop + under)
-                    .onAppear { proxy.scrollTo(cur, anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                    .onAppear {
+                        let won = app.justWon.flatMap { $0.world == world && !reduceMotion ? $0.level : nil }
+                        proxy.scrollTo(won ?? cur, anchor: UnitPoint(x: 0.5, y: 0.6))
+                        celebrate { proxy.scrollTo(cur, anchor: UnitPoint(x: 0.5, y: 0.6)) }
+                    }
             }
             .frame(width: g.screen.width, height: barTop + under, alignment: .top).position(x: g.screen.width / 2, y: (barTop + under) / 2)
+        }
+    }
+
+    /// Back from a win: the finished level gets its paw, then the next lock shakes, opens and falls away, and its circle turns coral.
+    private func celebrate(_ glide: @escaping () -> Void) {
+        guard let won = app.justWon else { return }
+        if reduceMotion { app.justWon = nil; return }
+        step = 0
+        Task { @MainActor in
+            func at(_ wait: Double, _ s: Int, _ move: Animation, _ sound: Sfx?) async -> Bool {
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)); guard app.justWon == won else { return false }
+                withAnimation(move) { step = s }; if let sound { app.sfx(sound) }; return true
+            }
+            guard await at(0.5, 1, .easeIn(duration: 0.25), nil), await at(0.28, 2, .spring(response: 0.34, dampingFraction: 0.5), .put) else { return }
+            try? await Task.sleep(nanoseconds: 450_000_000); withAnimation(.easeInOut(duration: 0.5)) { glide() }
+            guard await at(0.4, 3, .linear(duration: 0.45), .tap), await at(0.5, 4, .spring(response: 0.34, dampingFraction: 0.55), .coin),
+                  await at(0.48, 5, .easeIn(duration: 0.35), nil), await at(0.28, 6, .spring(response: 0.34, dampingFraction: 0.5), .good) else { return }
+            try? await Task.sleep(nanoseconds: 450_000_000); if app.justWon == won { app.justWon = nil }
         }
     }
 
@@ -199,6 +224,11 @@ struct LevelMapView: View {
             .accessibilityHidden(true)
     }
 
+    private func number(_ lv: Int, _ g: MapGeo) -> some View {
+        Text("\(lv + 1)").font(.system(size: 56 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+            .shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.6), radius: 0, y: 2 * g.k)
+    }
+
     /// One level button. Its state is clear from its shape as well as its colour: a paw print on a finished level, the number on the level
     /// to play now (with a pulsing ring), the same padlock as the secret-message tile on levels still ahead, a gift for a bonus level.
     func node(_ lv: Int, _ g: MapGeo) -> some View {
@@ -206,23 +236,36 @@ struct LevelMapView: View {
         let here = !finished && lv == currentLevel
         let playable = here || (bonus && !finished)
         let d = 122 * g.k
+        let wonNow = app.justWon.map { $0.world == world && $0.level == lv } ?? false
+        let opening = app.justWon != nil && here                     // the level that the win has just opened
+        let red = opening ? step >= 4 : finished || playable
         return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(world, lv)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: d)
-                    .saturation(finished || playable ? 1 : 0.15).brightness(finished || playable ? 0 : -0.28)
-                if here {
+                    .saturation(red ? 1 : 0.15).brightness(red ? 0 : -0.28)
+                if here && !(opening && step < 6) {
                     Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
                         .frame(width: d * 1.16, height: d * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
                         .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } }
                 }
                 if finished {
                     Pic("m-paw", stretch: true).frame(width: 64 * g.k, height: 64 * g.k * 189 / 203).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.5), radius: 0, y: 2 * g.k)
+                        .scaleEffect(wonNow && step < 2 ? 2.2 : 1).rotationEffect(.degrees(wonNow && step < 2 ? -26 : 0)).opacity(wonNow && step < 2 ? 0 : 1)
+                    if wonNow { number(lv, g).scaleEffect(step < 1 ? 1 : 0.01).opacity(step < 1 ? 1 : 0) }
+                } else if opening {
+                    ZStack {
+                        Pic("m-lock-loop", stretch: true).rotationEffect(.degrees(step >= 4 ? 24 : 0), anchor: UnitPoint(x: 0.79, y: 0.44)).offset(y: step >= 4 ? -10 * g.k : 0)
+                        Pic("m-lock-body", stretch: true)
+                    }
+                    .frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+                    .modifier(Shake(t: step >= 3 ? 1.5 : 0)).rotationEffect(.degrees(step >= 5 ? 38 : 0)).offset(x: step >= 5 ? 18 * g.k : 0, y: step >= 5 ? 80 * g.k : 0).opacity(step >= 5 ? 0 : 1)
+                    number(lv, g).scaleEffect(step >= 6 ? 1 : 0.01).opacity(step >= 6 ? 1 : 0)
                 } else if playable {
                     Group {
                         if bonus { Image(systemName: "gift.fill").font(.system(size: 52 * g.k, weight: .heavy)) }
-                        else { Text("\(lv + 1)").font(.system(size: 56 * g.k, weight: .heavy, design: .rounded)) }
+                        else { number(lv, g) }
                     }
-                    .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.6), radius: 0, y: 2 * g.k)
+                    .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(bonus ? 0.6 : 0), radius: 0, y: 2 * g.k)
                 } else {
                     Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
                 }

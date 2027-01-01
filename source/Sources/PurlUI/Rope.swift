@@ -47,8 +47,10 @@ struct RopeBoard: View {
             let now: Date = play.busy || beading ? tl.date : .distantFuture
             Canvas { ctx, _ in
                 ctx.translateBy(x: bleed, y: bleed)
-                for (x, k) in play.model.links.enumerated() where k.w < play.model.n { draw(x, k, now, ctx) }
-                if beading { drawBead(now, ctx) }
+                for (x, k) in play.model.links.enumerated() where k.w < play.model.n {
+                    draw(x, k, now, ctx)
+                    if beading, play.bead?.rope == x { drawBead(now, ctx) }      // right after its own rope: a rope that crosses over that one crosses over the bead too
+                }
             }
         }
         .padding(-bleed)

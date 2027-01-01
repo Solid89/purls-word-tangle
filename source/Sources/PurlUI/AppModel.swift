@@ -75,6 +75,10 @@ public final class AppModel {
         #endif
     }
 
+    /// The level just won for the first time: the level page then plays its paw and the next lock opening, once.
+    public struct Won: Equatable { public let world: Int, level: Int }
+    public var justWon: Won?
+
     /// A sound effect, if the sound toggle is on.
     @MainActor public func sfx(_ s: Sfx, index: Int = 0, volume: Float = 1) {
         #if canImport(AVFoundation)
