@@ -48,7 +48,7 @@
   setInterval(sync, 300);
   const to = (screen, after) => () => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), screen, turned: game.sides(s), go: null, open: game.opened(s) }); if (after) after(); } catch (e) { console.error(e); } show(null); };
   $('fPlay').onclick = () => show('map');
-  $('fWorlds').onclick = to('map'); $('fMap').onclick = to('map');
+  $('fWorlds').onclick = to('map');
   $('fMsgs').onclick = to('back');
   $('fHome').onclick = to('home'); $('fDaily').onclick = to('daily');
   $('fGear').onclick = to('map', () => game.setState({ menu: 'open' }));
@@ -89,7 +89,7 @@
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
-  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map'); $('mAwards').onclick = to('map');
+  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = to('map');
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
   $('mDaily').onclick = to('daily'); $('mGoals').onclick = to('daily');
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")

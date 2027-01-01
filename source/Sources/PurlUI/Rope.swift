@@ -6,6 +6,8 @@ import ImageIO
 /// has up to three rows; longer levels keep the thinner stitched thread so the board stays readable.
 enum RopeArt {
     static let names = ["red", "teal", "purple", "gold", "pink", "green", "blue", "orange"]
+    /// Which colour the first, second, third... group of matching letters gets: gold, then teal, as in the mockup.
+    static let order = [3, 1, 0, 2, 6, 5, 4, 7]
     @MainActor private static var cache: [String: CGImage] = [:]
     @MainActor static func image(_ hue: Int) -> CGImage? {
         let name = names[hue % names.count]

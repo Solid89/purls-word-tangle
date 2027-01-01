@@ -10,7 +10,13 @@ struct BoardLayout {
     var bonusRow = true            // false when the bonus word sits in its own tray under the board
     var tile: CGFloat { min(cap, (width - 8) / CGFloat(max(rows.max() ?? 5, 4)) - 6) }
     var gap: CGFloat { 6 }
-    var rowGap: CGFloat { max(16, tile * 0.55) }     // room for the yarn between rows
+    var height0: CGFloat = 0       // the room there is, top to bottom (0 = not known): rows spread out to use it
+    var rowGap: CGFloat {          // room for the rope between rows
+        let least = max(16, tile * 0.55)
+        guard height0 > 0, rows.count > 1 else { return least }
+        let spare = (height0 - CGFloat(rows.count + 1) * tile) / CGFloat(rows.count - 1)
+        return min(max(least, spare), tile * 1.65)
+    }
     var bonusGap: CGFloat { 22 }
     func y(_ w: Int) -> CGFloat { tile / 2 + CGFloat(w) * (tile + rowGap) + (bonusRow && w == rows.count - 1 ? bonusGap : 0) }
     func x(_ w: Int, _ i: Int) -> CGFloat {
@@ -143,8 +149,18 @@ struct PuzzleBody: View {
         .frame(maxHeight: .infinity)
     }
 
+    /// The board for the card's real height: the squares shrink to fit it (never under 30 points), then the rows spread to fill it.
+    func spread(_ height: CGFloat) -> BoardLayout {
+        var l = layout
+        let n = CGFloat(l.rows.count)
+        l.height0 = height
+        l.cap = max(30, min(l.cap, (height - 10) / (n + 0.6 * (n - 1))))
+        return l
+    }
+
     var boardView: some View {
         GeometryReader { geo in
+            let layout = spread(geo.size.height)
             let rows = Board(play: play, layout: layout).frame(width: geo.size.width, height: layout.height)
             if layout.height <= geo.size.height {
                 rows.frame(height: geo.size.height)               // centred on the card
@@ -177,14 +193,14 @@ struct PuzzleBody: View {
     }
 
     func topBar(_ lv: Level) -> some View {
-        let (title, sub, stars) = headerTitles()
+        let (title, sub, rated) = headerTitles()
+        let stars = rated == nil ? nil : min(3, play.session.puzzle.state.stars)      // the stars still to be won: live, a hint costs one
         return HStack(spacing: big ? 16 : 8) {
             RedHomeButton(size: big ? 72 : 48) { app.home() }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
             LevelHeaderCard(title: title, sub: sub, stars: stars, big: big).frame(width: big ? 290 : 168, height: big ? 90 : 54)
             if wide { clue(lv).frame(maxWidth: .infinity) } else { Spacer(minLength: 0) }
             BalanceCard(count: app.profile.buttons, big: big).frame(width: big ? 150 : 86, height: big ? 72 : 44)
-            PauseMenu().foregroundStyle(Theme.cream).frame(width: 40, height: 40)
         }
     }
 
@@ -240,8 +256,8 @@ struct Board: View {
 
     var body: some View {
         ZStack {
-            ForEach(Array(play.model.links.enumerated()), id: \.offset) { _, k in
-                YarnThread(path: yarnPath(k), hue: play.model.hue[play.model.root(k.w, k.i)] ?? 0, set: play.puzzle.lineIsOut(k), rope: true, ropeWidth: max(11, layout.tile * 0.3))
+            ForEach(Array(play.model.links.filter { $0.w < play.model.n }.enumerated()), id: \.offset) { _, k in
+                YarnThread(path: yarnPath(k), hue: RopeArt.order[(play.model.hue[play.model.root(k.w, k.i)] ?? 0) % 8], set: play.puzzle.lineIsOut(k), rope: true, ropeWidth: max(11, layout.tile * 0.3))
             }
             .allowsHitTesting(false)
             ForEach(Array(play.model.rows.prefix(play.model.n).enumerated()), id: \.offset) { w, row in
@@ -258,7 +274,9 @@ struct Board: View {
         var path = Path()
         if k.side {
             let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w, k.j), y: layout.y(k.w))
-            path.move(to: a); path.addLine(to: b)
+            // a double letter: a loop hanging under the two squares (over them in the first row)
+            let dy = layout.tile * (k.w == 0 && layout.rows.count > 1 ? -1.05 : 1.05)
+            path.move(to: a); path.addCurve(to: b, control1: CGPoint(x: a.x, y: a.y + dy), control2: CGPoint(x: b.x, y: b.y + dy))
         } else {
             let a = CGPoint(x: layout.x(k.w, k.i), y: layout.y(k.w)), b = CGPoint(x: layout.x(k.w + 1, k.j), y: layout.y(k.w + 1))
             let mid = (a.y + b.y) / 2
@@ -335,11 +353,11 @@ struct TileView: View {
         let bad = p.state.bad.contains(r)
         let value = shut ? nil : p.value(cell.w, cell.i)
         let seed = cell.w < m.n && cell.w >= p.grown()
-        let hue = m.hue[r]
+        let inBonus = cell.w < m.n && m.rows[m.n].contains(m.rows[cell.w][cell.i])       // this letter is in the bonus word too
         let tileH = size * 0.92
         Button { play.tap(cell) } label: {
             ZStack {
-                Pic(tileArt(locked: locked, shut: shut, hue: hue ?? 0)) {
+                Pic(tileArt(locked: locked, shut: shut)) {
                     RoundedRectangle(cornerRadius: size * 0.22).fill(fill(locked: locked, shut: shut))
                 }
                 .frame(width: size, height: tileH)
@@ -355,7 +373,7 @@ struct TileView: View {
                         .foregroundStyle(letterColour(locked: locked, bad: bad)).shadow(color: .black.opacity(locked ? 0 : 0.35), radius: 0, y: 1)
                         .id(value).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
                 }
-                if hue != nil && !locked && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
+                if inBonus && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
                 if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
                 if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
             }
@@ -378,11 +396,13 @@ struct TileView: View {
         .accessibilityLabel(label(shut: shut, seed: seed, value: value, locked: locked))
     }
 
-    /// Kelly's tiles: a set letter sits on cream felt, an empty square is a frame in its thread's colour, a shut one stays wrapped.
-    func tileArt(locked: Bool, shut: Bool, hue: Int) -> String {
+    /// Kelly's tiles: a set letter sits on cream felt, an empty square is a coloured frame, a shut one stays wrapped.
+    func tileArt(locked: Bool, shut: Bool) -> String {
         if shut { return "tile-wrapped" }
         if locked { return "p-t-cream" }
-        return "p-t-f\(hue % 8)"
+        if cell.w >= play.model.n { return "p-t-f0" }                                // the bonus squares are all coral
+        let rows = [[6, 3, 0, 1, 2], [1, 3, 2, 6, 0], [0, 3, 1, 2, 6]]               // gold, coral, teal, purple and blue, as in the mockup
+        return "p-t-f\(rows[cell.w % 3][cell.i % 5])"
     }
 
     /// Brown ink on cream felt; cream letters in the dark hole of an empty frame.
