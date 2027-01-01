@@ -28,7 +28,7 @@ final class ChoreographyTests: XCTestCase {
 
     /// Every level of every world, solved by hints: each new letter gets a landing time, each word one dance, each rope one dye.
     func testEveryLevelIsFullyPlanned() {
-        for (w, world) in c.worlds.enumerated() { for lv in 0..<22 {
+        for (w, world) in c.worlds.enumerated() { for lv in 0..<Profile.levels(in: w) {
             var p = Puzzle(level: c.level(world: w, index: lv), world: world.id), danced = Set<Int>(), turns = 0
             let m = p.model; var dyed = Set(m.links.indices.filter { Choreography.isDyed(p, m.links[$0]) })
             while !p.state.won, turns < 60 {

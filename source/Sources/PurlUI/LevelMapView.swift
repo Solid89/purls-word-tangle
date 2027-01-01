@@ -24,9 +24,10 @@ struct MapKnit: View {
     static let pointsPerPixel: CGFloat = 0.585
     static let size = CGSize(width: 2400, height: 2800)
     let screen: CGSize
+    var world = 0                // each world has its own yarn
     var body: some View {
         #if canImport(ImageIO)
-        if let cg = PicCache.image("m-knit-big") {
+        if let cg = PicCache.image(Felt.knit(world)) {
             Image(decorative: cg, scale: 1).resizable().interpolation(.high)
                 .frame(width: Self.size.width * Self.pointsPerPixel, height: Self.size.height * Self.pointsPerPixel)
                 .position(x: screen.width / 2, y: screen.height / 2)
@@ -74,18 +75,38 @@ struct LevelMapView: View {
     @State var calendarOpen = false          // the calendar's two cards
     @State var awardsOpen = false            // the awards folder
 
+    /// Four felt things round the ribbon in each world after the first: (picture, left, top, width) on the mockup.
+    static let around: [[(String, CGFloat, CGFloat, CGFloat)]] = [
+        [],
+        [("c-birdhouse", 14, 272, 208), ("c-shroom", -6, 614, 204), ("c-teddy", -8, 880, 216), ("c-gnome", 454, 998, 206)],
+        [("c-lolly", 16, 272, 208), ("c-cupcake", -6, 614, 208), ("c-gumball", -6, 874, 212), ("c-pie", 442, 1008, 224)],
+        [("c-sunny", 14, 272, 212), ("c-can", -10, 628, 218), ("c-cactus", -8, 880, 214), ("c-beehive", 448, 1002, 212)],
+        [("c-globe", 14, 272, 208), ("c-mitten", 0, 620, 196), ("c-penguin", -6, 882, 212), ("c-snowman", 450, 994, 212)],
+        [("c-clock", 14, 272, 208), ("c-gramo", -8, 478, 208), ("c-robot", -6, 878, 212), ("c-lantern", 454, 998, 204)],
+    ]
+    private static let yarnOnly: Set<String> = ["m-d4", "m-d7", "m-d8", "m-d11", "m-d13"]      // the first world's loose yarn
+    private static let flowers: Set<String> = ["m-d1", "m-d6", "m-d9b", "m-d10"]               // and the purple pieces that turn green where the knit is pink or purple
+
+    /// The world whose colours the page wears: the one being played. After a world's last level the page keeps its colours until the paw is stamped.
     private var world: Int {
-        let p = app.profile
-        for w in 0..<Profile.worlds where p.isOpen(world: w) && p.prog[w] < Profile.pathLevels { return w }
-        return 0
+        if let won = app.justWon, won.level == Profile.pathLevels - 1, step < 3, !reduceMotion { return won.world }
+        return min(app.profile.currentLevel / Profile.pathLevels, Profile.released - 1)
     }
 
     var body: some View {
         GeometryReader { geo in
             let g = MapGeo(screen: geo.size, safe: geo.safeAreaInsets)
             ZStack(alignment: .topLeading) {
-                MapKnit(screen: geo.size)
-                ForEach(Array(Self.deco.enumerated()), id: \.offset) { _, d in piece(d.0, g.rect(d.1, d.2, d.3, d.4)) }
+                ZStack(alignment: .topLeading) {                                                // the world's own knit and things
+                    MapKnit(screen: geo.size, world: world)
+                    ForEach(Array(Self.deco.enumerated()), id: \.offset) { _, d in
+                        if world == 0 || !Self.yarnOnly.contains(d.0) {
+                            piece(d.0, g.rect(d.1, d.2, d.3, d.4)).hueRotation(.degrees((world == 2 || world == 5) && Self.flowers.contains(d.0) ? 110 : 0))
+                        }
+                    }
+                    ForEach(Array(Self.around[world].enumerated()), id: \.offset) { _, d in piece(d.0, g.rect(d.1, d.2, d.1 + d.3, d.2 + d.3)) }
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading).id(world).transition(.opacity)
                 path(g)
                 piece("m-d3b", g.rect(470, 162, 672, 576))                                    // needles, yarn and leaves round the tile
                 secretTile(g)
@@ -144,13 +165,12 @@ struct LevelMapView: View {
 
     static let pitch: CGFloat = 204           // canvas pixels between one level and the next
 
-    /// The levels on this page: the twenty path levels, then a bonus level only once its stars have opened it.
-    private var levels: [Int] {
-        Array(0..<Profile.pathLevels) + (Profile.pathLevels..<Profile.levelsPerWorld).filter { app.profile.canPlay(world: world, level: $0) && !done($0) }
-    }
-    private func done(_ lv: Int) -> Bool { lv < Profile.pathLevels ? lv < app.profile.prog[world] : app.profile.rate[world][lv] > 0 }
+    /// The path runs straight through the worlds, levels 1 to 300 (here counted from 0). Above the last one waits a locked circle with a
+    /// sign beside it: coming soon.
+    private static let soon = Profile.lastLevel
+    private func done(_ n: Int) -> Bool { n < Self.soon && n % Profile.pathLevels < app.profile.prog[n / Profile.pathLevels] }
     /// The level to play now. The page only moves up: finished levels are not played again.
-    private var currentLevel: Int { min(app.profile.prog[world], Profile.pathLevels - 1) }
+    private var currentLevel: Int { app.profile.currentLevel }
     static let windowBefore = 5, windowExtra = 5      // finished levels to scroll back to; locked levels reach this many past the top of the screen
 
     /// The ribbon. The current level rests 60% of the way down. Pulled back, the oldest level stops at 72%; pulled on, the fifth level
@@ -158,7 +178,7 @@ struct LevelMapView: View {
     /// ways, so its ends are never seen.
     @ViewBuilder func path(_ g: MapGeo) -> some View {
         let pitch: CGFloat = Self.pitch * g.k
-        let list = levels, cur = currentLevel, last = list.count - 1
+        let cur = currentLevel, last = Self.soon
         let window: CGFloat = g.y0 + (1214 + 26) * g.k          // it runs a little under the felt bar, as in the mockup
         let lo = max(0, cur - Self.windowBefore), hi = min(last, cur + Self.windowExtra)
         let home: CGFloat = -CGFloat(cur) * pitch - 0.6 * window
@@ -166,11 +186,13 @@ struct LevelMapView: View {
         let end: CGFloat = max(home, -CGFloat(lo) * pitch - 0.72 * window)
         let slack: CGFloat = end - top, total: CGFloat = slack + window
         let far = Int((0.75 * window / pitch).rounded(.up)) + 1
-        let shown = Array(list[max(0, lo - far)...min(last, hi + far)])
+        let shown = Array(max(0, lo - far)...min(last, hi + far))
         let rest: (Int) -> CGFloat = { lv in min(slack, max(0, -CGFloat(lv) * pitch - 0.6 * window - top)) }
         let content = ZStack(alignment: .topLeading) {
             ribbon(g, height: total + 2 * window).offset(y: -window)
             centreLine(g, height: total + 2 * window).offset(y: -window)
+            ForEach(shown.filter { $0 % Profile.pathLevels == 0 && $0 < last }, id: \.self) { lv in worldSign(lv / Profile.pathLevels, g).position(x: g.x0 + 337 * g.k, y: -CGFloat(lv) * pitch - top + (Self.pitch / 2 + 2) * g.k) }
+            if shown.last == last { soonSign(g).position(x: g.x0 + 136 * g.k, y: -CGFloat(last) * pitch - top - 6 * g.k) }
             ForEach(shown, id: \.self) { lv in node(lv, g).position(x: g.x0 + 333.5 * g.k, y: -CGFloat(lv) * pitch - top) }
             ForEach(shown, id: \.self) { lv in Color.clear.frame(width: 1, height: rest(lv) + window).id(lv).allowsHitTesting(false).accessibilityHidden(true) }     // where the page stops for each level
         }
@@ -183,7 +205,7 @@ struct LevelMapView: View {
                     .scrollBounceBehavior(.always, axes: .vertical)          // the rubber band at both ends of the path
                     .frame(width: g.screen.width, height: window)
                     .onAppear {
-                        let won = app.justWon.flatMap { $0.world == world && !reduceMotion ? $0.level : nil }
+                        let won = app.justWon.flatMap { reduceMotion ? nil : $0.world * Profile.pathLevels + $0.level }
                         proxy.scrollTo(won ?? cur, anchor: .bottom)
                         if goalsMoved() {
                             step = 0; waiting = { celebrate { proxy.scrollTo(cur, anchor: .bottom) } }; goalsOpen = true
@@ -223,6 +245,7 @@ struct LevelMapView: View {
             }
             guard await at(0.5, 1, .easeIn(duration: 0.25), nil), await at(0.28, 2, .spring(response: 0.34, dampingFraction: 0.5), .put) else { return }
             try? await Task.sleep(nanoseconds: 450_000_000); withAnimation(.easeInOut(duration: 0.5)) { glide() }
+            if currentLevel == Self.soon { if app.justWon == won { app.justWon = nil }; return }          // the sign says the rest
             guard await at(0.4, 3, .linear(duration: 0.45), .tap), await at(0.5, 4, .spring(response: 0.34, dampingFraction: 0.55), .coin),
                   await at(0.48, 5, .easeIn(duration: 0.35), nil), await at(0.28, 6, .spring(response: 0.34, dampingFraction: 0.5), .good) else { return }
             try? await Task.sleep(nanoseconds: 450_000_000); if app.justWon == won { app.justWon = nil }
@@ -234,7 +257,7 @@ struct LevelMapView: View {
         let tileH = 236 * g.k
         let count = Int(ceil(height / tileH)) + 1
         return VStack(spacing: 0) {
-            ForEach(0..<count, id: \.self) { _ in Pic("m-strip", stretch: true).frame(width: 182 * g.k, height: tileH) }
+            ForEach(0..<count, id: \.self) { _ in Pic(Felt.art("m-strip", world), stretch: true).frame(width: 182 * g.k, height: tileH) }
         }
         .frame(width: 182 * g.k, height: height, alignment: .top).clipped()
         .shadow(color: .black.opacity(0.35), radius: 6 * g.k, y: 3 * g.k)
@@ -249,22 +272,39 @@ struct LevelMapView: View {
             .accessibilityHidden(true)
     }
 
+    /// The little stitched sign under a world's first level: its name and its levels.
+    private func worldSign(_ w: Int, _ g: MapGeo) -> some View {
+        sign(g, width: 330, height: 102) {
+            Text(Content.shared.worlds[w].name).font(.system(size: 34 * g.k, weight: .heavy, design: .rounded))
+            Text(S.levels(w * Profile.pathLevels + 1, (w + 1) * Profile.pathLevels)).font(.system(size: 21 * g.k, weight: .bold, design: .rounded))
+        }
+    }
+    private func soonSign(_ g: MapGeo) -> some View {
+        sign(g, width: 250, height: 104) { Text(S.comingSoon).font(.system(size: 31 * g.k, weight: .heavy, design: .rounded)) }
+    }
+    private func sign(_ g: MapGeo, width: CGFloat, height: CGFloat, @ViewBuilder _ words: () -> some View) -> some View {
+        ZStack {
+            NineSlice(name: "p-hdr", cap: 34, scale: 1.3 / max(g.k, 0.2))
+            VStack(spacing: 0) { words() }.lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(Ink.brown).padding(.horizontal, 22 * g.k)
+        }
+        .frame(width: width * g.k, height: height * g.k).feltShadow(g.k * 1.4).accessibilityElement(children: .combine)
+    }
+
     private func number(_ lv: Int, _ g: MapGeo) -> some View {
-        Text("\(lv + 1)").font(.system(size: 56 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+        Text("\(lv + 1)").font(.system(size: (lv < 99 ? 56 : 46) * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
             .shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.6), radius: 0, y: 2 * g.k)
     }
 
     /// One level button. Its state is clear from its shape as well as its colour: a paw print on a finished level, the number on the level
-    /// to play now, the same padlock as the secret-message tile on levels still ahead, a gift for a bonus level.
+    /// to play now, the same padlock as the secret-message tile on levels still ahead.
     func node(_ lv: Int, _ g: MapGeo) -> some View {
-        let finished = done(lv), bonus = lv >= Profile.pathLevels
-        let here = !finished && lv == currentLevel
-        let playable = here || (bonus && !finished)
+        let finished = done(lv), here = !finished && lv == currentLevel
+        let playable = here && lv < Self.soon, w = lv / Profile.pathLevels, at = lv % Profile.pathLevels
         let d = 132 * g.k, disc = d * 318 / 366, up = -7.5 * g.k            // the felt disc is seen a little from above: its top face sits above the picture's middle
-        let wonNow = app.justWon.map { $0.world == world && $0.level == lv } ?? false
-        let opening = app.justWon != nil && here                     // the level that the win has just opened
+        let wonNow = app.justWon.map { $0.world == w && $0.level == at } ?? false
+        let opening = app.justWon != nil && playable                     // the level that the win has just opened
         let red = opening ? step >= 4 : finished || playable
-        return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(world, lv)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
+        return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(w, at)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
             ZStack {
                 Pic("m-circle", stretch: true).frame(width: d, height: disc)
                     .saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72))
@@ -281,11 +321,7 @@ struct LevelMapView: View {
                     .modifier(Shake(t: step >= 3 ? 1.5 : 0)).rotationEffect(.degrees(step >= 5 ? 38 : 0)).offset(x: step >= 5 ? 18 * g.k : 0, y: step >= 5 ? 80 * g.k : 0).opacity(step >= 5 ? 0 : 1).offset(y: up)
                     number(lv, g).offset(y: up).scaleEffect(step >= 6 ? 1 : 0.01).opacity(step >= 6 ? 1 : 0)
                 } else if playable {
-                    Group {
-                        if bonus { Image(systemName: "gift.fill").font(.system(size: 52 * g.k, weight: .heavy)) }
-                        else { number(lv, g) }
-                    }
-                    .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(bonus ? 0.6 : 0), radius: 0, y: 2 * g.k).offset(y: up)
+                    number(lv, g).offset(y: up)
                 } else {
                     Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).saturation(red ? 1 : 0.15).colorMultiply(Color(white: red ? 1 : 0.72)).shadow(color: .black.opacity(0.5), radius: 1, y: 1).offset(y: up)
                 }
@@ -293,7 +329,7 @@ struct LevelMapView: View {
             .frame(width: d * 1.2, height: d * 1.1)
         }
         .buttonStyle(SquashStyle(dims: false))
-        .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)") }
+        .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[w][at], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)") }
     }
 
     // MARK: the felt icon bar
@@ -308,7 +344,7 @@ struct LevelMapView: View {
         ]
         let xs: [CGFloat] = [88, 255, 418, 582]
         return ZStack(alignment: .topLeading) {
-            Pic("m-bar", stretch: true).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY)
+            Pic(Felt.art("m-bar", world), stretch: true).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY)
                 .shadow(color: .black.opacity(0.4), radius: 6 * g.k, y: -3 * g.k).accessibilityHidden(true)
             ForEach(Array(items.enumerated()), id: \.offset) { i, it in
                 Button(action: it.4) {

@@ -20,7 +20,7 @@ final class AwardsFolderTests: XCTestCase {
     }
     func testSpringAndWorldRosettes() {
         var p = Profile(); let april = DayClock.dayNumber(DateComponents(calendar: .current, year: 2027, month: 4, day: 10).date!)
-        win(&p, 3, 0, day: april); win(&p, 3, 0, day: april); win(&p, 6, 0, day: april + 120)       // the same rosette counts once; August is not spring
+        win(&p, 3, 0, day: april); win(&p, 3, 0, day: april); win(&p, 4, 0, day: april + 120)       // the same rosette counts once; August is not spring
         func n(_ id: String) -> Int { p.progress(RosetteAward.all.first { $0.id == id }!) }
         XCTAssertEqual(n("r3"), 1); XCTAssertEqual(n("r4"), 1); XCTAssertEqual(n("r7"), 1); XCTAssertEqual(n("r8"), 1); XCTAssertEqual(n("r1"), 2)
     }

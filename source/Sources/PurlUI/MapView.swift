@@ -74,7 +74,7 @@ struct MapView: View {
 
     func patchView(_ i: Int, size: CGFloat) -> some View {
         let w = content.worlds[i], open = app.profile.isOpen(world: i)
-        let here = open && app.profile.prog[i] < 20 && (i == 0 || app.profile.prog[i - 1] >= 10)
+        let here = open && app.profile.prog[i] < Profile.levels(in: i) && (i == 0 || app.profile.prog[i - 1] >= Profile.pathLevels)
         return Button { if open { app.go(.world(i)) } } label: {
             ZStack {
                 Pic(open ? "patch-" + colours[i % colours.count] : "patch-locked") {
@@ -89,7 +89,7 @@ struct MapView: View {
                     else if !PicCache.has("patch-locked") { Image(systemName: "lock.fill").font(.system(size: size * 0.24, weight: .bold)) }
                     else { Spacer().frame(height: size * 0.2) }          // the padlock is in the art
                     Text(w.name).font(.system(.footnote, design: .rounded, weight: .heavy)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(open ? "\(app.profile.prog[i])/20  ·  \(S.starsOf(app.profile.stars(world: i)))" : S.locked)
+                    Text(open ? "\(app.profile.prog[i])/\(Profile.levels(in: i))  ·  \(S.starsOf(app.profile.stars(world: i)))" : S.locked)
                         .font(.system(.caption2, design: .rounded, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .padding(8)
@@ -102,7 +102,7 @@ struct MapView: View {
                 if !open {
                     VStack(spacing: 0) {
                         Text(w.name).font(.system(.footnote, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(S.locked).font(.system(.caption2, design: .rounded, weight: .semibold))
+                        Text(i < Profile.released ? S.locked : S.comingSoon).font(.system(.caption2, design: .rounded, weight: .semibold))
                     }
                     .foregroundStyle(Theme.ink).offset(y: 32)                             // dark on the cream board, clear of the padlock
                 }
@@ -111,7 +111,7 @@ struct MapView: View {
         }
         .buttonStyle(SquashStyle())
         .disabled(!open)
-        .accessibilityLabel(open ? "\(w.name), \(app.profile.prog[i]) of 20 levels" : "\(w.name), \(S.locked): \(S.finishToOpen(10, content.worlds[max(0, i - 1)].name))")
+        .accessibilityLabel(open ? "\(w.name), \(app.profile.prog[i]) of \(Profile.levels(in: i)) levels" : "\(w.name), " + (i < Profile.released ? "\(S.locked): \(S.finishToOpen(Profile.pathLevels, content.worlds[max(0, i - 1)].name))" : S.comingSoon))
     }
 }
 

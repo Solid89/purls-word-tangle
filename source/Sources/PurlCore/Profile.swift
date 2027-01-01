@@ -5,12 +5,18 @@ import Foundation
 /// or unlock things it should not.
 public struct Profile: Codable, Equatable, Sendable {
     public static let worlds = 7
-    public static let levelsPerWorld = 22     // 20 on the path + 2 star-unlock bonus levels
-    public static let pathLevels = 20
+    public static let pathLevels = 50         // levels in a world; the level page numbers them straight through, 1 to 300
+    public static let levelsPerWorld = 50
+    public static let released = 6            // the worlds that can be played; the seventh (Moonrock Mile) is "coming soon"
+    public static let lastLevel = released * pathLevels
+    /// How many levels a world has: the seventh still has its first 22.
+    public static func levels(in w: Int) -> Int { w < released ? pathLevels : 22 }
+    /// The number a level wears: 1 to 300, straight through the worlds.
+    public static func number(world w: Int, level lv: Int) -> Int { w * pathLevels + lv + 1 }
     public static let messageCount = 70
 
     public var version = 2
-    public var prog: [Int] = Array(repeating: 0, count: worlds)             // path levels finished per world (0...20)
+    public var prog: [Int] = Array(repeating: 0, count: worlds)             // levels finished per world (0...50)
     public var rate: [[Int]] = Array(repeating: Array(repeating: 0, count: levelsPerWorld), count: worlds) // stars per level (0...4)
     public var rosette: [[Bool]] = Array(repeating: Array(repeating: false, count: levelsPerWorld), count: worlds)
     public var buttons = 0
@@ -47,28 +53,33 @@ public struct Profile: Codable, Equatable, Sendable {
 
     // MARK: progression
 
-    /// A world opens when the one before it is open and ten of its levels are done.
+    /// A world opens when every level of the one before it is done. A world with progress of its own stays open.
+    /// The world that is still to come never opens by playing.
     public func isOpen(world w: Int) -> Bool {
         guard (0..<Self.worlds).contains(w) else { return false }
-        return w == 0 || (isOpen(world: w - 1) && prog[w - 1] >= 10)
+        return w == 0 || prog[w] > 0 || (w < Self.released && prog[w - 1] >= Self.pathLevels)
     }
 
-    /// Stars found on a world's twenty path levels.
+    /// Levels finished from the first one on, across the worlds: the number of the level to play now, counting from 0
+    /// (300 when everything is done).
+    public var currentLevel: Int {
+        for w in 0..<Self.released where prog[w] < Self.pathLevels { return w * Self.pathLevels + prog[w] }
+        return Self.lastLevel
+    }
+
+    /// Stars found on a world's levels.
     public func stars(world w: Int) -> Int { rate[w].prefix(Self.pathLevels).reduce(0, +) }
     public var totalStars: Int { (0..<Self.worlds).reduce(0) { $0 + stars(world: $1) } }
     public var totalRosettes: Int { rosette.joined().filter { $0 }.count }
 
-    /// Stars that open the two bonus levels (levels 21 and 22).
-    public static let starsNeeded = [20, 40]
-
     /// Can the player start this level now?
     public func canPlay(world w: Int, level lv: Int) -> Bool {
-        guard isOpen(world: w), (0..<Self.levelsPerWorld).contains(lv) else { return false }
-        return lv < Self.pathLevels ? lv <= prog[w] : stars(world: w) >= Self.starsNeeded[lv - Self.pathLevels]
+        guard isOpen(world: w), (0..<Self.levels(in: w)).contains(lv) else { return false }
+        return lv <= prog[w]
     }
 
-    /// The world is finished: all twenty path levels done.
-    public func isDressed(world w: Int) -> Bool { prog[w] > 19 }
+    /// The world is finished: all its levels done.
+    public func isDressed(world w: Int) -> Bool { prog[w] >= Self.levels(in: w) }
 
     // MARK: spending
 
@@ -94,10 +105,10 @@ public struct Profile: Codable, Equatable, Sendable {
         var s = Profile()
         func int(_ x: Int, _ a: Int, _ b: Int) -> Int { min(max(x, a), b) }
         for w in 0..<Self.worlds {
-            s.prog[w] = w < prog.count ? int(prog[w], 0, 20) : 0
+            s.prog[w] = w < prog.count ? int(prog[w], 0, Self.levels(in: w)) : 0
             for j in 0..<Self.levelsPerWorld {
                 if w < rate.count, j < rate[w].count { s.rate[w][j] = int(rate[w][j], 0, 4) }
-                if j < s.prog[w] && j < Self.pathLevels { s.rate[w][j] = max(s.rate[w][j], 1) }   // a finished level keeps its first star
+                if j < s.prog[w] { s.rate[w][j] = max(s.rate[w][j], 1) }   // a finished level keeps its first star
                 if w < rosette.count, j < rosette[w].count { s.rosette[w][j] = rosette[w][j] }
             }
         }

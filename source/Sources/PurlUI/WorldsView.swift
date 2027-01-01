@@ -30,8 +30,8 @@ struct WorldsView: View {
                         .frame(width: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(w.name).font(.system(.title3, design: .rounded, weight: .heavy))
-                        Text(open ? "\(S.starsOf(app.profile.stars(world: w.index)))  ·  \(app.profile.prog[w.index])/20"
-                                  : S.finishToOpen(10, content.worlds[max(0, w.index - 1)].name))
+                        Text(open ? "\(S.starsOf(app.profile.stars(world: w.index)))  ·  \(app.profile.prog[w.index])/\(Profile.levels(in: w.index))"
+                                  : w.index >= Profile.released ? S.comingSoon : S.finishToOpen(Profile.pathLevels, content.worlds[max(0, w.index - 1)].name))
                             .font(.system(.footnote, design: .rounded, weight: .semibold))
                     }
                     Spacer()
@@ -46,7 +46,7 @@ struct WorldsView: View {
     }
 }
 
-/// A world's twenty levels plus its two star levels.
+/// A world's levels.
 struct LevelPathView: View {
     @Environment(AppModel.self) private var app
     let world: Int
@@ -66,7 +66,7 @@ struct LevelPathView: View {
     /// The level stops, apart from their scroll view (so the Mac render test can draw them).
     var grid: some View {
         LazyVGrid(columns: columns, spacing: 10) {
-            ForEach(0..<Profile.levelsPerWorld, id: \.self) { lv in cell(lv) }
+            ForEach(0..<Profile.levels(in: world), id: \.self) { lv in cell(lv) }
         }
         .padding(16)
     }
@@ -80,23 +80,23 @@ struct LevelPathView: View {
         }
         .buttonStyle(SquashStyle())
         .disabled(!can)
-        .accessibilityLabel(can ? "\(S.level(lv + 1)), \(S.starsOf(min(stars, 3)))" : "\(S.level(lv + 1)), \(S.locked)")
+        .accessibilityLabel("\(S.level(Profile.number(world: world, level: lv))), " + (can ? S.starsOf(min(stars, 3)) : S.locked))
     }
 
     /// One stop on the level path, drawn with Kelly's felt node art. The kind is clear from the picture's shape,
-    /// not only its colour: a plain coin to play, a star when done, a padlock when closed, a gift for a bonus level.
+    /// not only its colour: a plain coin to play, a star when done, a padlock when closed.
     func node(_ lv: Int, can: Bool, stars: Int) -> some View {
-        let bonus = lv >= Profile.pathLevels
-        let art = !can ? "node-locked" : stars > 0 ? "node-done" : bonus ? "node-bonus" : "node-current"
+        let number = "\(Profile.number(world: world, level: lv))"
+        let art = !can ? "node-locked" : stars > 0 ? "node-done" : "node-current"
         return VStack(spacing: 2) {
             Pic(art) { StitchedCard(fill: can ? Theme.cream : Theme.deepTeal, radius: 16) { Color.clear } }
                 .frame(width: 56, height: 56)
-                .overlay { if art == "node-current" { Text("\(lv + 1)").font(.system(.title2, design: .rounded, weight: .heavy)).foregroundStyle(Theme.ink) } }
+                .overlay { if art == "node-current" { Text(number).font(.system(.title2, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: 42).foregroundStyle(Theme.ink) } }
             if can {
-                if art != "node-current" { Text("\(lv + 1)").font(.system(.caption, design: .rounded, weight: .heavy)) }
+                if art != "node-current" { Text(number).font(.system(.caption, design: .rounded, weight: .heavy)) }
                 HStack(spacing: 2) { ForEach(0..<3, id: \.self) { i in StarPic(on: i < min(stars, 3), size: 14) } }
             } else {
-                Text(bonus ? "\(Profile.starsNeeded[lv - Profile.pathLevels])★" : "\(lv + 1)").font(.system(.caption, design: .rounded, weight: .bold))
+                Text(number).font(.system(.caption, design: .rounded, weight: .bold))
             }
         }
         .frame(maxWidth: .infinity, minHeight: 88)

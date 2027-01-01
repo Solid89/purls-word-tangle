@@ -26,6 +26,23 @@
     tip = now; if (!now) return; tut.querySelector('h2').textContent = v.tipH; tut.querySelector('.t-go').textContent = v.tipGo;
     tut.querySelectorAll('li span').forEach((e, i) => { e.textContent = [v.tipA, v.tipB, v.tipC][i]; }); tut.setAttribute('aria-label', v.tipH);
   };
+  // a world's own felt: the knit is dyed here, once, at the size of the screen, the ribbon and frames are dyed pictures (img/p-w-*). The first world, and anything without a set, keeps Kelly's teal and coral
+  const DYE = [null, '#58701C', '#B02C68', '#B5521E', '#1F62B4', '#6A3E8E'], CORNER = [null, ['shroom', 'boat'], ['cupcake', 'lolly'], ['snail', 'cactus'], ['igloo', 'mitten'], ['clock', 'lantern']];
+  const knit = document.createElement('canvas'), raw = new Image(); knit.className = 'knit'; knit.setAttribute('aria-hidden', 'true'); let dyed = '';
+  const dye = (el, w) => { // one picture for both screens: it goes to the one that is shown
+    if (!w) { if (knit.parentNode && el.contains(knit)) knit.remove(); return; }
+    const k = Math.min(devicePixelRatio || 1, 3), X = innerWidth, Y = innerHeight, now = [w, X, Y].join(), to = el.querySelector('.mk') || el; if (knit.parentNode !== to) to.prepend(knit);
+    if (dyed === now) return; if (!raw.src) { raw.onload = () => { const on = knit.parentNode; if (on) dye(on.closest('#felt,#fMap'), +knit.dataset.w); }; raw.src = 'img/m-knit-big.webp'; }
+    knit.dataset.w = w; if (!raw.naturalWidth) return; dyed = now; knit.width = Math.round(X * k); knit.height = Math.round(Y * k);
+    const c = knit.getContext('2d', { alpha: false }), z = Math.max(1404, X, Y * 0.86) * k; c.imageSmoothingQuality = 'high'; c.drawImage(raw, (knit.width - z) / 2, (knit.height - z * 7 / 6) / 2, z, z * 7 / 6);
+    c.globalCompositeOperation = 'color'; c.fillStyle = DYE[w]; c.fillRect(0, 0, knit.width, knit.height);
+  };
+  addEventListener('resize', () => { const on = knit.parentNode; if (on) dye(on.closest('#felt,#fMap'), +knit.dataset.w); });
+  window.feltWorld = (el, w) => {
+    w = DYE[w] ? w : 0; dye(el, w); if (el.dataset.w === String(w)) return false; el.dataset.w = w;
+    ['rib', 'board', 'bar', 'card'].forEach((n) => { if (w) el.style.setProperty('--' + n, `url(${im(`w-${W[w].k}-${n}`)})`); else el.style.removeProperty('--' + n); }); return true;
+  };
+  const wear = (w) => { if (!window.feltWorld(box, w)) return; const c = CORNER[+box.dataset.w]; ['orange', 'spool'].forEach((n, i) => { box.querySelector('.dz.' + n).src = c ? `img/c-${c[i]}.webp` : im('tu-' + n); }); };
   document.body.insertBefore(box, stage);
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
   let strips = {}, V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
@@ -157,7 +174,7 @@
     } setTimeout(idle, 1500 + Math.random() * 900);
   })();
   function paint() {
-    const p = S.p, d = S.dp; q('.w-world').textContent = V.world; q('.w-lv').textContent = d || S.lv > 19 ? (d ? (d.t ? 'Event' : 'Daily') : 'Star level') : 'Level ' + (S.lv + 1);
+    const p = S.p, d = S.dp; wear(S.w); q('.w-world').textContent = V.world; q('.w-lv').textContent = d ? (d.t ? 'Event' : 'Daily') : 'Level ' + numOf(S.w, S.lv);
     const lit = V.live ? V.live.filter((x) => x.i < 3 && x.on).length : 3; q('.w-stars').innerHTML = d ? '' : [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < lit ? '' : 'off'}">`).join('');
     q('.w-bal b').textContent = V.coins; q('.w-clue h1').textContent = V.title; q('.w-clue p').textContent = p.msg || M.L.s || ''; 
     const fx = p.fx, news = fx && fx.n !== fxN && !calm, todo = [];

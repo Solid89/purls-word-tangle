@@ -6,7 +6,7 @@ public extension Profile {
     /// It only ever lives in memory (see `AppModel.forLaunch`), so it never touches a real save.
     static func showcase() -> Profile {
         var p = Profile()
-        p.prog = [20, 20, 12, 5, 0, 0, 0]
+        p.prog = [50, 50, 50, 12, 0, 0, 0]
         for w in 0..<Profile.worlds {
             let done = p.prog[w]
             p.rate[w] = (0..<Profile.levelsPerWorld).map { $0 < done ? (($0 + w) % 4 == 0 ? 2 : 3) : 0 }

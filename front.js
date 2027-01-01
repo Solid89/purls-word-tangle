@@ -23,7 +23,7 @@
     <section id="fTitle" class="fp fx" aria-label="Purl's Word Tangle">${scene(`
         <div class="f-splash" id="fSplash"></div>
         <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><span class="pw">Play</span></button>`)}</section>
-    <section id="fMap" class="fp fx" aria-label="Levels"><div class="mk"></div><div class="ms" id="mStage"><img class="mp" style="--l:63.542%;--t:0.000%;--w:11.310%" src="img/m-d1.webp" alt="" draggable="false"><img class="mp" style="--l:93.155%;--t:10.056%;--w:5.952%" src="img/m-d2.webp" alt="" draggable="false"><img class="mp" style="--l:16.369%;--t:20.182%;--w:18.750%" src="img/m-d4.webp" alt="" draggable="false"><img class="mp" style="--l:8.929%;--t:22.835%;--w:12.798%" src="img/m-d5.webp" alt="" draggable="false"><img class="mp" style="--l:22.173%;--t:27.863%;--w:12.649%" src="img/m-d6.webp" alt="" draggable="false"><img class="mp" style="--l:1.488%;--t:31.355%;--w:18.006%" src="img/m-d7.webp" alt="" draggable="false"><img class="mp" style="--l:17.857%;--t:39.176%;--w:15.774%" src="img/m-d8.webp" alt="" draggable="false"><img class="mp" style="--l:76.190%;--t:47.346%;--w:12.500%" src="img/m-d9b.webp" alt="" draggable="false"><img class="mp" style="--l:21.577%;--t:53.980%;--w:12.649%" src="img/m-d10.webp" alt="" draggable="false"><img class="mp" style="--l:0.000%;--t:63.128%;--w:17.708%" src="img/m-d11.webp" alt="" draggable="false"><img class="mp" style="--l:87.351%;--t:64.665%;--w:12.649%" src="img/m-d12.webp" alt="" draggable="false"><img class="mp" style="--l:62.351%;--t:70.740%;--w:18.601%" src="img/m-d13.webp" alt="" draggable="false"><img class="mp" style="--l:19.345%;--t:84.078%;--w:13.542%" src="img/m-d14.webp" alt="" draggable="false"><img class="mp" style="--l:90.179%;--t:85.196%;--w:7.738%" src="img/m-d15.webp" alt="" draggable="false"><div class="m-scroll" id="mScroll"><div class="m-content" id="mContent"></div></div><img class="mp" style="--l:69.940%;--t:11.313%;--w:30.060%" src="img/m-d3b.webp" alt="" draggable="false"><div id="mLock" class="mp" role="img" aria-label="Secret message locked" style="--l:70.536%;--t:22.067%;--w:23.512%"><img src="img/m-lock-tile.webp" alt="" draggable="false"><b id="mCount"></b></div><button id="mMsgs" class="mb" type="button" aria-label="Secret message" style="--l:63.839%;--t:46.788%;--w:34.524%;display:none"><img src="img/m-d9.webp" alt="" draggable="false"></button><button id="mEvent" class="mb" type="button" aria-label="Events" style="--l:0.000%;--t:0.000%;--w:55.952%"><img src="img/m-e1.webp" alt="" draggable="false"></button><button id="mGear" class="mb" type="button" aria-label="Settings" style="--l:75.446%;--t:0.838%;--w:23.958%"><img src="img/m-e2.webp" alt="" draggable="false"></button><div class="m-bar" style="--t:84.777%"><img class="m-barimg" src="img/m-bar.webp" alt="" draggable="false"><button class="mi" id="mStore" type="button" aria-label="Store" style="left:calc(var(--u)*38);top:calc(var(--u)*52)"><img src="img/m-i-cart.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mAwards" type="button" aria-label="Awards" style="left:calc(var(--u)*205);top:calc(var(--u)*52)"><img src="img/m-i-trophy.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mDaily" type="button" aria-label="Daily" style="left:calc(var(--u)*368);top:calc(var(--u)*52)"><img src="img/m-i-calendar.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mGoals" type="button" aria-label="Goals" style="left:calc(var(--u)*532);top:calc(var(--u)*52)"><img src="img/m-clip.webp" alt="" style="width:calc(var(--u)*74);height:calc(var(--u)*74)"><span class="cks"><em class="ck" data-i="0"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="1"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="2"><img src="img/m-chk.webp" alt=""></em></span></button></div></section>
+    <section id="fMap" class="fp fx" aria-label="Levels"><div class="mk"></div><div class="ms" id="mStage"><img class="mp" style="--l:63.542%;--t:0.000%;--w:11.310%" data-fl src="img/m-d1.webp" alt="" draggable="false"><img class="mp" style="--l:93.155%;--t:10.056%;--w:5.952%" src="img/m-d2.webp" alt="" draggable="false"><img class="mp" style="--l:16.369%;--t:20.182%;--w:18.750%" data-yarn src="img/m-d4.webp" alt="" draggable="false"><img class="mp" style="--l:8.929%;--t:22.835%;--w:12.798%" src="img/m-d5.webp" alt="" draggable="false"><img class="mp" style="--l:22.173%;--t:27.863%;--w:12.649%" data-fl src="img/m-d6.webp" alt="" draggable="false"><img class="mp" style="--l:1.488%;--t:31.355%;--w:18.006%" data-yarn src="img/m-d7.webp" alt="" draggable="false"><img class="mp" style="--l:17.857%;--t:39.176%;--w:15.774%" data-yarn src="img/m-d8.webp" alt="" draggable="false"><img class="mp" style="--l:76.190%;--t:47.346%;--w:12.500%" data-fl src="img/m-d9b.webp" alt="" draggable="false"><img class="mp" style="--l:21.577%;--t:53.980%;--w:12.649%" data-fl src="img/m-d10.webp" alt="" draggable="false"><img class="mp" style="--l:0.000%;--t:63.128%;--w:17.708%" data-yarn src="img/m-d11.webp" alt="" draggable="false"><img class="mp" style="--l:87.351%;--t:64.665%;--w:12.649%" src="img/m-d12.webp" alt="" draggable="false"><img class="mp" style="--l:62.351%;--t:70.740%;--w:18.601%" data-yarn src="img/m-d13.webp" alt="" draggable="false"><img class="mp" style="--l:19.345%;--t:84.078%;--w:13.542%" src="img/m-d14.webp" alt="" draggable="false"><img class="mp" style="--l:90.179%;--t:85.196%;--w:7.738%" src="img/m-d15.webp" alt="" draggable="false"><div id="mThings"></div><div class="m-scroll" id="mScroll"><div class="m-content" id="mContent"></div></div><img class="mp" style="--l:69.940%;--t:11.313%;--w:30.060%" src="img/m-d3b.webp" alt="" draggable="false"><div id="mLock" class="mp" role="img" aria-label="Secret message locked" style="--l:70.536%;--t:22.067%;--w:23.512%"><img src="img/m-lock-tile.webp" alt="" draggable="false"><b id="mCount"></b></div><button id="mMsgs" class="mb" type="button" aria-label="Secret message" style="--l:63.839%;--t:46.788%;--w:34.524%;display:none"><img src="img/m-d9.webp" alt="" draggable="false"></button><button id="mEvent" class="mb" type="button" aria-label="Events" style="--l:0.000%;--t:0.000%;--w:55.952%"><img src="img/m-e1.webp" alt="" draggable="false"></button><button id="mGear" class="mb" type="button" aria-label="Settings" style="--l:75.446%;--t:0.838%;--w:23.958%"><img src="img/m-e2.webp" alt="" draggable="false"></button><div class="m-bar" style="--t:84.777%"><img class="m-barimg" id="mBar" src="img/m-bar.webp" alt="" draggable="false"><button class="mi" id="mStore" type="button" aria-label="Store" style="left:calc(var(--u)*38);top:calc(var(--u)*52)"><img src="img/m-i-cart.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mAwards" type="button" aria-label="Awards" style="left:calc(var(--u)*205);top:calc(var(--u)*52)"><img src="img/m-i-trophy.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mDaily" type="button" aria-label="Daily" style="left:calc(var(--u)*368);top:calc(var(--u)*52)"><img src="img/m-i-calendar.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mGoals" type="button" aria-label="Goals" style="left:calc(var(--u)*532);top:calc(var(--u)*52)"><img src="img/m-clip.webp" alt="" style="width:calc(var(--u)*74);height:calc(var(--u)*74)"><span class="cks"><em class="ck" data-i="0"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="1"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="2"><img src="img/m-chk.webp" alt=""></em></span></button></div></section>
     <section id="fHub" class="fp">
       <button id="fGear" class="f-round f-gear" type="button" aria-label="Settings"><img src="img/f-gear.webp" alt="" draggable="false"></button>
       <div class="f-plaque"><h1>Purl's Word Tangle</h1></div>
@@ -93,7 +93,7 @@
     return { range(a, b, p) { stop(); held = null; aim = null; v = 0; min = a; max = b; y = p; draw(y); }, glide(p) { aim = p; run(); } };
   })();
   const PITCH = 204, BEFORE = 5, EXTRA = 5;
-  const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
+  const curWorld = () => { const s = game.g(); for (let i = 0; i < HERE; i++) if (s.prog[i] < PATH) return i; return HERE - 1; };   // the first world that is not finished
   // straight onto the board: no old path page and no rolling cloth in between
   const startLevel = (w, lv) => { if (game.can(game.g(), w, lv)) page(() => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, go: null, turned: game.sides(s), open: game.opened(s) }); game.start(); } catch (e) { console.error(e); } show(null); }); };
   // the clipboard's Daily Puzzle button: straight onto today's board
@@ -105,15 +105,15 @@
     const s = game.g(); if (s.dp && !straight) return oldNext();
     if (s.dp) { straight = false; game.up({ ...game.leave(s), go: null, screen: 'map', turned: game.sides(s), open: game.opened(s) }); return show('map'); }   // from the clipboard, and back to the level page
     const w = s.w;
-    if (s.lv === 9 && w < 6 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the tenth level opens the next world
-    game.up({ ...game.leave(s), go: null, screen: 'path', turned: game.sides(s), open: game.opened(s) }); show('map');
+    if (s.lv === PATH - 1 && w < HERE - 1 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the fiftieth level opens the next world
+    game.up({ ...game.leave(s), go: null, screen: 'path', turned: game.sides(s), open: game.opened(game.g()) }); show('map');
   });
   let lastDone = [false, false, false];
   // What the page last showed. When a level was won since, the page opens as it was and the change plays once:
   // the number leaves, a paw is stamped in its place, the next lock shakes and opens, its circle turns coral and its number pops in.
   let before = null, playing = 0;
   const sound = (n, i = 0) => { try { Sound.play(n, i); } catch (e) { /* no sound */ } };
-  function celebrate(won, next, glide) {
+  function celebrate(won, next, glide, then) {
     const id = ++playing, steps = [], at = (ms, f) => steps.push([ms, f]), start = () => steps.forEach(([ms, f]) => setTimeout(() => { if (id === playing && shown === 'map') f(); }, ms)), EASE = 'cubic-bezier(.3,1.4,.5,1)';
     let t = 450;
     if (won) {
@@ -123,7 +123,7 @@
       at(t + 600, () => { won.animate([{ scale: 1 }, { scale: '1.12 .86' }, { scale: '.95 1.07' }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); sound('drop'); try { navigator.vibrate && navigator.vibrate(12); } catch (e) { /* no haptics */ } });
       t += 1050;
     }
-    if (!next) return start; const lock = next.querySelector('.lk2'), loop = lock.firstChild, num = next.querySelector('b'); num.style.opacity = 0;
+    if (!next) { if (then) at(t + 350, then); else at(t - 250, glide); return start; } const lock = next.querySelector('.lk2'), loop = lock.firstChild, num = next.querySelector('b'); num.style.opacity = 0;
     at(t - 250, glide);
     at(t + 150, () => { lock.animate([0, -13, 12, -10, 9, -5, 0].map((d) => ({ rotate: d + 'deg' })), { duration: 480 }); sound('tap'); });
     at(t + 650, () => { loop.animate([{ transform: 'none' }, { transform: 'translate(3%,-17%)', offset: 0.45 }, { transform: 'translate(1%,-15%) rotate(24deg)' }], { duration: 340, easing: EASE, fill: 'forwards' }); sound('coin'); next.classList.add('opening'); next.classList.remove('lock'); next.animate([{ scale: 1 }, { scale: 1.16 }, { scale: 0.96 }, { scale: 1 }], { duration: 520, easing: 'ease-out' }); });
@@ -131,32 +131,43 @@
     at(t + 1400, () => { num.style.opacity = ''; num.animate([{ scale: 0 }, { scale: 1.3, offset: 0.6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); next.classList.add('here'); next.classList.remove('opening'); sound('good'); });
     return start;      // the clipboard may come first
   }
+  // each world has its own colours and its own things lying round the path: (picture, left, top, width) on the mockup
+  const AROUND = [[], [['birdhouse', 14, 272, 208], ['shroom', -6, 614, 204], ['teddy', -8, 880, 216], ['gnome', 454, 998, 206]], [['lolly', 16, 272, 208], ['cupcake', -6, 614, 208], ['gumball', -6, 874, 212], ['pie', 442, 1008, 224]],
+    [['sunny', 14, 272, 212], ['can', -10, 628, 218], ['cactus', -8, 880, 214], ['beehive', 448, 1002, 212]], [['globe', 14, 272, 208], ['mitten', 0, 620, 196], ['penguin', -6, 882, 212], ['snowman', 450, 994, 212]], [['clock', 14, 272, 208], ['gramo', -8, 478, 208], ['robot', -6, 878, 212], ['lantern', 454, 998, 204]]];
+  function dress(el, w) {
+    if (!feltWorld(el, w)) return;
+    $('mThings').innerHTML = AROUND[w].map(([n, x, y, z]) => `<img class="mp" src="img/c-${n}.webp" alt="" draggable="false" style="--l:${x / 6.72}%;--t:${y / 14.32}%;--w:${z / 6.72}%">`).join('');
+    $('mBar').src = w ? art(`w-${W[w].k}-nav`) : 'img/m-bar.webp';
+  }
   function buildMap() {
     if (Object.keys(game.settle(game.g())).length) game.up(game.settle(game.g()));
-    const s = game.mark(), w = curWorld(), c = $('mContent'); badge(s);
-    const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
-    for (let lv = 20; lv < 22; lv++) if (game.can(s, w, lv) && !(s.rate[w][lv] > 0)) list.push(lv);
-    const isDone = (lv) => lv < 20 ? lv < s.prog[w] : s.rate[w][lv] > 0;
+    // levels are numbered straight through, 1 to 300 (n counts from 0). After the last level of a world its paw is stamped on that
+    // world's page first; then the page turns to the next world. Above level 300 waits one locked circle with a sign: coming soon.
+    const s = game.mark(), next = curWorld(), left50 = !calm && before && before.w !== next && s.prog[before.w] > before.prog, w = left50 ? before.w : next, c = $('mContent'); badge(s); dress(mapS, w);
+    const isDone = (n) => n < LAST && n % PATH < s.prog[Math.floor(n / PATH)];
     // Where the page can rest, in the mockup's units: level `lv` sits at Y(lv), and S is the top of the window. The current level rests
     // at 60% down. Pulled back, the oldest level stops at 72% down; pulled on, the fifth level ahead stops at 35%. Past that it stretches
     // like a rubber band, and ribbon (and circles) are drawn a whole window further both ways, so its ends are never seen.
-    const cur = Math.min(s.prog[w], 19), sw = Math.min(innerWidth, innerHeight * 0.4693), u = sw / 672, V = $('mScroll').clientHeight / u, last = list.length - 1;
+    const cur = w * PATH + Math.min(s.prog[w], left50 ? PATH - 1 : PATH), sw = Math.min(innerWidth, innerHeight * 0.4693), u = sw / 672, V = $('mScroll').clientHeight / u, last = LAST;
     const lo = Math.max(0, cur - BEFORE), hi = Math.min(last, cur + EXTRA), Y = (lv) => -lv * PITCH;
     const home = Y(cur) - 0.6 * V, top = Math.min(home, Y(hi) - 0.35 * V), end = Math.max(home, Y(lo) - 0.72 * V), minS = 0, maxS = end - top, rest = (lv) => Math.min(maxS, Math.max(0, Y(lv) - 0.6 * V - top));
-    const far = Math.ceil(0.75 * V / PITCH) + 1, shown = list.slice(Math.max(0, lo - far), Math.min(last, hi + far) + 1);
+    const far = Math.ceil(0.75 * V / PITCH) + 1, from = Math.max(0, lo - far), shown = Array.from({ length: Math.min(last, hi + far) + 1 - from }, (_, i) => from + i);
     let h = `<div class="m-rib" style="top:calc(var(--u)*${-V});height:calc(var(--u)*${maxS + 3 * V})"></div><div class="m-line" style="top:calc(var(--u)*${-V});height:calc(var(--u)*${maxS + 3 * V})"></div>`;
-    const was = before, moved = !calm && was && (was.w !== w || was.prog < s.prog[w]), wonLv = moved && was.w === w ? s.prog[w] - 1 : -1, newLv = moved && s.prog[w] < 20 ? cur : -1; before = { w, prog: s.prog[w] }; playing++;
+    const was = before, moved = !calm && was && (left50 || (was.w === w && was.prog < s.prog[w])), wonLv = moved && !was.enter ? w * PATH + s.prog[w] - 1 : -1, newLv = moved && !left50 && cur < LAST ? cur : -1;
+    before = left50 ? { w: next, prog: s.prog[next] - 1, enter: true } : { w, prog: s.prog[w] }; playing++;
     shown.forEach((lv) => {
-      const fin = isDone(lv), bonus = lv >= 20, here = !fin && lv === cur, play = here || (bonus && !fin), y = Y(lv) - top;
-      const inner = lv === wonLv ? `<b class="old">${lv + 1}</b><img class="pw" src="img/m-paw.webp" alt="">` : lv === newLv ? `<span class="lk2"><img src="img/m-lock-loop.webp" alt=""><img src="img/m-lock-body.webp" alt=""></span><b>${lv + 1}</b>` : fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b>${bonus ? '\uD83C\uDF81' : lv + 1}</b>` : '';
-      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${lv === newLv ? ' lock nx' : here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="Level ${lv + 1}${fin ? ', finished' : play ? '' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
+      const fin = isDone(lv), play = !fin && lv === cur && lv < LAST, here = play, y = Y(lv) - top, big = lv > 98 ? ' class="n3"' : '';
+      if (lv % PATH === 0 && lv < LAST) { const k = lv / PATH; h += `<div class="m-sign" style="top:calc(var(--u)*${y + PITCH / 2 + 2})"><b>${W[k].n}</b><i>Levels ${lv + 1}\u2013${lv + PATH}</i></div>`; }
+      if (lv === LAST) h += `<div class="m-sign soon" style="top:calc(var(--u)*${y - 6})"><b>Coming soon!</b></div>`;
+      const inner = lv === wonLv ? `<b class="old${lv > 98 ? ' n3' : ''}">${lv + 1}</b><img class="pw" src="img/m-paw.webp" alt="">` : lv === newLv ? `<span class="lk2"><img src="img/m-lock-loop.webp" alt=""><img src="img/m-lock-body.webp" alt=""></span><b${big}>${lv + 1}</b>` : fin ? '<img class="pw" src="img/m-paw.webp" alt="">' : play ? `<b${big}>${lv + 1}</b>` : '';
+      h += `<button class="m-node${fin ? ' fin' : play ? '' : ' lock'}${lv === newLv ? ' lock nx' : here ? ' here' : ''}" type="button" data-lv="${lv}" aria-label="${lv === LAST ? 'More levels' : 'Level ' + (lv + 1)}${fin ? ', finished' : play ? '' : lv === LAST ? ', coming soon' : ', locked'}"${play ? '' : ' aria-disabled="true"'} style="top:calc(var(--u)*${y})">${inner}</button>`;
     });
     c.innerHTML = h;
-    c.querySelectorAll('.m-node:not([aria-disabled])').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv); });
+    c.querySelectorAll('.m-node:not([aria-disabled])').forEach((b) => { b.onclick = () => startLevel(w, +b.dataset.lv % PATH); });
     c.querySelectorAll('.m-node[aria-disabled]').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
     const node = (lv) => c.querySelector(`[data-lv="${lv}"]`), at = wonLv >= 0 ? wonLv : cur;
     ribbon.range(minS * u, maxS * u, rest(at) * u);
-    const start = moved ? celebrate(node(wonLv), node(newLv), () => ribbon.glide(rest(cur) * u)) : null;
+    const start = moved ? celebrate(node(wonLv), node(newLv), () => ribbon.glide(rest(cur) * u), left50 ? () => page(buildMap) : null) : null;
     // the secret-message level: a padlock with a countdown, the envelope once it opens
     const notes = s.notes || [], left = game.nextNote(s, w) < 0 ? null : game.noteLeft(s, w);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';

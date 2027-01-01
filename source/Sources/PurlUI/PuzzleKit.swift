@@ -21,6 +21,24 @@ struct NineSlice: View {
     }
 }
 
+/// Each world has its own colours: the same felt pieces, dyed (wood green, candy pink, clay orange, ice blue, brass purple).
+/// The first world keeps Kelly's teal and coral.
+enum Felt {
+    static let keys = ["wool", "wood", "candy", "clay", "ice", "brass"]
+    private static let parts = ["p-board": "board", "p-bar": "bar", "p-card": "card", "m-strip": "rib", "m-bar": "nav"]
+    static func art(_ name: String, _ w: Int) -> String {
+        guard w > 0, w < keys.count, let part = parts[name] else { return name }
+        return "p-w-\(keys[w])-\(part)"
+    }
+    static func knit(_ w: Int) -> String { w > 0 && w < keys.count ? "m-knit-w\(w)" : "m-knit-big" }
+}
+
+private struct FeltWorldKey: EnvironmentKey { static let defaultValue = 0 }
+extension EnvironmentValues {
+    /// The world whose colours the felt pieces wear.
+    var feltWorld: Int { get { self[FeltWorldKey.self] } set { self[FeltWorldKey.self] = newValue } }
+}
+
 /// The dark felt ink the lettering uses on cream.
 enum Ink {
     static let brown = Color(red: 0.36, green: 0.16, blue: 0.08)
@@ -87,10 +105,11 @@ struct ToolCard: View {
     let title: String, icon: String, symbol: String, badge: Int?
     var width: CGFloat = 92
     let action: () -> Void
+    @Environment(\.feltWorld) private var world
     var body: some View {
         Button(action: action) {
             ZStack {
-                Pic("p-card", stretch: true).frame(width: width, height: width * 279 / 331)
+                Pic(Felt.art("p-card", world), stretch: true).frame(width: width, height: width * 279 / 331)
                 Pic(icon) { Image(systemName: symbol).font(.system(size: width * 0.3, weight: .bold)).foregroundStyle(Ink.brown) }
                     .frame(width: width * 0.4, height: width * 0.4).feltShadow(width / 160, strength: 0.7)
             }
@@ -112,7 +131,7 @@ struct BonusTray: View {
         let room = layout.width - layout.tile * 1.9
         let sq = min(layout.tile, room / CGFloat(len) - layout.gap)
         ZStack {
-            NineSlice(name: "p-bar", cap: 36, scale: 2.6).feltShadow(1.2)
+            NineSlice(name: Felt.art("p-bar", play.session.world), cap: 36, scale: 2.6).feltShadow(1.2)
             Pic("p-bigstar").frame(width: layout.tile * 0.8, height: layout.tile * 0.8).feltShadow(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 16).accessibilityHidden(true)
             HStack(spacing: layout.gap) {

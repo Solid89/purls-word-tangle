@@ -14,7 +14,7 @@ final class AchievementTests: XCTestCase {
         let names = Content.shared.collectibles.map(\.id)
         func collectible(_ id: String) -> String? { if case .collectible(let c) = pay(id) { return names[c] } else { return nil } }
         XCTAssertEqual(collectible("rosette-royalty"), "teddy"); XCTAssertEqual(collectible("full-wall"), "spool")
-        XCTAssertEqual(collectible("every-message"), "trophy"); XCTAssertEqual(collectible("seven-worlds"), "castle")
+        XCTAssertEqual(collectible("every-message"), "trophy"); XCTAssertEqual(collectible("seven-worlds"), "saturn")
         XCTAssertEqual(collectible("decorator"), "sunny"); XCTAssertEqual(collectible("winter-week"), "snowman")
         XCTAssertEqual(collectible("every-rosette"), "golden"); XCTAssertEqual(collectible("perfect-everything"), "rocket")
         XCTAssertEqual(collectible("year-of-seasons"), "gramo"); XCTAssertEqual(collectible("big-spender"), "gumball")
@@ -69,11 +69,11 @@ final class AchievementTests: XCTestCase {
 
     func testProgressMetrics() {
         var p = Profile()
-        p.prog = [20, 20, 0, 0, 0, 0, 0]
+        p.prog = [50, 50, 0, 0, 0, 0, 0]
         XCTAssertEqual(p.progress(Achievements.find("seven-worlds")!), 2)
         for i in Profile.story(world: 1) { p.messages[i] = 2 }
         XCTAssertEqual(p.progress(Achievements.find("full-wall")!), 4); XCTAssertTrue(p.isReached(Achievements.find("full-wall")!))
-        p.rate[2] = Array(repeating: 4, count: 22); p.rosette[2] = Array(repeating: true, count: 22)
+        p.rate[2] = Array(repeating: 4, count: 50); p.rosette[2] = Array(repeating: true, count: 50)
         XCTAssertEqual(p.progress(Achievements.find("perfect-world")!), 1)
         p.events = ["a2026": 5, "b2026": 5, "c2025": 3]
         XCTAssertEqual(p.progress(Achievements.find("winter-week")!), 2); XCTAssertEqual(p.progress(Achievements.find("year-of-seasons")!), 2)

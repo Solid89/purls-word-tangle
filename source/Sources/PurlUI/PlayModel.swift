@@ -75,7 +75,7 @@ final class PlayModel {
     /// Starts every movement that the last move asks for, and forgets the ones an undo took back.
     @MainActor private func act(from old: Puzzle) {
         let new = puzzle, now = Date(), m = model
-        if !old.state.won, new.state.won, let a = session.award, a.first, session.level < Profile.pathLevels { app.justWon = .init(world: session.world, level: session.level) }
+        if !old.state.won, new.state.won, let a = session.award, a.first, session.world < Profile.released { app.justWon = .init(world: session.world, level: session.level) }
         lands = lands.filter { new.value($0.key.w, $0.key.i) != nil }; pales = pales.filter { new.lock($0.key.w, $0.key.i) }
         words = words.filter { new.ok($0.key) }; dyes = dyes.filter { Choreography.isDyed(new, m.links[$0.key]) }
         guard !still else { return }

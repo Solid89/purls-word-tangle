@@ -16,7 +16,7 @@ enum S {
     static var daily: String { t("hub.daily", "Daily") }
     static var settings: String { t("hub.settings", "Settings") }
     static var back: String { t("nav.back", "Back") }
-    static var comingSoon: String { t("soon", "Coming soon") }
+    static var comingSoon: String { t("soon", "Coming soon!") }
     static var buttons: String { t("buttons", "Buttons") }
     static var worldsBlurb: String { t("hub.worlds.blurb", "Join the yarn, find the word") }
     static var messagesBlurb: String { t("hub.messages.blurb", "Crack the icon key") }
@@ -32,6 +32,7 @@ enum S {
     static var levelDone: String { t("play.done", "Level complete") }
     static var next: String { t("play.next", "Continue") }
     static var toPath: String { t("play.toPath", "Back to levels") }
+    static func levels(_ a: Int, _ b: Int) -> String { t("levels", "Levels") + " \(a)\u{2013}\(b)" }
     static var locked: String { t("locked", "Locked") }
     static func level(_ n: Int) -> String { t("level", "Level") + " \(n)" }
     static func earned(_ n: Int) -> String { "+\(n) " + t("buttons.lower", "buttons") }

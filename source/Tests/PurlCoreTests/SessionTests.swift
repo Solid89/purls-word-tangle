@@ -44,7 +44,7 @@ final class SessionTests: XCTestCase {
     }
 
     func testMoonKeyboardOffersOnlyRocks() {
-        var p = Profile(); p.prog = [10, 10, 10, 10, 10, 10, 0]
+        var p = Profile(); p.prog = [10, 10, 10, 10, 10, 10, 1]
         let s = LevelSession(profile: p, world: 6, level: 0)!
         XCTAssertLessThan(s.keyboardLetters().count, 26)
         let w = LevelSession(profile: Profile(), world: 0, level: 0)!
@@ -60,7 +60,7 @@ final class DailyTests: XCTestCase {
         let sat = (0..<7).first { DayClock.world(forDay: 20000 + $0) == 5 }! + 20000
         let plan = DailyPlan(day: sat, profile: p)
         XCTAssertEqual(plan.ownerWorld, 5); XCTAssertEqual(plan.playedIn, 0); XCTAssertTrue(plan.away)
-        p.prog = [10, 10, 10, 10, 10, 10, 0]
+        p.prog = [10, 10, 10, 10, 10, 10, 1]
         XCTAssertFalse(DailyPlan(day: sat, profile: p).away)
     }
 

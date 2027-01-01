@@ -766,6 +766,923 @@
      "i": 0
     }
    ]
+  },
+  {
+   "title": "Close-knit",
+   "hint": "Members of a family",
+   "words": [
+    "WIFE",
+    "SISTER",
+    "COUSIN",
+    "HUSBAND"
+   ],
+   "bonus": "TWIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Sew what",
+   "hint": "Things in a sewing box",
+   "words": [
+    "HOOKS",
+    "RIBBON",
+    "PATTERN",
+    "NEEDLE"
+   ],
+   "bonus": "PINS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Open and shut",
+   "hint": "Things that close",
+   "words": [
+    "BOOK",
+    "SHOP",
+    "LAPTOP",
+    "CURTAIN",
+    "DRAWER"
+   ],
+   "bonus": "BANK",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Paws for thought",
+   "hint": "Things a cat does",
+   "words": [
+    "CLIMB",
+    "LICK",
+    "SCRATCH",
+    "CHASE",
+    "POUNCE"
+   ],
+   "bonus": "HUNT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Curl up",
+   "hint": "Things in a living room",
+   "words": [
+    "BOOKS",
+    "REMOTE",
+    "PICTURE",
+    "CANDLE"
+   ],
+   "bonus": "PLANT",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Home sweet home",
+   "hint": "Places to live",
+   "words": [
+    "FLAT",
+    "CHALET",
+    "COTTAGE",
+    "STUDIO",
+    "BURROW"
+   ],
+   "bonus": "LODGE",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Purls of wisdom",
+   "hint": "Things you learn as a child",
+   "words": [
+    "DRAW",
+    "SHARE",
+    "NUMBERS",
+    "LISTEN",
+    "SONGS"
+   ],
+   "bonus": "READ",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Wool over your eyes",
+   "hint": "Things that can fool you",
+   "words": [
+    "SHADOW",
+    "ADVERT",
+    "MAKEUP",
+    "MAGIC"
+   ],
+   "bonus": "TRICK",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Handy work",
+   "hint": "Things you make by hand",
+   "words": [
+    "JEWELRY",
+    "CANDLES",
+    "BASKET",
+    "PUPPET",
+    "PIE"
+   ],
+   "bonus": "LACE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "The kettle is on",
+   "hint": "Things at a tea party",
+   "words": [
+    "MILK",
+    "COOKIES",
+    "FRIENDS",
+    "SUGAR",
+    "HATS"
+   ],
+   "bonus": "CREAM",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Rain check",
+   "hint": "Things you cancel or put off",
+   "words": [
+    "LUNCH",
+    "LESSON",
+    "DINNER",
+    "MEETING",
+    "EXAM"
+   ],
+   "bonus": "DATE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Lend a hand",
+   "hint": "Ways to help",
+   "words": [
+    "GIVE",
+    "ADVISE",
+    "RESCUE",
+    "SUPPORT"
+   ],
+   "bonus": "DRIVE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Soft spot",
+   "hint": "Things you cuddle",
+   "words": [
+    "HAMSTER",
+    "GRANDMA",
+    "BUNNY",
+    "PUPPY",
+    "PILLOW"
+   ],
+   "bonus": "LAMB",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Hats off",
+   "hint": "Things you wear on your head",
+   "words": [
+    "HELMET",
+    "VEIL",
+    "BOWLER",
+    "FEDORA",
+    "SCARF",
+    "CAP"
+   ],
+   "bonus": "VISOR",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Material world",
+   "hint": "Things clothes are made of",
+   "words": [
+    "LYCRA",
+    "CANVAS",
+    "CHIFFON",
+    "DENIM",
+    "TWEED"
+   ],
+   "bonus": "SATIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Picture perfect",
+   "hint": "Things on a wall",
+   "words": [
+    "MURAL",
+    "FRAME",
+    "POSTER",
+    "SWITCH"
+   ],
+   "bonus": "SHELF",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Open book",
+   "hint": "Things you read",
+   "words": [
+    "BLOG",
+    "NOVEL",
+    "MANUAL",
+    "DIARY",
+    "SCRIPT"
+   ],
+   "bonus": "POEM",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Rock-a-bye",
+   "hint": "Things in a nursery",
+   "words": [
+    "LULLABY",
+    "BLOCKS",
+    "ROCKER",
+    "POWDER",
+    "MONITOR"
+   ],
+   "bonus": "TOYS",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Easy does it",
+   "hint": "Ways to relax",
+   "words": [
+    "SWIM",
+    "FISHING",
+    "STRETCH",
+    "REST",
+    "SLEEP",
+    "BAKE"
+   ],
+   "bonus": "KNIT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Rise to the occasion",
+   "hint": "Things that rise",
+   "words": [
+    "VOICE",
+    "PHOENIX",
+    "SOUFFLE",
+    "SMOKE",
+    "STEAM"
+   ],
+   "bonus": "HEAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Small talk",
+   "hint": "Things people chat about",
+   "words": [
+    "SPORTS",
+    "HOBBIES",
+    "MOVIES",
+    "WEEKEND"
+   ],
+   "bonus": "WORK",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Carried away",
+   "hint": "Things you carry",
+   "words": [
+    "PURSE",
+    "TUNE",
+    "BUCKET",
+    "WALLET",
+    "WEIGHT"
+   ],
+   "bonus": "CANE",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Follow the thread",
+   "hint": "Things you follow",
+   "words": [
+    "SIGNS",
+    "FASHION",
+    "COMPASS",
+    "TEAM",
+    "LEADER"
+   ],
+   "bonus": "TRAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Line by line",
+   "hint": "Things with lines",
+   "words": [
+    "SKETCH",
+    "FACE",
+    "BARCODE",
+    "PAPER",
+    "PLAY",
+    "PALM"
+   ],
+   "bonus": "ROAD",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Best foot forward",
+   "hint": "Dances",
+   "words": [
+    "WALTZ",
+    "BALLET",
+    "TANGO",
+    "FOXTROT",
+    "DISCO"
+   ],
+   "bonus": "CONGA",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Fluff piece",
+   "hint": "Fluffy things",
+   "words": [
+    "FLEECE",
+    "POODLE",
+    "SHEEP",
+    "KITTEN",
+    "RABBIT"
+   ],
+   "bonus": "RICE",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Tie the knot",
+   "hint": "Things at a wedding",
+   "words": [
+    "FLOWERS",
+    "SPEECH",
+    "MUSIC",
+    "DANCING",
+    "BAND"
+   ],
+   "bonus": "LIMO",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "The whole ball of yarn",
+   "hint": "Things you finish",
+   "words": [
+    "GAME",
+    "SWEATER",
+    "PROJECT",
+    "LETTER",
+    "DINNER",
+    "DRINK"
+   ],
+   "bonus": "RACE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
   }
  ],
  "wood": [
@@ -1488,6 +2405,1042 @@
     1,
     2,
     3
+   ]
+  },
+  {
+   "title": "Branch manager",
+   "hint": "Trees",
+   "words": [
+    "POPLAR",
+    "JUNIPER",
+    "CYPRESS",
+    "CHERRY"
+   ],
+   "bonus": "ASPEN",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    2
+   ]
+  },
+  {
+   "title": "Pier pressure",
+   "hint": "Things in a harbor",
+   "words": [
+    "GULLS",
+    "LOBSTER",
+    "CRATES",
+    "CAPTAIN"
+   ],
+   "bonus": "BOATS",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    1
+   ]
+  },
+  {
+   "title": "Hammer time",
+   "hint": "Things a builder does",
+   "words": [
+    "SAND",
+    "MEASURE",
+    "SCRAPE",
+    "PLASTER",
+    "LIFT"
+   ],
+   "bonus": "NAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    1
+   ]
+  },
+  {
+   "title": "Chip off the old block",
+   "hint": "Things you chop",
+   "words": [
+    "HERBS",
+    "CELERY",
+    "GARLIC",
+    "CARROT",
+    "TOMATO"
+   ],
+   "bonus": "LOGS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    3
+   ]
+  },
+  {
+   "title": "Bear with me",
+   "hint": "Things a bear does",
+   "words": [
+    "SCRATCH",
+    "CHARGE",
+    "FORAGE",
+    "WANDER"
+   ],
+   "bonus": "SNORE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    0
+   ]
+  },
+  {
+   "title": "Home on the range",
+   "hint": "Things in the Wild West",
+   "words": [
+    "SHERIFF",
+    "SADDLE",
+    "SALOON",
+    "OUTLAW",
+    "COWBOY"
+   ],
+   "bonus": "HORSE",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0
+   ]
+  },
+  {
+   "title": "Totally stumped",
+   "hint": "Things that puzzle people",
+   "words": [
+    "POETRY",
+    "MYSTERY",
+    "CLUES",
+    "SCIENCE",
+    "JIGSAW"
+   ],
+   "bonus": "MAGIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0,
+    3
+   ]
+  },
+  {
+   "title": "Up the creek",
+   "hint": "Things that get wet",
+   "words": [
+    "SOCKS",
+    "SWIMMER",
+    "DISHES",
+    "PLANTS"
+   ],
+   "bonus": "DECK",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ],
+   "cogLineWords": [
+    1
+   ]
+  },
+  {
+   "title": "Stack them up",
+   "hint": "Things you stack",
+   "words": [
+    "BRICKS",
+    "CHAIRS",
+    "PLATES",
+    "TOWELS",
+    "STONES"
+   ],
+   "bonus": "TIRES",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    0,
+    3
+   ]
+  },
+  {
+   "title": "Paddle your own canoe",
+   "hint": "Things that need good balance",
+   "words": [
+    "HEELS",
+    "SURFER",
+    "SCOOTER",
+    "SKATER",
+    "GYMNAST"
+   ],
+   "bonus": "YOGA",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    2,
+    3
+   ]
+  },
+  {
+   "title": "Feather your nest",
+   "hint": "Birds",
+   "words": [
+    "OWL",
+    "SWALLOW",
+    "FALCON",
+    "PEACOCK",
+    "TURKEY"
+   ],
+   "bonus": "CROW",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    1,
+    2
+   ]
+  },
+  {
+   "title": "Trail mix",
+   "hint": "Things on a trail",
+   "words": [
+    "BRIDGE",
+    "RUNNER",
+    "TREES",
+    "TRACKS"
+   ],
+   "bonus": "BIKES",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    2
+   ]
+  },
+  {
+   "title": "Catch of the day",
+   "hint": "Fish",
+   "words": [
+    "HADDOCK",
+    "CATFISH",
+    "HALIBUT",
+    "PIRANHA",
+    "HERRING"
+   ],
+   "bonus": "TUNA",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "title": "Campfire tales",
+   "hint": "Things around a campfire",
+   "words": [
+    "SONGS",
+    "SCOUTS",
+    "STORIES",
+    "EMBERS",
+    "FLAMES",
+    "ASHES"
+   ],
+   "bonus": "BEANS",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "title": "Rock the boat",
+   "hint": "Boats and ships",
+   "words": [
+    "CUTTER",
+    "TRAWLER",
+    "STEAMER",
+    "FRIGATE",
+    "DINGHY"
+   ],
+   "bonus": "RAFT",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "title": "Wood you believe it",
+   "hint": "Things in a legend",
+   "words": [
+    "SPELL",
+    "MONSTER",
+    "UNICORN",
+    "WIZARD"
+   ],
+   "bonus": "CURSE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "title": "Busy as a beaver",
+   "hint": "Hard workers",
+   "words": [
+    "FARMER",
+    "PARENT",
+    "CLEANER",
+    "SOLDIER",
+    "BUILDER"
+   ],
+   "bonus": "MULE",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "title": "Cutting edge",
+   "hint": "Sharp things",
+   "words": [
+    "CLAWS",
+    "SCALPEL",
+    "SICKLE",
+    "CORNER",
+    "THORN"
+   ],
+   "bonus": "TACK",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "title": "Low-hanging fruit",
+   "hint": "Things that grow on trees",
+   "words": [
+    "PAPAYA",
+    "PEAR",
+    "APRICOT",
+    "AVOCADO",
+    "ALMOND",
+    "MANGO"
+   ],
+   "bonus": "OLIVE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "cogLineWords": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "title": "Creature of habit",
+   "hint": "Things you do in the morning",
+   "words": [
+    "DRESS",
+    "STRETCH",
+    "COMMUTE",
+    "LEAVE",
+    "WAKE"
+   ],
+   "bonus": "SHAVE",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "title": "Out to pasture",
+   "hint": "Farm animals",
+   "words": [
+    "RABBIT",
+    "ROOSTER",
+    "GOOSE",
+    "DONKEY"
+   ],
+   "bonus": "GOAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    1,
+    2
+   ]
+  },
+  {
+   "title": "Go with the flow",
+   "hint": "Famous rivers",
+   "words": [
+    "HUDSON",
+    "JORDAN",
+    "AMAZON",
+    "ZAMBEZI",
+    "PLATTE"
+   ],
+   "bonus": "NILE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1
+   ]
+  },
+  {
+   "title": "Thick as a plank",
+   "hint": "Things made from planks",
+   "words": [
+    "BOAT",
+    "STAIRS",
+    "STAGE",
+    "PALLET",
+    "FENCE"
+   ],
+   "bonus": "BARN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    1,
+    2
+   ]
+  },
+  {
+   "title": "Squirrel it away",
+   "hint": "Things people collect",
+   "words": [
+    "DOLLS",
+    "FOSSILS",
+    "BOTTLES",
+    "POSTERS",
+    "WATCHES",
+    "MAGNETS"
+   ],
+   "bonus": "CARS",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "title": "Well grounded",
+   "hint": "Things on the floor",
+   "words": [
+    "DUST",
+    "SAWDUST",
+    "LAUNDRY",
+    "MARBLE",
+    "CABLE"
+   ],
+   "bonus": "STRAW",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "title": "Around the bend",
+   "hint": "Curved things",
+   "words": [
+    "SCYTHE",
+    "SLIDE",
+    "SPINE",
+    "RAINBOW",
+    "BANANA"
+   ],
+   "bonus": "HORN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 6
+    }
+   ],
+   "cogLineWords": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "title": "Can't see the forest",
+   "hint": "Things that are hard to see",
+   "words": [
+    "GHOST",
+    "GERMS",
+    "NEEDLE",
+    "WIND",
+    "NINJA"
+   ],
+   "bonus": "ATOMS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    2,
+    3
+   ]
+  },
+  {
+   "title": "The last log",
+   "hint": "Things at the end of the day",
+   "words": [
+    "MOON",
+    "NIGHT",
+    "SUNSET",
+    "SUPPER",
+    "PRAYER",
+    "DARK"
+   ],
+   "bonus": "STORY",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    2,
+    3,
+    4
    ]
   }
  ],
@@ -2646,6 +4599,1645 @@
      "i": 0
     }
    ]
+  },
+  {
+   "title": "Scoop of the day",
+   "hint": "Ice cream flavors",
+   "words": [
+    "VANILLA",
+    "MANGO",
+    "COCONUT",
+    "CHERRY"
+   ],
+   "bonus": "MINT",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Knead a break",
+   "hint": "Things in a bakery",
+   "words": [
+    "BAKER",
+    "STRUDEL",
+    "COUNTER",
+    "MUFFIN"
+   ],
+   "bonus": "FLOUR",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Spread the love",
+   "hint": "Things you spread",
+   "words": [
+    "WINGS",
+    "GOSSIP",
+    "RUMORS",
+    "MUSTARD",
+    "SEEDS"
+   ],
+   "bonus": "PASTE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Stir things up",
+   "hint": "Things you stir",
+   "words": [
+    "BATTER",
+    "CEMENT",
+    "PUNCH",
+    "PUDDING",
+    "SOUP"
+   ],
+   "bonus": "SUGAR",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Tickled pink",
+   "hint": "Pink things",
+   "words": [
+    "TONGUE",
+    "BALLET",
+    "CHEEKS",
+    "SHRIMP"
+   ],
+   "bonus": "BLUSH",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "All the fun of the fair",
+   "hint": "Things at a carnival",
+   "words": [
+    "RIDES",
+    "PRIZES",
+    "TICKETS",
+    "COSTUME",
+    "FLOATS"
+   ],
+   "bonus": "DARTS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Cold front",
+   "hint": "Things on a fridge door",
+   "words": [
+    "MESSAGE",
+    "HANDLE",
+    "NOTE",
+    "INVITE",
+    "RECIPE"
+   ],
+   "bonus": "LIST",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Raise the bar",
+   "hint": "Things that come in a bar",
+   "words": [
+    "SNACK",
+    "GRANOLA",
+    "PROTEIN",
+    "TOFFEE"
+   ],
+   "bonus": "IRON",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Pour it on",
+   "hint": "Things you pour",
+   "words": [
+    "GRAVY",
+    "CUSTARD",
+    "PUNCH",
+    "JUICE",
+    "COFFEE"
+   ],
+   "bonus": "SYRUP",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Mellow yellow",
+   "hint": "Yellow things",
+   "words": [
+    "MUSTARD",
+    "BANANA",
+    "LION",
+    "PENCIL",
+    "CHICK"
+   ],
+   "bonus": "DUCK",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Gingerbread house",
+   "hint": "Parts of a house",
+   "words": [
+    "HALL",
+    "ATTIC",
+    "PANTRY",
+    "NURSERY",
+    "BEDROOM"
+   ],
+   "bonus": "PATIO",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    2
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "That's how it crumbles",
+   "hint": "Messy things",
+   "words": [
+    "KETCHUP",
+    "DIAPER",
+    "PIGEON",
+    "SPILL"
+   ],
+   "bonus": "SAND",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Sugar and spice",
+   "hint": "Herbs and spices",
+   "words": [
+    "NUTMEG",
+    "OREGANO",
+    "SAFFRON",
+    "BASIL",
+    "CHILI"
+   ],
+   "bonus": "CUMIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Rock candy",
+   "hint": "Things in a rock band",
+   "words": [
+    "BASS",
+    "CABLES",
+    "SPEAKER",
+    "MANAGER",
+    "GUITAR",
+    "TATTOO"
+   ],
+   "bonus": "TOUR",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 4
+    },
+    {
+     "w": 5,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    },
+    {
+     "w": 5,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Jelly legs",
+   "hint": "Things that wobble",
+   "words": [
+    "BELLY",
+    "TODDLER",
+    "PLATE",
+    "PENGUIN",
+    "KNEES"
+   ],
+   "bonus": "TIRE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    1
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Treat yourself",
+   "hint": "Things at a spa",
+   "words": [
+    "FACIAL",
+    "MASK",
+    "MASSAGE",
+    "STONES"
+   ],
+   "bonus": "OILS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Smart cookie",
+   "hint": "Clever animals",
+   "words": [
+    "WHALE",
+    "MAGPIE",
+    "PARROT",
+    "OCTOPUS",
+    "FOX"
+   ],
+   "bonus": "CHIMP",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Sweet sixteen",
+   "hint": "Things on a calendar",
+   "words": [
+    "FRIDAY",
+    "APRIL",
+    "EASTER",
+    "OCTOBER",
+    "MONTH"
+   ],
+   "bonus": "DATES",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Full of beans",
+   "hint": "Things that jump",
+   "words": [
+    "PUMA",
+    "WALLABY",
+    "DANCER",
+    "SKIER",
+    "HORSE",
+    "FROG"
+   ],
+   "bonus": "FLEA",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    3
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 3
+    },
+    {
+     "w": 5,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Gift of the gab",
+   "hint": "Things that talk",
+   "words": [
+    "LAWYER",
+    "CLERK",
+    "SINGER",
+    "TOURIST",
+    "ROBOT"
+   ],
+   "bonus": "ACTOR",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 6
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Sink your teeth in",
+   "hint": "Things that bite",
+   "words": [
+    "VAMPIRE",
+    "BADGER",
+    "TURTLE",
+    "FROST"
+   ],
+   "bonus": "MIDGE",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Candy cane lane",
+   "hint": "Striped things",
+   "words": [
+    "PAJAMAS",
+    "ZEBRA",
+    "RACCOON",
+    "AWNING",
+    "FLAG"
+   ],
+   "bonus": "WASP",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "The upper crust",
+   "hint": "Pizza toppings",
+   "words": [
+    "BACON",
+    "SPINACH",
+    "CAPERS",
+    "SAUSAGE",
+    "FETA"
+   ],
+   "bonus": "TUNA",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    2
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Chew on this",
+   "hint": "Things you chew",
+   "words": [
+    "FOOD",
+    "TAFFY",
+    "CARAMEL",
+    "APPLE",
+    "BAGEL",
+    "NAILS"
+   ],
+   "bonus": "MEAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 6
+    },
+    {
+     "w": 4,
+     "i": 2
+    },
+    {
+     "w": 5,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "In good taste",
+   "hint": "Ways things can taste",
+   "words": [
+    "BLAND",
+    "SALTY",
+    "SUGARY",
+    "SHARP",
+    "FRESH"
+   ],
+   "bonus": "TANGY",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Toss-up",
+   "hint": "Things you throw",
+   "words": [
+    "BALL",
+    "LASSO",
+    "JAVELIN",
+    "TANTRUM",
+    "PARTY"
+   ],
+   "bonus": "STONE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Box of delights",
+   "hint": "Things that come in a box",
+   "words": [
+    "JEWELRY",
+    "CRACKER",
+    "MATCHES",
+    "PAINTS",
+    "DONUTS"
+   ],
+   "bonus": "LUNCH",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Save room for dessert",
+   "hint": "Things you save",
+   "words": [
+    "COUPONS",
+    "GOALS",
+    "WHALES",
+    "LIVES",
+    "FILES",
+    "TREES"
+   ],
+   "bonus": "FUEL",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 1
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
   }
  ],
  "clay": [
@@ -3425,6 +7017,1102 @@
     },
     {
      "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Lettuce begin",
+   "hint": "Things in a salad",
+   "words": [
+    "SPROUTS",
+    "OLIVES",
+    "BEANS",
+    "CHEESE"
+   ],
+   "bonus": "CORN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Just add water",
+   "hint": "Things you water",
+   "words": [
+    "CATTLE",
+    "VIOLET",
+    "FLOWERS",
+    "SHRUB"
+   ],
+   "bonus": "HERBS",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "A bug's life",
+   "hint": "Insects and bugs",
+   "words": [
+    "HORNET",
+    "TERMITE",
+    "TICK",
+    "CICADA",
+    "LADYBUG"
+   ],
+   "bonus": "GNAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0
+   ]
+  },
+  {
+   "title": "Spray it again",
+   "hint": "Things that squirt or spray",
+   "words": [
+    "NOZZLE",
+    "PUDDLE",
+    "KETCHUP",
+    "MISTER",
+    "WAVES"
+   ],
+   "bonus": "HOSE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Nip it in the bud",
+   "hint": "Things you trim",
+   "words": [
+    "SAILS",
+    "WHISKER",
+    "STEMS",
+    "BUDGET"
+   ],
+   "bonus": "BUSH",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Park yourself",
+   "hint": "Things in a park",
+   "words": [
+    "DOGS",
+    "FLOWERS",
+    "BIKES",
+    "STATUE",
+    "PATH"
+   ],
+   "bonus": "KITES",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Mind your own beeswax",
+   "hint": "Things in a beehive",
+   "words": [
+    "STING",
+    "EGGS",
+    "CELLS",
+    "FRAMES",
+    "WORKER"
+   ],
+   "bonus": "SWARM",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    1
+   ]
+  },
+  {
+   "title": "Cream of the crop",
+   "hint": "Things a farmer grows",
+   "words": [
+    "SQUASH",
+    "CARROTS",
+    "GRAPES",
+    "BARLEY"
+   ],
+   "bonus": "OATS",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Castles in the sand",
+   "hint": "Things in a sandbox",
+   "words": [
+    "HOLES",
+    "CASTLE",
+    "SPADE",
+    "FRIENDS",
+    "KIDS"
+   ],
+   "bonus": "PAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Out to lunch",
+   "hint": "Things in a sandwich",
+   "words": [
+    "AVOCADO",
+    "SALMON",
+    "PEANUT",
+    "TURKEY",
+    "BEEF"
+   ],
+   "bonus": "TUNA",
+   "given": [
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Leaf me alone",
+   "hint": "Itchy things",
+   "words": [
+    "TICKS",
+    "SCALP",
+    "FLEAS",
+    "ALLERGY",
+    "BEARD"
+   ],
+   "bonus": "LICE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "cogLineWords": [
+    3
+   ]
+  },
+  {
+   "title": "Growing pains",
+   "hint": "Things that hurt",
+   "words": [
+    "CRAMP",
+    "SPRAIN",
+    "BLISTER",
+    "TRUTH"
+   ],
+   "bonus": "BURN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Weather the storm",
+   "hint": "Things a storm brings",
+   "words": [
+    "FLOOD",
+    "DELAYS",
+    "DAMAGE",
+    "THUNDER",
+    "WIND"
+   ],
+   "bonus": "HAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Sing for your supper",
+   "hint": "Things that sing",
+   "words": [
+    "BIRD",
+    "CHOIR",
+    "SOPRANO",
+    "FAN",
+    "ANGEL",
+    "KETTLE"
+   ],
+   "bonus": "TENOR",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 4
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Petal to the metal",
+   "hint": "Garden flowers",
+   "words": [
+    "LUPINE",
+    "BEGONIA",
+    "JASMINE",
+    "FREESIA",
+    "DAISY"
+   ],
+   "bonus": "PEONY",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    1
+   ]
+  },
+  {
+   "title": "Down in the dumps",
+   "hint": "Things you throw away",
+   "words": [
+    "STUBS",
+    "TRASH",
+    "CARTON",
+    "WRAPPER"
+   ],
+   "bonus": "CANS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Bean there",
+   "hint": "Things in a cafe",
+   "words": [
+    "MENU",
+    "COUNTER",
+    "WAITER",
+    "BARISTA",
+    "PASTRY"
+   ],
+   "bonus": "TIPS",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "On the trail",
+   "hint": "Things that leave a trail",
+   "words": [
+    "JET",
+    "GLITTER",
+    "HIKER",
+    "PERFUME",
+    "CRUMBS"
+   ],
+   "bonus": "SLUG",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Turf war",
+   "hint": "Garden pests",
+   "words": [
+    "MOUSE",
+    "LOCUST",
+    "ANTS",
+    "RAT",
+    "RABBIT",
+    "APHID"
+   ],
+   "bonus": "MITES",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    0
+   ]
+  },
+  {
+   "title": "A cut above",
+   "hint": "Things with blades",
+   "words": [
+    "CHOPPER",
+    "BLENDER",
+    "TURBINE",
+    "SKATES",
+    "SAW"
+   ],
+   "bonus": "SWORD",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Tickle your ribs",
+   "hint": "Funny things",
+   "words": [
+    "KITTENS",
+    "MEMES",
+    "COMEDY",
+    "PARODY"
+   ],
+   "bonus": "PRANK",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 4
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Leave no stone unturned",
+   "hint": "Stones and gems",
+   "words": [
+    "QUARTZ",
+    "GRANITE",
+    "JASPER",
+    "AMBER",
+    "EMERALD"
+   ],
+   "bonus": "SLATE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Under the weather",
+   "hint": "Things when you are sick",
+   "words": [
+    "SYRUP",
+    "VIRUS",
+    "TISSUES",
+    "CLINIC",
+    "COLD"
+   ],
+   "bonus": "SOUP",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0
+   ]
+  },
+  {
+   "title": "Dirt cheap",
+   "hint": "Things at a yard sale",
+   "words": [
+    "TOOLS",
+    "CLOTHES",
+    "PUZZLES",
+    "VASE",
+    "GAMES",
+    "BARGAIN"
+   ],
+   "bonus": "RUGS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Which came first",
+   "hint": "Animals that lay eggs",
+   "words": [
+    "EAGLE",
+    "PENGUIN",
+    "ROBIN",
+    "OSTRICH",
+    "FISH"
+   ],
+   "bonus": "FROG",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 6
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "pairs": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Rainbow connection",
+   "hint": "Colors",
+   "words": [
+    "GREEN",
+    "SCARLET",
+    "SILVER",
+    "YELLOW",
+    "BLUE"
+   ],
+   "bonus": "TEAL",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Bury the hatchet",
+   "hint": "Things people argue about",
+   "words": [
+    "RULES",
+    "SCORE",
+    "BEDTIME",
+    "HEATING",
+    "PIZZA"
+   ],
+   "bonus": "NOISE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    2
+   ]
+  },
+  {
+   "title": "People in glass houses",
+   "hint": "Things in a greenhouse",
+   "words": [
+    "BUCKET",
+    "LABELS",
+    "FLOWERS",
+    "GLOVES",
+    "VINES",
+    "SEEDS"
+   ],
+   "bonus": "FERN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 3,
      "i": 3
     }
    ]
@@ -4509,6 +9197,1372 @@
     {
      "w": 4,
      "i": 2
+    }
+   ]
+  },
+  {
+   "title": "It's all downhill",
+   "hint": "Things a skier needs",
+   "words": [
+    "HELMET",
+    "SLOPE",
+    "BALANCE",
+    "WAX"
+   ],
+   "bonus": "SNOW",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ],
+   "ice": [
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ]
+  },
+  {
+   "title": "Polar opposites",
+   "hint": "Animals in cold places",
+   "words": [
+    "NARWHAL",
+    "CARIBOU",
+    "OTTER",
+    "MOOSE"
+   ],
+   "bonus": "SEAL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 6
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Cool customer",
+   "hint": "Things at a supermarket",
+   "words": [
+    "FREEZER",
+    "BAKERY",
+    "CASHIER",
+    "SAMPLES",
+    "MEAT"
+   ],
+   "bonus": "CARTS",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    1
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Frozen in time",
+   "hint": "Things in a museum",
+   "words": [
+    "JEWELS",
+    "POTTERY",
+    "CABINET",
+    "TICKET",
+    "GUIDE"
+   ],
+   "bonus": "COINS",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Ice to meet you",
+   "hint": "Ways to greet someone",
+   "words": [
+    "KISS",
+    "CURTSY",
+    "SALUTE",
+    "HELLO"
+   ],
+   "bonus": "HOLA",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "ice": [
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Danger zone",
+   "hint": "Dangerous things",
+   "words": [
+    "TSUNAMI",
+    "POISON",
+    "RHINO",
+    "FIRE",
+    "CLIFF"
+   ],
+   "bonus": "TRAPS",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "It's a wrap",
+   "hint": "Things you wrap",
+   "words": [
+    "CHINA",
+    "CANDY",
+    "TURBAN",
+    "PRESENT",
+    "FLOWERS"
+   ],
+   "bonus": "SHAWL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    3
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "North star",
+   "hint": "Things that guide you",
+   "words": [
+    "RECIPE",
+    "MENTOR",
+    "USHER",
+    "LEADER"
+   ],
+   "bonus": "PILOT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Absolute zero",
+   "hint": "Things in a science lab",
+   "words": [
+    "ROBOT",
+    "FORMULA",
+    "SAMPLE",
+    "SCALES",
+    "ACID"
+   ],
+   "bonus": "TUBES",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "King of the castle",
+   "hint": "Things in a castle",
+   "words": [
+    "CHAPEL",
+    "STABLES",
+    "FLAGS",
+    "GUARDS",
+    "ARMOR"
+   ],
+   "bonus": "MOAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Slip of the tongue",
+   "hint": "Languages",
+   "words": [
+    "ITALIAN",
+    "RUSSIAN",
+    "GERMAN",
+    "FRENCH",
+    "HEBREW"
+   ],
+   "bonus": "LATIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "ice": [
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 4
+    }
+   ]
+  },
+  {
+   "title": "Quiet as snow",
+   "hint": "Quiet things",
+   "words": [
+    "READER",
+    "WHISPER",
+    "NIGHT",
+    "THOUGHT"
+   ],
+   "bonus": "DAWN",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Peak performance",
+   "hint": "Things in the Olympics",
+   "words": [
+    "MEDAL",
+    "HURDLES",
+    "JUDGES",
+    "FENCING",
+    "BOXING"
+   ],
+   "bonus": "JUDO",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Snowbirds",
+   "hint": "Places to go on vacation",
+   "words": [
+    "MEXICO",
+    "CRUISE",
+    "SAFARI",
+    "PARIS",
+    "ITALY",
+    "HAWAII"
+   ],
+   "bonus": "ROME",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 1
+    },
+    {
+     "w": 5,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Cocoa loco",
+   "hint": "Brown things",
+   "words": [
+    "COFFEE",
+    "PENNY",
+    "NUTMEG",
+    "LEATHER",
+    "SADDLE"
+   ],
+   "bonus": "ACORN",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    3
+   ],
+   "ice": [
+    {
+     "w": 4,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "Glacial pace",
+   "hint": "Things that take years",
+   "words": [
+    "FORTUNE",
+    "EMPIRE",
+    "GLACIER",
+    "SKILL"
+   ],
+   "bonus": "CORAL",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Under the surface",
+   "hint": "Things in an aquarium",
+   "words": [
+    "ROCKS",
+    "LOBSTER",
+    "PLANTS",
+    "SAND",
+    "SQUID"
+   ],
+   "bonus": "TANK",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Left out in the cold",
+   "hint": "Things you leave outside",
+   "words": [
+    "CAMPER",
+    "DOORMAT",
+    "LAUNDRY",
+    "SANDALS",
+    "SWING"
+   ],
+   "bonus": "MOWER",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 6
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ]
+  },
+  {
+   "title": "Cabin fever",
+   "hint": "Things to do indoors",
+   "words": [
+    "BOWLING",
+    "KNIT",
+    "TRIVIA",
+    "CRAFTS",
+    "CARDS",
+    "CHESS"
+   ],
+   "bonus": "READ",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    2
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 5,
+     "i": 1
+    }
+   ]
+  },
+  {
+   "title": "Once upon a time",
+   "hint": "Fairy-tale characters",
+   "words": [
+    "WITCH",
+    "KNIGHT",
+    "HUNTER",
+    "BEAUTY",
+    "BEAST"
+   ],
+   "bonus": "KING",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "ice": [
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "In short",
+   "hint": "Words that mean small",
+   "words": [
+    "SLIGHT",
+    "POCKET",
+    "COMPACT",
+    "NARROW"
+   ],
+   "bonus": "SHORT",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 5
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "In a whirl",
+   "hint": "Things that swirl",
+   "words": [
+    "RIBBON",
+    "TORNADO",
+    "CREAM",
+    "LEAVES",
+    "GALAXY"
+   ],
+   "bonus": "MIST",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Break the silence",
+   "hint": "Sounds animals make",
+   "words": [
+    "QUACK",
+    "CROAK",
+    "SNORT",
+    "GROWL",
+    "GOBBLE"
+   ],
+   "bonus": "BLEAT",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Northern lights",
+   "hint": "Things with lots of lights",
+   "words": [
+    "FERRY",
+    "TREE",
+    "TUNNEL",
+    "PLANE",
+    "CASINO",
+    "DISCO"
+   ],
+   "bonus": "CITY",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 5
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 0
+    },
+    {
+     "w": 5,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "title": "No business like snow business",
+   "hint": "Things at a movie theater",
+   "words": [
+    "SEATS",
+    "TICKETS",
+    "COUPLES",
+    "POPCORN",
+    "CROWD"
+   ],
+   "bonus": "SODA",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 6
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Melting pot",
+   "hint": "Countries",
+   "words": [
+    "POLAND",
+    "NORWAY",
+    "GERMANY",
+    "FRANCE",
+    "AUSTRIA"
+   ],
+   "bonus": "SPAIN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 2
+    },
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 1
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Slippery slope",
+   "hint": "Things on a playground",
+   "words": [
+    "SLIDE",
+    "FRIENDS",
+    "PARENTS",
+    "MONKEY",
+    "BENCH"
+   ],
+   "bonus": "BARS",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 0
+    },
+    {
+     "w": 3,
+     "i": 0
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "ice": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ]
+  },
+  {
+   "title": "Spring thaw",
+   "hint": "Signs that winter is over",
+   "words": [
+    "LAMBS",
+    "GRASS",
+    "GARDENS",
+    "EASTER",
+    "CROCUS",
+    "CHICKS"
+   ],
+   "bonus": "BUDS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "ice": [
+    {
+     "w": 2,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 3
+    },
+    {
+     "w": 5,
+     "i": 1
+    },
+    {
+     "w": 5,
+     "i": 4
     }
    ]
   }
@@ -6022,6 +12076,2001 @@
      "w": 0,
      "i": 0,
      "letters": "NRB"
+    }
+   ]
+  },
+  {
+   "title": "Oil be back",
+   "hint": "Things a mechanic uses",
+   "words": [
+    "SOCKET",
+    "RATCHET",
+    "PAINT",
+    "MANUAL"
+   ],
+   "bonus": "TIRES",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 1,
+     "i": 1
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "HRCN"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "DCYW"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "OIAE"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "UOEA"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "HKSP"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "SPRW"
+    },
+    {
+     "w": 3,
+     "i": 5,
+     "letters": "TCNL"
+    }
+   ]
+  },
+  {
+   "title": "Full steam",
+   "hint": "Things in a factory",
+   "words": [
+    "FURNACE",
+    "CHIMNEY",
+    "STEEL",
+    "BOXES"
+   ],
+   "bonus": "BELT",
+   "given": [
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 1,
+     "i": 6
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "MNPS"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "PCWR"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "YFNM"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "HTBS"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "OEUA"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "PHFW"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "CBRN"
+    }
+   ]
+  },
+  {
+   "title": "Like clockwork",
+   "hint": "Things that happen every day",
+   "words": [
+    "DAWN",
+    "NOON",
+    "COMMUTE",
+    "CHORES",
+    "SLEEP"
+   ],
+   "bonus": "NEWS",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 6
+    }
+   ],
+   "cogLineWords": [
+    2
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "IOAU"
+    },
+    {
+     "w": 3,
+     "i": 5,
+     "letters": "NFSM"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "LTMR"
+    },
+    {
+     "w": 3,
+     "i": 3,
+     "letters": "GRDM"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "RPMW"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "FNCR"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "HNKW"
+    }
+   ]
+  },
+  {
+   "title": "Heavy metal",
+   "hint": "Things made of metal",
+   "words": [
+    "CHAIN",
+    "CRANE",
+    "FAUCET",
+    "STAPLE",
+    "MEDAL"
+   ],
+   "bonus": "RAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 0,
+     "i": 2
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "IUAE"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "RLDN"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "WSLB"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "PKRS"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "BHGF"
+    },
+    {
+     "w": 2,
+     "i": 5,
+     "letters": "DTCS"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "PCRF"
+    }
+   ]
+  },
+  {
+   "title": "Tick all the boxes",
+   "hint": "Things on a to-do list",
+   "words": [
+    "CALL",
+    "VACUUM",
+    "HAIRCUT",
+    "DENTIST"
+   ],
+   "bonus": "EMAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 6
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "OUEA"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "IOUE"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "UEOI"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "PHYD"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "WPNF"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "HGCD"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "DLVT"
+    }
+   ]
+  },
+  {
+   "title": "Shift gears",
+   "hint": "Ways to get around",
+   "words": [
+    "SUBWAY",
+    "SKATES",
+    "CANOE",
+    "CAMEL",
+    "GLIDER"
+   ],
+   "bonus": "TRAM",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 4,
+     "i": 3
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "OIAE"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "HSDT"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "SHLN"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "PLNC"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "CKYF"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "UEOI"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "AUOE"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "WYTD"
+    }
+   ]
+  },
+  {
+   "title": "Oh snap",
+   "hint": "Things that snap",
+   "words": [
+    "CRAB",
+    "CELERY",
+    "FINGERS",
+    "STRING",
+    "TWIGS"
+   ],
+   "bonus": "BEAN",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "cogLineWords": [
+    2
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "EUOI"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "AIEU"
+    },
+    {
+     "w": 2,
+     "i": 6,
+     "letters": "WTFS"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "WGCD"
+    },
+    {
+     "w": 4,
+     "i": 1,
+     "letters": "GMKW"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "HTYN"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "SFYH"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "DLFY"
+    }
+   ]
+  },
+  {
+   "title": "Watch closely",
+   "hint": "Things in a detective story",
+   "words": [
+    "MOTIVE",
+    "WITNESS",
+    "BUTLER",
+    "BADGE"
+   ],
+   "bonus": "MANOR",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 5
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "FSRB"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "EUAI"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "DBKG"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "YDMW"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "FNKY"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "EOAU"
+    },
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "IUEA"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "WDTV"
+    }
+   ]
+  },
+  {
+   "title": "Chain reaction",
+   "hint": "Things that are catching",
+   "words": [
+    "COUGH",
+    "GIGGLES",
+    "MEASLES",
+    "TREND",
+    "FEVER"
+   ],
+   "bonus": "LAUGH",
+   "given": [
+    {
+     "w": 1,
+     "i": 5
+    },
+    {
+     "w": 2,
+     "i": 0
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "KGYN"
+    },
+    {
+     "w": 1,
+     "i": 6,
+     "letters": "KWSM"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "FRDT"
+    },
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "WGTL"
+    },
+    {
+     "w": 4,
+     "i": 2,
+     "letters": "MFVR"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "BCPR"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "UIAE"
+    },
+    {
+     "w": 3,
+     "i": 3,
+     "letters": "GHNF"
+    }
+   ]
+  },
+  {
+   "title": "Bolt from the blue",
+   "hint": "Things that surprise you",
+   "words": [
+    "MIRACLE",
+    "ECLIPSE",
+    "HICCUPS",
+    "TWINS",
+    "GIFT"
+   ],
+   "bonus": "MAGIC",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 6
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "KBCH"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "YSGN"
+    },
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "HMPF"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "TGLW"
+    },
+    {
+     "w": 4,
+     "i": 2,
+     "letters": "WFNC"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "SWLT"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "CRKM"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "WSGN"
+    }
+   ]
+  },
+  {
+   "title": "Wheel of fortune",
+   "hint": "Things in a casino",
+   "words": [
+    "CHIPS",
+    "LIGHTS",
+    "TABLES",
+    "TOKENS",
+    "JOKER"
+   ],
+   "bonus": "POKER",
+   "given": [
+    {
+     "w": 1,
+     "i": 4
+    },
+    {
+     "w": 3,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "CRSL"
+    },
+    {
+     "w": 2,
+     "i": 4,
+     "letters": "IEUA"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "OAIU"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "YDHS"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "PGTN"
+    },
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "UAIO"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "UOIA"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "LBND"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "SRFD"
+    }
+   ]
+  },
+  {
+   "title": "Tighten your belt",
+   "hint": "Things that cost a lot",
+   "words": [
+    "COLLEGE",
+    "TRUFFLE",
+    "PEARLS",
+    "ISLAND"
+   ],
+   "bonus": "RING",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 0,
+     "i": 6
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "TRLF"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "MYRF"
+    },
+    {
+     "w": 2,
+     "i": 5,
+     "letters": "WPSG"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "EIUA"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "WDNP"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "OAEI"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "SBWN"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "LMPT"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "IEAO"
+    }
+   ]
+  },
+  {
+   "title": "Pull the plug",
+   "hint": "Things that make you stop",
+   "words": [
+    "STITCH",
+    "WHISTLE",
+    "SIREN",
+    "BRAKES",
+    "GUARD"
+   ],
+   "bonus": "SIGN",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "TYSW"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "AEIO"
+    },
+    {
+     "w": 1,
+     "i": 6,
+     "letters": "OIEA"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "IEAU"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "YHSB"
+    },
+    {
+     "w": 4,
+     "i": 1,
+     "letters": "OUAE"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "CBGR"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "YKWC"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "NDHB"
+    }
+   ]
+  },
+  {
+   "title": "A screw loose",
+   "hint": "Things in a junk drawer",
+   "words": [
+    "BULB",
+    "BUTTONS",
+    "MENUS",
+    "PENS",
+    "SCREWS",
+    "CHARGER"
+   ],
+   "bonus": "GLUE",
+   "given": [
+    {
+     "w": 1,
+     "i": 6
+    },
+    {
+     "w": 4,
+     "i": 2
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "UAOE"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "OIAU"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "SYPN"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "DGMB"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "YRTF"
+    },
+    {
+     "w": 5,
+     "i": 2,
+     "letters": "UIEA"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "FCMK"
+    },
+    {
+     "w": 5,
+     "i": 1,
+     "letters": "YHSP"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "SLWR"
+    }
+   ]
+  },
+  {
+   "title": "Strike up the band",
+   "hint": "Things in a parade",
+   "words": [
+    "CLOWN",
+    "UNIFORM",
+    "DRUMS",
+    "TRUMPET",
+    "TUBA"
+   ],
+   "bonus": "BAND",
+   "given": [
+    {
+     "w": 1,
+     "i": 0
+    },
+    {
+     "w": 1,
+     "i": 6
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "YTRF"
+    },
+    {
+     "w": 3,
+     "i": 6,
+     "letters": "GTFK"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "EOAU"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "BMNY"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "UOAI"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "SLRY"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "IEOA"
+    },
+    {
+     "w": 4,
+     "i": 2,
+     "letters": "PCBG"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "NBFS"
+    }
+   ]
+  },
+  {
+   "title": "Gauge the mood",
+   "hint": "Feelings",
+   "words": [
+    "SHOCK",
+    "SADNESS",
+    "RELIEF",
+    "GUILT"
+   ],
+   "bonus": "ANGER",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "OEIA"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "BCML"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "OUEI"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "IUOE"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "OAIE"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "PLHT"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "RFCN"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "SDTK"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "DRPW"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "DKBC"
+    }
+   ]
+  },
+  {
+   "title": "Off the clock",
+   "hint": "Things to do on the weekend",
+   "words": [
+    "VISIT",
+    "SWIM",
+    "PICNIC",
+    "BRUNCH",
+    "GARDEN"
+   ],
+   "bonus": "CAMP",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 3
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 5,
+     "letters": "BMCT"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "MRSP"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "MKSF"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "YFCM"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "SNLG"
+    },
+    {
+     "w": 3,
+     "i": 5,
+     "letters": "GKCH"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "EIAU"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "AEOI"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "TDBN"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "MWFR"
+    }
+   ]
+  },
+  {
+   "title": "Fine tuning",
+   "hint": "Things you play",
+   "words": [
+    "VIOLIN",
+    "TENNIS",
+    "TRICKS",
+    "GUITAR",
+    "HARP"
+   ],
+   "bonus": "ROLE",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "CTYM"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "WNHS"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "UEAO"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "KSBL"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "LBYP"
+    },
+    {
+     "w": 2,
+     "i": 4,
+     "letters": "LSKP"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "OAUI"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "EOIA"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "WKDC"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "FTVG"
+    }
+   ]
+  },
+  {
+   "title": "Power trip",
+   "hint": "Things you plug in",
+   "words": [
+    "CHARGER",
+    "SPEAKER",
+    "MIXER",
+    "ROUTER",
+    "BLENDER",
+    "DRYER"
+   ],
+   "bonus": "LAMP",
+   "given": [
+    {
+     "w": 0,
+     "i": 6
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "AEUO"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "EUAO"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "NCFD"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "NRGM"
+    },
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "YKRD"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "PTBR"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "LWMT"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "IUAO"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "CXPW"
+    },
+    {
+     "w": 3,
+     "i": 3,
+     "letters": "YWMT"
+    }
+   ]
+  },
+  {
+   "title": "Rust never sleeps",
+   "hint": "Old-fashioned things",
+   "words": [
+    "THIMBLE",
+    "BUTLER",
+    "SCROLL",
+    "PARASOL",
+    "WAGON"
+   ],
+   "bonus": "SLATE",
+   "given": [
+    {
+     "w": 0,
+     "i": 5
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "EUIO"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "TLYR"
+    },
+    {
+     "w": 0,
+     "i": 6,
+     "letters": "IOUE"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "DSHT"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "YTNW"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "DWSC"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "RFHT"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "FSDP"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "OIEU"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "CNTB"
+    }
+   ]
+  },
+  {
+   "title": "Carry some weight",
+   "hint": "Heavy things",
+   "words": [
+    "FRIDGE",
+    "BOULDER",
+    "TRACTOR",
+    "TANK"
+   ],
+   "bonus": "LEAD",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 0,
+     "i": 4
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 4,
+     "letters": "LTGK"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "GBDH"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "UAEI"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "EOUA"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "UAOI"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "EIAO"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "IUAO"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "DNBG"
+    },
+    {
+     "w": 3,
+     "i": 3,
+     "letters": "FKRM"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "BMDC"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "RLBH"
+    }
+   ]
+  },
+  {
+   "title": "Down to the wire",
+   "hint": "Things with wires",
+   "words": [
+    "PYLON",
+    "LAPTOP",
+    "GUITAR",
+    "HEATER",
+    "BRACES"
+   ],
+   "bonus": "CAGE",
+   "given": [
+    {
+     "w": 0,
+     "i": 0
+    },
+    {
+     "w": 2,
+     "i": 5
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "IAOE"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "YNTH"
+    },
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "IUAE"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "AUOE"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "NSLR"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "FGDN"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "GRCL"
+    },
+    {
+     "w": 4,
+     "i": 5,
+     "letters": "LNSG"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "UEOI"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "RHBD"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "NYTF"
+    }
+   ]
+  },
+  {
+   "title": "Dressed for the job",
+   "hint": "Jobs with a uniform",
+   "words": [
+    "CHEF",
+    "JOCKEY",
+    "SURGEON",
+    "STEWARD",
+    "ADMIRAL"
+   ],
+   "bonus": "JUDGE",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 2,
+     "i": 2
+    }
+   ],
+   "cogLineWords": [
+    3
+   ],
+   "cogs": [
+    {
+     "w": 3,
+     "i": 4,
+     "letters": "OIEA"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "WCMN"
+    },
+    {
+     "w": 3,
+     "i": 6,
+     "letters": "BWDS"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "GCSW"
+    },
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "EIAO"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "FRDG"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "OIEA"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "LSDT"
+    },
+    {
+     "w": 2,
+     "i": 6,
+     "letters": "HNCM"
+    },
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "OIAU"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "KLFR"
+    }
+   ]
+  },
+  {
+   "title": "Full throttle",
+   "hint": "Words that mean fast",
+   "words": [
+    "QUICK",
+    "HURRIED",
+    "NIMBLE",
+    "INSTANT",
+    "SWIFT",
+    "ZIPPY"
+   ],
+   "bonus": "RAPID",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 3,
+     "i": 6
+    }
+   ],
+   "cogs": [
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "DLBN"
+    },
+    {
+     "w": 1,
+     "i": 5,
+     "letters": "AIEU"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "TGWR"
+    },
+    {
+     "w": 3,
+     "i": 2,
+     "letters": "WGYS"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "IOUA"
+    },
+    {
+     "w": 4,
+     "i": 1,
+     "letters": "BWLS"
+    },
+    {
+     "w": 5,
+     "i": 2,
+     "letters": "BRPY"
+    },
+    {
+     "w": 5,
+     "i": 4,
+     "letters": "MSYR"
+    },
+    {
+     "w": 1,
+     "i": 6,
+     "letters": "LDCM"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "HKMQ"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "HMSG"
+    }
+   ]
+  },
+  {
+   "title": "Count me in",
+   "hint": "Things you count",
+   "words": [
+    "PILLS",
+    "POINTS",
+    "MINUTES",
+    "FINGERS",
+    "CHANGE"
+   ],
+   "bonus": "LAPS",
+   "given": [
+    {
+     "w": 0,
+     "i": 1
+    },
+    {
+     "w": 3,
+     "i": 3
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "TNSH"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "DNMK"
+    },
+    {
+     "w": 2,
+     "i": 5,
+     "letters": "OIAE"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "NDLP"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "HWLR"
+    },
+    {
+     "w": 4,
+     "i": 2,
+     "letters": "OAEU"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "BNFK"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "PNCH"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "DLTM"
+    },
+    {
+     "w": 4,
+     "i": 1,
+     "letters": "NTHP"
+    },
+    {
+     "w": 3,
+     "i": 5,
+     "letters": "KRDF"
+    }
+   ]
+  },
+  {
+   "title": "Under construction",
+   "hint": "Things on a building site",
+   "words": [
+    "HELMET",
+    "GRAVEL",
+    "BUILDER",
+    "NOISE",
+    "FENCE"
+   ],
+   "bonus": "BEAMS",
+   "given": [
+    {
+     "w": 0,
+     "i": 4
+    },
+    {
+     "w": 1,
+     "i": 1
+    }
+   ],
+   "cogs": [
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "KLWS"
+    },
+    {
+     "w": 2,
+     "i": 2,
+     "letters": "EAIU"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "KBRN"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "PTMC"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "BFNC"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "LMYW"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "UIAO"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "PKNB"
+    },
+    {
+     "w": 0,
+     "i": 5,
+     "letters": "RHTG"
+    },
+    {
+     "w": 1,
+     "i": 3,
+     "letters": "GVCK"
+    },
+    {
+     "w": 2,
+     "i": 1,
+     "letters": "OEAU"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "NSGB"
+    }
+   ]
+  },
+  {
+   "title": "Engine room",
+   "hint": "Things that give us power",
+   "words": [
+    "WAVES",
+    "PEDALS",
+    "MUSCLE",
+    "FUEL",
+    "TURBINE"
+   ],
+   "bonus": "STEAM",
+   "given": [
+    {
+     "w": 0,
+     "i": 3
+    },
+    {
+     "w": 2,
+     "i": 1
+    }
+   ],
+   "cogLineWords": [
+    0
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "CMLH"
+    },
+    {
+     "w": 0,
+     "i": 4,
+     "letters": "HSMC"
+    },
+    {
+     "w": 0,
+     "i": 1,
+     "letters": "UOEA"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "GKFW"
+    },
+    {
+     "w": 4,
+     "i": 4,
+     "letters": "OIAE"
+    },
+    {
+     "w": 4,
+     "i": 3,
+     "letters": "DPBG"
+    },
+    {
+     "w": 2,
+     "i": 0,
+     "letters": "WMHN"
+    },
+    {
+     "w": 4,
+     "i": 2,
+     "letters": "SNRC"
+    },
+    {
+     "w": 4,
+     "i": 5,
+     "letters": "WPCN"
+    },
+    {
+     "w": 0,
+     "i": 2,
+     "letters": "FYVP"
+    },
+    {
+     "w": 1,
+     "i": 2,
+     "letters": "CDHY"
+    },
+    {
+     "w": 1,
+     "i": 0,
+     "letters": "WPND"
+    }
+   ]
+  },
+  {
+   "title": "End of the line",
+   "hint": "Things that come at the end",
+   "words": [
+    "AMEN",
+    "FINALE",
+    "EXIT",
+    "CREDITS",
+    "PERIOD",
+    "GOODBYE"
+   ],
+   "bonus": "TAIL",
+   "given": [
+    {
+     "w": 0,
+     "i": 2
+    },
+    {
+     "w": 4,
+     "i": 4
+    }
+   ],
+   "cogs": [
+    {
+     "w": 1,
+     "i": 1,
+     "letters": "EUIA"
+    },
+    {
+     "w": 3,
+     "i": 3,
+     "letters": "CDYT"
+    },
+    {
+     "w": 2,
+     "i": 3,
+     "letters": "HTPS"
+    },
+    {
+     "w": 0,
+     "i": 0,
+     "letters": "OUIA"
+    },
+    {
+     "w": 3,
+     "i": 1,
+     "letters": "MRWS"
+    },
+    {
+     "w": 0,
+     "i": 3,
+     "letters": "GWNY"
+    },
+    {
+     "w": 5,
+     "i": 5,
+     "letters": "KNLY"
+    },
+    {
+     "w": 3,
+     "i": 6,
+     "letters": "LPSF"
+    },
+    {
+     "w": 3,
+     "i": 0,
+     "letters": "BCFM"
+    },
+    {
+     "w": 5,
+     "i": 4,
+     "letters": "KDFB"
+    },
+    {
+     "w": 1,
+     "i": 4,
+     "letters": "PSLY"
+    },
+    {
+     "w": 4,
+     "i": 0,
+     "letters": "NTRP"
     }
    ]
   }

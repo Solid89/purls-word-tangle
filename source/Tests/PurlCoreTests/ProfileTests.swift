@@ -12,10 +12,13 @@ final class ProfileTests: XCTestCase {
         var p = Profile()
         XCTAssertTrue(p.isOpen(world: 0)); XCTAssertFalse(p.isOpen(world: 1))
         XCTAssertTrue(p.canPlay(world: 0, level: 0)); XCTAssertFalse(p.canPlay(world: 0, level: 1))
-        p.prog[0] = 10
-        XCTAssertTrue(p.isOpen(world: 1)); XCTAssertFalse(p.isOpen(world: 2))
-        p.prog[2] = 20   // a later world never opens past a closed one
-        XCTAssertFalse(p.isOpen(world: 3))
+        p.prog[0] = 49; XCTAssertFalse(p.isOpen(world: 1)); XCTAssertEqual(p.currentLevel, 49)
+        p.prog[0] = 50
+        XCTAssertTrue(p.isOpen(world: 1)); XCTAssertFalse(p.isOpen(world: 2)); XCTAssertEqual(p.currentLevel, 50)
+        p.prog[3] = 2; XCTAssertTrue(p.isOpen(world: 3)); XCTAssertEqual(p.currentLevel, 50)      // progress of its own keeps a world open
+        p.prog = [50, 50, 50, 50, 50, 50, 0]
+        XCTAssertEqual(p.currentLevel, 300); XCTAssertFalse(p.isOpen(world: 6)); XCTAssertFalse(p.canPlay(world: 6, level: 0))       // still to come
+        XCTAssertEqual(Profile.number(world: 5, level: 49), 300)
     }
 
     func testFirstFinishPaysAndOpensNextLevel() {
@@ -47,13 +50,12 @@ final class ProfileTests: XCTestCase {
         XCTAssertNil(b.collectible)
     }
 
-    func testStarLevelsNeedStars() {
-        var p = Profile(); p.prog[0] = 20
-        XCTAssertFalse(p.canPlay(world: 0, level: 20))
-        for j in 0..<7 { p.rate[0][j] = 3 }       // 21 stars
-        XCTAssertTrue(p.canPlay(world: 0, level: 20)); XCTAssertFalse(p.canPlay(world: 0, level: 21))
-        let a = p.finishLevel(world: 0, level: 20, puzzle: win(c.level(world: 0, index: 20), world: "wool"))
-        XCTAssertEqual(a.buttons, 60); XCTAssertEqual(p.prog[0], 20)       // star levels never move the path
+    func testLastLevelOfAWorldOpensTheNext() {
+        var p = Profile(); p.prog[0] = 49
+        let a = p.finishLevel(world: 0, level: 49, puzzle: win(c.level(world: 0, index: 49), world: "wool"))
+        XCTAssertEqual(a.buttons, 35); XCTAssertTrue(a.finishedWorld); XCTAssertTrue(p.isDressed(world: 0))
+        XCTAssertTrue(p.canPlay(world: 1, level: 0)); XCTAssertFalse(p.canPlay(world: 0, level: 50))
+        XCTAssertEqual(Profile.released * 3, (0..<Profile.released).flatMap { w in Pay.finds.prefix(3).indices.map { Pay.find(world: w, at: $0) } }.reduce(into: Set<Int>()) { $0.insert($1) }.count)
     }
 
     func testDailyStreakSpareAndGifts() {
@@ -99,7 +101,7 @@ final class ProfileTests: XCTestCase {
         p.owned = [1, 1, 500, -3, 2]; p.placed = [3: 1, 4: 2, 5: 99, 70: 1]
         p.rate[0][0] = 9
         let s = p.sanitized()
-        XCTAssertEqual(s.prog[0], 20); XCTAssertEqual(s.prog[1], 0); XCTAssertEqual(s.buttons, 0); XCTAssertEqual(s.hints, 999)
+        XCTAssertEqual(s.prog[0], 50); XCTAssertEqual(s.prog[1], 0); XCTAssertEqual(s.buttons, 0); XCTAssertEqual(s.hints, 999)
         XCTAssertEqual(s.owned, [1, 2]); XCTAssertEqual(s.placed, [3: 1, 4: 2]); XCTAssertEqual(s.rate[0][0], 4)
         XCTAssertGreaterThanOrEqual(s.rate[0][19], 1)   // a level finished earlier keeps its first star
     }

@@ -33,13 +33,13 @@ final class RenderTests: XCTestCase {
         app.update { $0.prog = [12, 3, 0, 0, 0, 0, 0] }
         try render("worlds", NavigationStack { WorldsView() }.environment(app), size: CGSize(width: 393, height: 852))
         try render("path", NavigationStack { LevelPathView(world: 0) }.environment(app), size: CGSize(width: 393, height: 852))
-        for (name, w, lv) in [("puzzle-wool", 0, 3), ("puzzle-clay", 3, 2), ("puzzle-ice", 4, 4), ("puzzle-brass", 5, 4), ("puzzle-moon", 6, 0), ("puzzle-candy", 2, 3)] {
+        for (name, w, lv) in [("puzzle-wool", 0, 3), ("puzzle-clay", 3, 2), ("puzzle-ice", 4, 4), ("puzzle-brass", 5, 4), ("puzzle-moon", 6, 0), ("puzzle-candy", 2, 3), ("puzzle-wood", 1, 20)] {
             let a = AppModel(store: nil)
-            a.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
+            a.update { $0.prog = [50, 50, 50, 50, 50, 50, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
             try render(name, NavigationStack { PuzzleScreen(app: a, world: w, level: lv) }.environment(a), size: CGSize(width: 393, height: 852))
         }
         let l = AppModel(store: nil)
-        l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
+        l.update { $0.prog = [50, 50, 50, 50, 50, 50, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
         try render("tutorial", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l).overlay { WorldsTutorial(world: 0, settled: true) {}.environment(l) }, size: CGSize(width: 393, height: 852))
         try render("fetti", HStack(spacing: 0) { Burst(at: 0.3); Burst(at: 0.7); Burst(at: 1.1) }.background(Theme.teal).environment(l), size: CGSize(width: 1179, height: 852))
         if let wrong = PlayModel(app: l, world: 0, level: 1) {          // two wrong letters after a check: each wears its red x
@@ -92,9 +92,16 @@ final class RenderTests: XCTestCase {
     /// The main level page (the page Play opens) at iPhone, iPad upright and iPad on its side, with a mid-game save.
     func testLevelPageRenders() throws {
         let a = AppModel(store: nil)
-        a.update { p in p.prog[0] = 7; p.rate[0] = (0..<22).map { $0 < 7 ? 3 : 0 }; p.buttons = 120 }
+        a.update { p in p.prog[0] = 7; p.rate[0] = (0..<50).map { $0 < 7 ? 3 : 0 }; p.buttons = 120 }
         let sizes: [(String, CGSize)] = [("iphone", CGSize(width: 393, height: 852)), ("ipad", CGSize(width: 820, height: 1180)), ("ipad-land", CGSize(width: 1180, height: 820))]
         for (n, sz) in sizes { try render("levels-\(n)", LevelMapView(flat: true).environment(a), size: sz) }
+        // the other five worlds, and the end of the path
+        for w in 1...5 {
+            let b = AppModel(store: nil); b.update { p in for i in 0..<w { p.prog[i] = 50 }; p.prog[w] = w == 1 ? 0 : 23 }
+            try render("levels-w\(w)", LevelMapView(flat: true).environment(b), size: CGSize(width: 393, height: 852))
+        }
+        let e = AppModel(store: nil); e.update { $0.prog = [50, 50, 50, 50, 50, 50, 0] }
+        try render("levels-end", LevelMapView(flat: true).environment(e), size: CGSize(width: 393, height: 852))
         // back from a win, halfway: the paw is in, the next lock is open and its circle has turned coral
         let u = AppModel(store: nil); u.update { $0.prog[0] = 3 }; u.justWon = .init(world: 0, level: 2)
         try render("levels-won", LevelMapView(flat: true, step: 0).environment(u), size: CGSize(width: 393, height: 852))

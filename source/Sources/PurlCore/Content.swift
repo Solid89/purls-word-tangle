@@ -101,7 +101,6 @@ public struct Season: Codable, Hashable, Sendable {
 public struct Economy: Codable, Sendable {
     public var shopSteps: [[Int]]
     public var streakGifts: [[Int]]
-    public var starsNeeded: [Int]
     public var finds: [Int]
     public var seasons: [Season]
     public var dailyLadder: [[JSONValue]]

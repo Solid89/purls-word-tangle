@@ -21,14 +21,14 @@ Alfred: make the app's entry point use `AppModel.forLaunch()` instead of `AppMod
 | 1 | A Worlds level mid-solve in Woolly Hollow: two rows part-filled, a yarn rope joining matching letters | Yarn joins matching letters |
 | 2 | A Secret Message cryptogram mid-solve with the icon key showing | Crack the secret messages |
 | 3 | Home with decorations placed and Purl in her basket, Moonlight corner visible | Decorate Purl's home |
-| 4 | World Map: three open patches with stars, four locked padlocks | 7 worlds, all free |
+| 4 | World Map: three open patches with stars, four locked padlocks | 6 worlds, all free |
 | 5 | Daily screen: today's card, 12-day streak, ladder on day 3 | A new puzzle every day |
 | 6 | Store or the buttons balance with the shop shelf | Earn buttons as you play |
 Extra if there is room: the title page (cloud placard, Purl waving), and an iPad landscape level (board left, keys right).
 Take each in portrait on iPhone; take 1, 3, 4 and 5 on iPad. Use light mode (the game has one look).
 
 ## Listing copy: things the build now disagrees with or leaves out (for Kelly to rule; the approved file is untouched)
-1. **"7 handcrafted worlds, 20 levels each"**: each world now has **22 levels** (20 on the path + 2 star-unlock bonus levels, ruled earlier). Either say "22 levels each" or keep "20" and add "plus 2 bonus levels".
+1. **"6 handcrafted worlds, 300 levels"**: since Jan 1, 2027 there are 50 levels in each of six worlds. The seventh (Moonrock Mile) waits behind the "Coming soon!" sign after level 300, so the store text says six.
 2. **Not mentioned yet, now built:** iCloud sync across iPhone and iPad; Game Center achievements and leaderboards; gentle opt-in daily reminders. Suggested extra bullets: "Progress follows you across iPhone and iPad (iCloud)", "Game Center achievements and leaderboards", "Optional, gentle daily reminders".
 3. **"Plays fully offline"** is still true for play; iCloud sync and Game Center only work online and are optional. Keep, or say "Plays offline".
 4. Keywords field is **98 of 100** characters; adding words means dropping some.

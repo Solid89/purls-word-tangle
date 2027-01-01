@@ -7,8 +7,7 @@ final class ContentTests: XCTestCase {
     func testWorldsAndLevelCounts() {
         XCTAssertEqual(c.worlds.map(\.name), ["Woolly Hollow", "Timber Bay", "Sugar Cliffs", "Clay Garden", "Glimmer Glacier", "The Brassworks", "Moonrock Mile"])
         for w in c.worlds {
-            // 20 levels on the path plus the two star levels (the web build's levels 21 and 22)
-            XCTAssertEqual(c.levels[w.id]?.count, 22, w.name)
+            XCTAssertEqual(c.levels[w.id]?.count, Profile.levels(in: w.index), w.name)          // 50 in each of the six worlds, 300 in all
             XCTAssertEqual(c.daily[w.id]?.count, 12, "\(w.name) daily")
         }
     }

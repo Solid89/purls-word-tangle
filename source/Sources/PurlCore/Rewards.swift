@@ -3,11 +3,11 @@ import Foundation
 /// What a finished puzzle pays. Numbers are the web build's, which the spec's achievements and store
 /// prices were priced against; change them here and nowhere else.
 public enum Pay {
-    public static let firstLevel = 35, firstStarLevel = 60, replay = 5, perNewStar = 10
+    public static let firstLevel = 35, replay = 5, perNewStar = 10
     public static let earlyBonusLetter = 10      // per bonus letter typed before it dropped in
     public static let daily = 50
     public static let eventLevel = 40
-    public static let finds = [4, 9, 14, 19]     // path levels where a collectible waits (the first three pay one)
+    public static let finds = [4, 14, 29, 49]    // levels where a collectible waits (the first three pay one)
     /// Streak milestones and the collectible each one gives: (days in a row, collectible index).
     public static let streakGifts: [(days: Int, collectible: Int)] = [(3, 14), (7, 15), (14, 16), (21, 17), (30, 18), (50, 19)]
     /// The collectible waiting at one of a world's finds.
@@ -20,7 +20,7 @@ public struct LevelAward: Equatable, Sendable {
     public var first: Bool            // first time this level was finished: full pay
     public var collectible: Int?
     public var rosette: Bool          // the bonus word was solved first
-    public var finishedWorld: Bool    // this was the world's twentieth level
+    public var finishedWorld: Bool    // this was the world's last level
 }
 
 public struct DailyAward: Equatable, Sendable {
@@ -37,20 +37,20 @@ public struct EventAward: Equatable, Sendable {
 }
 
 public extension Profile {
-    /// Finish a path or star level. Progress and prizes count the moment the puzzle is won.
+    /// Finish a level. Progress and prizes count the moment the puzzle is won.
     @discardableResult
     mutating func finishLevel(world w: Int, level lv: Int, puzzle p: PuzzleState, today: Int = DayClock.dayNumber()) -> LevelAward {
         markAwards(today: today)            // before: awards reached in an older save get no day
-        let first = lv < Profile.pathLevels ? lv >= prog[w] : rate[w][lv] == 0
+        let first = lv >= prog[w]
         let at = Pay.finds.firstIndex(of: lv)
         let c = (at != nil && at! < 3) ? Pay.find(world: w, at: at!) : nil
         let got = (first && c != nil && !owned.contains(c!)) ? c : nil
         let rosetted = p.early > 0
         let shone = p.stars + (rosetted ? 1 : 0)
         let more = max(0, shone - rate[w][lv])
-        let earn = first ? (lv >= Profile.pathLevels ? Pay.firstStarLevel : Pay.firstLevel) + p.early * Pay.earlyBonusLetter
+        let earn = first ? Pay.firstLevel + p.early * Pay.earlyBonusLetter
                          : Pay.replay + more * Pay.perNewStar
-        if lv < Profile.pathLevels { prog[w] = max(prog[w], lv + 1) }
+        prog[w] = max(prog[w], lv + 1)
         rate[w][lv] = max(rate[w][lv], shone)
         if rosetted { if !rosette[w][lv] { noteRosette(today: today) }; rosette[w][lv] = true }
         if let got { owned.append(got) }
@@ -58,7 +58,7 @@ public extension Profile {
         noteGoal(day: today, level: true, early: p.early > 0)
         if first && p.used == 0 { var s = stats; s.unaided += 1; stats = s }
         markAwards(today: today)
-        return LevelAward(buttons: earn, stars: shone, first: first, collectible: got, rosette: rosetted, finishedWorld: first && lv == 19)
+        return LevelAward(buttons: earn, stars: shone, first: first, collectible: got, rosette: rosetted, finishedWorld: first && lv == Profile.levels(in: w) - 1)
     }
 
     /// Finish today's daily puzzle (`day` is the day number). One more day in a row, and gifts on milestones.

@@ -62,9 +62,9 @@ struct PuzzleScreen: View {
 
     var body: some View {
         ZStack {
-            GeometryReader { g in MapKnit(screen: g.size) }.ignoresSafeArea()
+            GeometryReader { g in MapKnit(screen: g.size, world: play?.session.world ?? world) }.ignoresSafeArea()
             if let play {
-                PuzzleBody(play: play, world: world, level: level)
+                PuzzleBody(play: play, world: world, level: level).environment(\.feltWorld, play.session.world)
             } else {
                 // a locked or unknown level never leaves a dead end
                 StitchedCard { VStack(spacing: 12) { Text(S.locked).font(.title2.bold()); Button(S.back) { app.back() }.buttonStyle(.borderedProminent) }.foregroundStyle(Theme.ink) }
@@ -152,7 +152,7 @@ struct PuzzleBody: View {
     /// The big cream felt card the word rows sit on.
     var boardCard: some View {
         ZStack {
-            NineSlice(name: "p-board", cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
+            NineSlice(name: Felt.art("p-board", play.session.world), cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
             boardView.padding(cardPad)
         }
         .frame(maxHeight: .infinity)
@@ -200,7 +200,7 @@ struct PuzzleBody: View {
 
     /// The card's two lines: the world, and the level with its stars (a daily or event level names itself).
     func headerTitles() -> (String, String, Int?) {
-        if level >= 0, world >= 0 { return (Content.shared.worlds[world].name, S.level(level + 1), min(app.profile.rate[world][level], 3)) }
+        if level >= 0, world >= 0 { return (Content.shared.worlds[world].name, S.level(Profile.number(world: world, level: level)), min(app.profile.rate[world][level], 3)) }
         return (level == -1 ? S.daily : S.eventTitle, "", nil)
     }
 
