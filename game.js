@@ -767,6 +767,11 @@ class Component extends DCLogic {
     const k = Object.keys(bad).length; Sound.play(k ? 'no' : 'good');
     this.up({ checks: s.checks - 1, p: { ...s.p, bad, msg: k ? (k > 1 ? k + ' letters are wrong' : '1 letter is wrong') : 'All good so far', fx: { n: (s.p.fx ? s.p.fx.n : 0) + 1, cells: {}, links: {}, at: {}, fly: [], open: {} } } });
   }
+  rub(w, i) { // the red x on a wrong letter was tapped: that letter goes, everywhere it is tied to, and the other marks stay
+    const s = this.g(), m = this.model(s), r = m.root(w, i); if (s.p.won || !s.p.bad[r] || !s.p.val[r] || m.cog[r] || this.shut(m, s.p, w, i) || this.lock(m, s.p, w, i)) return false;
+    const val = { ...s.p.val }, bad = { ...s.p.bad }, drop = (q) => { delete val[q]; delete bad[q]; }, j = m.mate[w * 10 + i]; drop(r); if (j !== undefined && !this.lock(m, s.p, w, j)) drop(m.root(w, j));
+    Sound.play('undo'); this.up({ p: { ...s.p, val, bad, msg: '', cog: null, sel: [w, i], fx: null, hist: [...s.p.hist, { val: s.p.val, fixed: s.p.fixed, sel: s.p.sel, early: s.p.early }] } }); return true;
+  }
   back() {
     const s = this.g(), m = this.model(s); let [w, i] = s.p.sel;
     const stuck = (j) => this.lock(m, s.p, w, j) || this.shut(m, s.p, w, j) || !!m.cog[m.root(w, j)];

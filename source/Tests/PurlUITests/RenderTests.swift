@@ -42,6 +42,10 @@ final class RenderTests: XCTestCase {
         l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
         try render("tutorial", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l).overlay { WorldsTutorial(world: 0, settled: true) {}.environment(l) }, size: CGSize(width: 393, height: 852))
         try render("fetti", HStack(spacing: 0) { Burst(at: 0.3); Burst(at: 0.7); Burst(at: 1.1) }.background(Theme.teal).environment(l), size: CGSize(width: 1179, height: 852))
+        if let wrong = PlayModel(app: l, world: 0, level: 1) {          // two wrong letters after a check: each wears its red x
+            wrong.still = true; wrong.tap(Cell(1, 1)); wrong.type("Z"); wrong.check(); wrong.tap(Cell(1, 1))
+            try render("play-wrong", PuzzleBody(play: wrong, world: 0, level: 1).environment(l).background(Theme.deepTeal), size: CGSize(width: 393, height: 852))
+        }
         try render("goals", LevelMapView(flat: true).environment(l).overlay { GoalsCard(profile: l.profile, settled: true, daily: {}, close: {}).environment(l) }, size: CGSize(width: 393, height: 852))
         try render("tutorial-ice", WorldsTutorial(world: 4, settled: true) {}.environment(l), size: CGSize(width: 393, height: 852))
         try render("tutorial-ipad", WorldsTutorial(world: 0, settled: true) {}.environment(l), size: CGSize(width: 1194, height: 834))

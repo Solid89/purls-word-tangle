@@ -125,7 +125,7 @@
   let squares = []; const at = []; // every square's [row, place], in the order the game lists them
   function build() {
     at.length = 0; let a = '', b = '';
-    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="fc"><img class="fr" alt="" draggable="false"><b></b><span class="cr"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><span class="go"><img src="${im('t-coral')}" alt="" draggable="false"><b></b></span></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"><i class="bad">✕</i></span></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
+    M.ws.forEach((t, r) => [...t].forEach((_, i) => { const h = `<button class="w-t" type="button" data-n="${at.length}"><span class="sp"><span class="wn"><img class="bg" alt="" draggable="false"><span class="fc"><img class="fr" alt="" draggable="false"><b></b><span class="cr"><img src="${im('t-cream')}" alt="" draggable="false"><b></b></span><span class="go"><img src="${im('t-coral')}" alt="" draggable="false"><b></b></span></span><img class="st" src="${im('star')}" alt=""></span><img class="lid" src="${im('wrapped')}" alt="" draggable="false"></span><i class="bad">✕</i></button>`; if (r < M.n) a += h; else b += h; at.push([r, i]); }));
     tiles.innerHTML = a; bonus.innerHTML = b; box.querySelectorAll('.w-t').forEach((e) => { e.parts = Object.fromEntries(['bg', 'wn', 'fc', 'fr', 'cr', 'go', 'lid'].map((k) => [k, e.querySelector('.' + k)])); }); box.querySelectorAll('.w-fly').forEach((e) => e.remove());
     squares = [...box.querySelectorAll('.w-t')]; layout(); place(); arrive();
   }
@@ -192,7 +192,10 @@
   box.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b || !on) return; buzz();
     if (b.classList.contains('t-go')) { if (tut.classList.contains('off')) return; tut.classList.add('off'); return void setTimeout(() => { tut.classList.remove('off'); if (tip) tip.shutTip(); }, 260); }   // the card slides back down first
-    if (b.dataset.n) return V.cells[+b.dataset.n].pick();
+    if (b.dataset.n) { // the red x rubs out its letter; a finger needs more room than the x itself, so the square's whole corner counts
+      const z = b.getBoundingClientRect(), [r, i] = at[+b.dataset.n], x = ev.target.closest('.bad') || (ev.clientX && ev.clientX < z.left + z.width * 0.45 && ev.clientY < z.top + z.height * 0.45);
+      if (x && b.classList.contains('wrong') && game.rub(r, i)) return; return V.cells[+b.dataset.n].pick();
+    }
     if (b.dataset.t) return V[b.dataset.t]();
     if (b.dataset.r) return keys.list[b.dataset.r][b.dataset.i].press();
     if (b.classList.contains('w-star')) return V.guess();

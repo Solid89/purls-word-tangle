@@ -116,6 +116,8 @@ final class PlayModel {
         tap(Cell(w, i))
     }
     @MainActor func erase() { touched = Date(); let old = puzzle; session.back(); act(from: old); app.sfx(.undo); run = 0 }
+    /// The red x on a wrong letter: rubs that letter out.
+    @MainActor func rub(_ c: Cell) { touched = Date(); let old = puzzle; session.rub(c); act(from: old); app.sfx(.undo); run = 0 }
     @MainActor func undo() { touched = Date(); let old = puzzle; session.undo(); act(from: old); app.sfx(.undo); run = 0 }
     @MainActor func hint() {
         var r = LevelSession.Help.notAvailable

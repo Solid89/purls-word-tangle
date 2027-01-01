@@ -301,6 +301,13 @@ struct TileView: View {
     let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var still
 
+    /// The red x on a wrong letter.
+    private var cross: some View {
+        Circle().fill(Color(red: 0.77, green: 0.15, blue: 0.1)).overlay(Circle().stroke(Theme.cream, lineWidth: max(1.5, size * 0.035)))
+            .overlay(Image(systemName: "xmark").font(.system(size: size * 0.2, weight: .heavy)).foregroundStyle(.white))
+            .frame(width: size * 0.42, height: size * 0.42).shadow(color: .black.opacity(0.4), radius: 1.5, y: 1)
+    }
+
     var body: some View {
         let p = play.puzzle, m = play.model
         let r = m.root(cell.w, cell.i)
@@ -338,12 +345,18 @@ struct TileView: View {
                     }
                     if inBonus && !shut { Pic("p-star").frame(width: size * 0.3, height: size * 0.3).feltShadow(size / 120).offset(x: size * 0.36, y: -tileH * 0.4) }
                     if cog != nil && !shut { Image(systemName: "gearshape.fill").font(.system(size: size * 0.24)).foregroundStyle(Theme.gold).offset(x: size * 0.28, y: -size * 0.28) }
-                    if bad { Image(systemName: "xmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(Theme.cream).offset(x: -size * 0.28, y: -size * 0.28) }
+                    if bad && cog != nil { cross.offset(x: -size * 0.32, y: -size * 0.32) }
                 }
                 .frame(width: size, height: size)
                 .posed(play.dancing(cell, now), size)
             }
             .frame(width: size, height: size)
+        }
+        .overlay(alignment: .topLeading) {       // tap the x and its wrong letter is gone; the corner round it counts too, for a finger
+            if bad && cog == nil && !shut {
+                Button { play.rub(cell) } label: { cross.frame(width: size * 0.62, height: size * 0.62).contentShape(Rectangle()) }
+                    .buttonStyle(SquashStyle()).offset(x: -size * 0.2, y: -size * 0.2).accessibilityLabel(S.rubOut)
+            }
         }
         .anchorPreference(key: TileSpots.self, value: .bounds) { [cell: $0] }
         .buttonStyle(SquashStyle(quiet: false))

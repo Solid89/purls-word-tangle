@@ -93,6 +93,16 @@ final class RuleTests: XCTestCase {
         XCTAssertEqual(p.check(), 0); XCTAssertEqual(p.state.message, .allGood)
     }
 
+    func testTheRedXRubsOutOnlyItsOwnLetter() {
+        var p = puzzle(0, 0)
+        let one = p.free(from: 0); p.tap(one); p.put("Z"); let two = p.free(from: 1); p.tap(two); p.put("Q")
+        XCTAssertFalse(p.rub(one))                                                        // nothing is marked before a check
+        XCTAssertEqual(p.check(), 2)
+        XCTAssertTrue(p.rub(one)); XCTAssertNil(p.value(one.w, one.i)); XCTAssertEqual(p.state.sel, one)
+        XCTAssertEqual(p.value(two.w, two.i), "Q"); XCTAssertEqual(p.state.bad.count, 1)
+        XCTAssertFalse(p.rub(one)); XCTAssertTrue(p.undo()); XCTAssertEqual(p.value(one.w, one.i), "Z")
+    }
+
     func testHintCostsAStarThenKeepsOne() {
         var p = puzzle(0, 0)
         XCTAssertEqual(p.state.stars, 3)

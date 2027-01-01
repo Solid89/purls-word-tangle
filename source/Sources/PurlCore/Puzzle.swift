@@ -384,6 +384,18 @@ public struct Puzzle: Sendable {
         return true
     }
 
+    /// The red x on a wrong letter was tapped: that letter goes, everywhere it is tied to. The other marks stay.
+    @discardableResult
+    public mutating func rub(_ c: Cell) -> Bool {
+        let r = m.root(c.w, c.i)
+        guard !state.won, state.bad.contains(r), state.val[r] != nil, m.cog[r] == nil, !shut(c.w, c.i), !lock(c.w, c.i) else { return false }
+        var gone = [r]; if let twin = m.mate[c.w * 10 + c.i], !lock(c.w, twin) { gone.append(m.root(c.w, twin)) }
+        snapshot(trim: false)
+        for q in gone { state.val[q] = nil; state.bad.remove(q) }
+        state.message = nil; state.cogAt = nil; state.sel = c
+        return true
+    }
+
     /// Backspace: clear the selected square, or the one before it.
     public mutating func back() {
         var (w, i) = (state.sel.w, state.sel.i)

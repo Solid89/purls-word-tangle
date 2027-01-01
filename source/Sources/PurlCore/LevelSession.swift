@@ -56,6 +56,7 @@ public struct LevelSession {
     public mutating func stick(_ pair: String, profile: inout Profile) { apply(puzzle.stick(pair), &profile) }
     public mutating func back() { puzzle.back() }
     public mutating func undo() { puzzle.undo() }
+    public mutating func rub(_ c: Cell) { puzzle.rub(c) }
 
     /// Use a hint: needs one in the profile. `.needsMore` means show the out-of-hints popup.
     @discardableResult

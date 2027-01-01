@@ -105,6 +105,7 @@
 "win.rosette" = "Rosette!";
 "win.found" = "You found:";
 "win.world" = "World finished!";
+"play.rubOut" = "Delete this wrong letter";
 "ladder.title" = "Daily bonus";
 "ladder.claim" = "Claim";
 "ladder.day" = "Day";

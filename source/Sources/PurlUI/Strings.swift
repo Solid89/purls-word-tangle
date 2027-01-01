@@ -109,6 +109,7 @@ enum S {
                      t("remind.v4", "Today's puzzle is sitting here, all snug."), t("remind.v5", "Pop in for one quick puzzle?")]
         return lines[item.variant % lines.count]
     }
+    static var rubOut: String { t("play.rubOut", "Delete this wrong letter") }
     static var goalsTitle: String { t("goals.title", "Today's goals") }
     static var goalDaily: String { t("goals.daily", "Solve the daily puzzle to earn 1 hint") }
     static var goalLevels: String { t("goals.levels", "Finish 3 levels") }
