@@ -106,7 +106,7 @@ final class RenderTests: XCTestCase {
         try render("achievements", NavigationStack { AchievementsView() }.environment(a), size: CGSize(width: 393, height: 1500))
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
         try render("event", NavigationStack { EventView() }.environment(a), size: size)
-        try render("guide-worlds", WorldsTutorial { }.environment(a), size: size)
+        try render("guide-worlds", WorldsTutorial(world: 0) { }.environment(a), size: size)
         try render("guide-envelope", SecretIntro { }.environment(a), size: size)
         try render("guide-policies", ScrollView { PoliciesCard().padding() }.background(Theme.teal).environment(a), size: size)
         try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
