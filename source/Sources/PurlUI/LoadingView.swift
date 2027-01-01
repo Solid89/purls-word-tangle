@@ -14,16 +14,15 @@ struct LoadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        IntroStage { u in
-            VStack(spacing: u * 0.025) {
-                Spacer(minLength: 0)
-                Text(S.loading).font(.system(size: max(17, u * 0.055), weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
-                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-                YarnBar(value: progress ?? p).frame(width: u * 0.78, height: max(18, u * 0.075))
-                Text(saying).font(.system(size: max(14, u * 0.045), weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream)
-                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-                    .multilineTextAlignment(.center).lineLimit(2)
-                Spacer(minLength: 0)
+        IntroStage { lay in
+            let sw = lay.sw
+            ZStack {
+                Text(S.loading).font(.system(size: max(17, sw * 0.06), weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1).position(lay.pt(0.5, 0.755))
+                YarnBar(value: progress ?? p).frame(width: sw * 0.84, height: max(20, sw * 0.08)).position(lay.pt(0.5, 0.80))
+                Text(saying).font(.system(size: max(14, sw * 0.048), weight: .semibold, design: .rounded)).foregroundStyle(Theme.cream)
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1).multilineTextAlignment(.center).lineLimit(2)
+                    .frame(width: sw * 0.84).position(lay.pt(0.5, 0.85))
             }
         }
         .accessibilityElement(children: .combine).accessibilityLabel("\(S.loading) \(saying)")

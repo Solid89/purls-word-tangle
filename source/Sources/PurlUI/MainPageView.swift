@@ -5,13 +5,7 @@ import SwiftUI
 struct MainPageView: View {
     let play: () -> Void
     var body: some View {
-        IntroStage { u in
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                PlayPatchButton(u: u, action: play).padding(.top, u * 0.12)
-                Spacer(minLength: 0)
-            }
-        }
+        IntroStage { lay in PlayPatchButton(lay: lay, action: play) }
     }
 }
 #endif
