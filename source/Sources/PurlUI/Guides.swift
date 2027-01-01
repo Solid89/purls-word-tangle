@@ -12,7 +12,7 @@ struct TutorialPage: View {
     let title: String
     let lines: [String]
     let go: String
-    var checked: [Bool] = []            // a finished goal shows a check in place of its number
+    var row: ((Int, CGFloat) -> AnyView)?     // the clipboard draws its own lines
     var dismiss: (() -> Void)?          // set when tapping outside the card may close it
     var settled = false                 // pictures for the tests start with the card already up
     let done: () -> Void
@@ -52,7 +52,7 @@ struct TutorialPage: View {
     private func card(_ k: CGFloat) -> some View {
         FeltCard(title: title, go: go, k: k, action: { close(then: done) }) {
             VStack(alignment: .leading, spacing: 26 * k) {
-                ForEach(0..<lines.count, id: \.self) { i in line(i, k) }
+                ForEach(0..<lines.count, id: \.self) { i in if let row { row(i, k) } else { line(i, k) } }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 40 * k)
         }
@@ -60,8 +60,8 @@ struct TutorialPage: View {
 
     private func line(_ i: Int, _ k: CGFloat) -> some View {
         HStack(spacing: 30 * k) {
-            Pic(i < checked.count && checked[i] ? "n-check" : "p-tu-n\(i + 1)").frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
-            Text(lines[i]).accessibilityValue(i < checked.count && checked[i] ? S.goalDone : "").font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+            Pic("p-tu-n\(i + 1)").frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
+            Text(lines[i]).font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -143,16 +143,73 @@ struct Earnings: View {
     }
 }
 
-/// Today's goals: what the clipboard opens. The same felt card, with the day's three tasks and their prizes.
+/// Today's goals: what the clipboard opens. The same felt card, with the day's three tasks, and a Claim button on each finished one.
+/// After a win it comes up by itself (`before` is the clipboard as it was): then the tick is stamped and the Claim button pops in.
 struct GoalsCard: View {
-    let profile: Profile
+    @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var still
+    var before: DayGoals?
     var settled = false
     let daily: () -> Void
     let close: () -> Void
+    @State private var ticked = false
+
+    private var day: Int { DayClock.dayNumber() }
+    private var waiting: Bool { before != nil && !ticked && !settled }
+
     var body: some View {
-        let day = DayClock.dayNumber(), done = profile.goalsDone(on: day)
-        TutorialPage(title: S.goalsTitle, lines: [S.goalDaily, S.goalLevels, S.goalEarly], go: done[0] ? S.goalsClose : S.goalsGo,
-                     checked: done, dismiss: close, settled: settled, done: done[0] ? close : daily)
+        let play = before == nil && !app.profile.goalsDone(on: day)[0]
+        TutorialPage(title: S.goalsTitle, lines: [S.goalDaily, S.goalLevels, S.goalEarly], go: play ? S.goalsGo : S.goalsClose,
+                     row: { i, k in AnyView(row(i, k)) }, dismiss: close, settled: settled, done: play ? daily : close)
+            .task {
+                guard let before, !settled else { return }
+                let fresh = zip(before.done, app.profile.goals(on: day).done).contains { !$0 && $1 }
+                try? await Task.sleep(nanoseconds: still ? 300_000_000 : 950_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(still ? nil : .spring(response: 0.36, dampingFraction: 0.5)) { ticked = true }
+                app.sfx(fresh ? .good : .tap)
+            }
+    }
+
+    private func row(_ i: Int, _ k: CGFloat) -> some View {
+        let now = app.profile.goals(on: day), g = waiting ? before! : now
+        let done = waiting ? g.done[i] : app.profile.goalsDone(on: day)[i], ready = !waiting && now.ready.contains(i)
+        let prize = i == 1 ? "1 " + S.checkOne : "1 " + S.hintOne, pic = i == 1 ? "p-i-check" : "p-i-bulb"
+        return HStack(spacing: 30 * k) {
+            ZStack {
+                Pic("p-tu-n\(i + 1)").opacity(done ? 0 : 1).scaleEffect(done ? 0.2 : 1)
+                Pic("n-check").opacity(done ? 1 : 0).scaleEffect(done ? 1 : 2.4).rotationEffect(.degrees(done ? 0 : -30))
+            }
+            .frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
+            Text(done ? [S.goalDailyShort, S.goalLevelsShort, S.goalEarlyShort][i] : [S.goalDaily, S.goalLevels, S.goalEarly][i])
+                .font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityValue(done ? S.goalDone : "").contentTransition(.identity)
+            Spacer(minLength: 0)
+            if ready {
+                Button { claim(i) } label: {
+                    Pic("p-cal-claim", stretch: true) { Capsule().fill(Theme.stitch) }.frame(width: 330 * k, height: 128 * k)
+                        .overlay {
+                            HStack(spacing: 16 * k) {
+                                Text(S.achClaim).font(.system(size: 62 * k, weight: .heavy, design: .rounded)); Pic(pic).frame(width: 70 * k, height: 84 * k)
+                            }
+                        }
+                }
+                .buttonStyle(SquashStyle()).feltShadow(0.7).accessibilityLabel(S.achClaim + " " + prize).transition(.scale)
+            } else if done {
+                HStack(spacing: 10 * k) { Text("+1"); Pic(pic).frame(width: 74 * k, height: 88 * k) }
+                    .font(.system(size: 62 * k, weight: .heavy, design: .rounded)).accessibilityElement(children: .ignore).accessibilityLabel(prize).transition(.scale)
+            } else if i == 1 {
+                Text("\(g.levels) / \(DayGoals.levelsNeeded)").font(.system(size: 62 * k, weight: .heavy, design: .rounded)).fixedSize()
+                    .id(g.levels).transition(.scale)
+            }
+        }
+        .accessibilityElement(children: ready ? .contain : .combine)
+    }
+
+    private func claim(_ i: Int) {
+        var paid = false
+        withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.55)) { app.update { paid = $0.claimGoal(i, day: day) } }
+        if paid { app.sfx(.coin) }
     }
 }
 

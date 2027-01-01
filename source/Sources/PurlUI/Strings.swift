@@ -113,7 +113,10 @@ enum S {
     static var rubOut: String { t("play.rubOut", "Delete this wrong letter") }
     static var goalsTitle: String { t("goals.title", "Today's goals") }
     static var goalDaily: String { t("goals.daily", "Solve the daily puzzle to earn 1 hint") }
-    static var goalLevels: String { t("goals.levels", "Finish 3 levels") }
+    static var goalLevels: String { t("goals.levels", "Finish 3 levels to earn 1 check") }
+    static var goalDailyShort: String { t("goals.daily.short", "Solve the daily puzzle") }
+    static var goalLevelsShort: String { t("goals.levels.short", "Finish 3 levels") }
+    static var goalEarlyShort: String { t("goals.early.short", "Solve a bonus word early") }
     static var goalEarly: String { t("goals.early", "Solve a bonus word early to earn 1 hint") }
     static var goalsGo: String { t("goals.go", "Daily Puzzle") }
     static var goalsClose: String { t("goals.close", "Keep playing") }

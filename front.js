@@ -114,7 +114,7 @@
   let before = null, playing = 0;
   const sound = (n, i = 0) => { try { Sound.play(n, i); } catch (e) { /* no sound */ } };
   function celebrate(won, next, glide) {
-    const id = ++playing, at = (ms, f) => setTimeout(() => { if (id === playing && shown === 'map') f(); }, ms), EASE = 'cubic-bezier(.3,1.4,.5,1)';
+    const id = ++playing, steps = [], at = (ms, f) => steps.push([ms, f]), start = () => steps.forEach(([ms, f]) => setTimeout(() => { if (id === playing && shown === 'map') f(); }, ms)), EASE = 'cubic-bezier(.3,1.4,.5,1)';
     let t = 450;
     if (won) {
       const paw = won.querySelector('.pw'), num = won.querySelector('b'); paw.style.opacity = 0;
@@ -123,14 +123,16 @@
       at(t + 600, () => { won.animate([{ scale: 1 }, { scale: '1.12 .86' }, { scale: '.95 1.07' }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); sound('drop'); try { navigator.vibrate && navigator.vibrate(12); } catch (e) { /* no haptics */ } });
       t += 1050;
     }
-    if (!next) return; const lock = next.querySelector('.lk2'), loop = lock.firstChild, num = next.querySelector('b'); num.style.opacity = 0;
+    if (!next) return start; const lock = next.querySelector('.lk2'), loop = lock.firstChild, num = next.querySelector('b'); num.style.opacity = 0;
     at(t - 250, glide);
     at(t + 150, () => { lock.animate([0, -13, 12, -10, 9, -5, 0].map((d) => ({ rotate: d + 'deg' })), { duration: 480 }); sound('tap'); });
     at(t + 650, () => { loop.animate([{ transform: 'none' }, { transform: 'translate(3%,-17%)', offset: 0.45 }, { transform: 'translate(1%,-15%) rotate(24deg)' }], { duration: 340, easing: EASE, fill: 'forwards' }); sound('coin'); next.classList.add('opening'); next.classList.remove('lock'); next.animate([{ scale: 1 }, { scale: 1.16 }, { scale: 0.96 }, { scale: 1 }], { duration: 520, easing: 'ease-out' }); });
     at(t + 1120, () => { lock.animate([{ translate: '0 0', opacity: 1 }, { translate: '6% -16%', offset: 0.25, opacity: 1 }, { translate: '34% 120%', rotate: '38deg', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).onfinish = () => lock.remove(); });
     at(t + 1400, () => { num.style.opacity = ''; num.animate([{ scale: 0 }, { scale: 1.3, offset: 0.6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); next.classList.add('here'); next.classList.remove('opening'); sound('good'); });
+    return start;      // the clipboard may come first
   }
   function buildMap() {
+    if (Object.keys(game.settle(game.g())).length) game.up(game.settle(game.g()));
     const s = game.mark(), w = curWorld(), c = $('mContent'); badge(s);
     const list = []; for (let lv = 0; lv < 20; lv++) list.push(lv);
     for (let lv = 20; lv < 22; lv++) if (game.can(s, w, lv) && !(s.rate[w][lv] > 0)) list.push(lv);
@@ -154,14 +156,20 @@
     c.querySelectorAll('.m-node[aria-disabled]').forEach((b) => { b.onclick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} b.classList.remove('gig'); void b.offsetWidth; b.classList.add('gig'); }; });
     const node = (lv) => c.querySelector(`[data-lv="${lv}"]`), at = wonLv >= 0 ? wonLv : cur;
     ribbon.range(minS * u, maxS * u, rest(at) * u);
-    if (moved) celebrate(node(wonLv), node(newLv), () => ribbon.glide(rest(cur) * u));
+    const start = moved ? celebrate(node(wonLv), node(newLv), () => ribbon.glide(rest(cur) * u)) : null;
     // the secret-message level: a padlock with a countdown, the envelope once it opens
     const notes = s.notes || [], left = game.nextNote(s, w) < 0 ? null : game.noteLeft(s, w);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';
     $('mCount').textContent = left ? String(left) : ''; $('mCount').style.display = left ? 'flex' : 'none';
     $('mLock').setAttribute('aria-label', left ? `Secret message opens in ${left} levels` : 'Secret messages');
     // the daily objectives: a felt check pops into each box as it is done 
-    const now = goals().map((g) => g.done);
+    const was3 = goalsWere, now3 = game.today(s), news = was3 && ['daily', 'lv', 'early'].some((k) => (was3.n === now3.n ? was3[k] : 0) != now3[k]); goalsWere = now3;
+    if (news) sheet(was3.n === now3.n ? was3 : { ...now3, daily: false, lv: 0, early: false }, () => { ticks(); if (start) start(); }); else { ticks(); if (start) start(); }
+  }
+  let goalsWere = null; // the clipboard as it was last seen: after a win that moved a goal it comes up by itself, before the next level opens
+  function ticks() {
+    const now = goals().map((g) => g.done), n = game.ready(game.g()).length, b = $('mGoals'); let e = b.querySelector('.gn');
+    if (!n) { if (e) e.remove(); } else { if (!e) { e = document.createElement('em'); e.className = 'gn'; b.appendChild(e); } e.textContent = n; } b.setAttribute('aria-label', n ? `Goals, ${n} to claim` : 'Goals');
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
@@ -170,20 +178,31 @@
   $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
   const art = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
-  function goals() { const s = game.g(), g = game.today(s); return [{ done: g.daily || s.sday === g.n, t: 'Solve the daily puzzle to earn 1 hint' }, { done: g.lv > 2, t: 'Finish 3 levels' }, { done: g.early, t: 'Solve a bonus word early to earn 1 hint' }]; }
-  const gs = document.createElement('div'); gs.className = 'tut'; gs.setAttribute('role', 'dialog'); gs.setAttribute('aria-modal', 'true'); gs.setAttribute('aria-label', 'Today’s goals'); $('fMap').appendChild(gs);
-  function sheet() {
-    const all = goals(), play = !all[0].done;
-    gs.innerHTML = `<div class="tc"><img class="tk" src="${art('tu-cat')}" alt=""><img class="tt" src="${art('tu-tag')}" alt="Purl"><h2>Today’s goals</h2><ol>${all.map((g, i) => `<li><img src="${g.done ? 'img/m-chk.webp' : art('tu-n' + (i + 1))}" alt="${g.done ? 'Done' : ''}"><span>${g.t}</span></li>`).join('')}</ol><button class="t-go" type="button">${play ? 'Daily Puzzle' : 'Keep playing'}</button></div>`;
-    const shut = (then) => { if (gs.classList.contains('off')) return; gs.classList.add('off'); setTimeout(() => { gs.classList.remove('on', 'off'); if (then) then(); }, 250); };
-    gs.onclick = (e) => { if (e.target === gs) shut(); }; gs.querySelector('.t-go').onclick = () => play ? daily() : shut(); gs.classList.add('on');
+  function goals(g = game.today(game.g())) {
+    const now = g === game.today(game.g()) || g.n === undefined, ready = game.ready(game.g());
+    return [[g.daily || (now && game.g().sday === g.n), 'Solve the daily puzzle', '1 hint', 'i-bulb'], [g.lv > 2, 'Finish 3 levels', '1 check', 'i-check'], [g.early, 'Solve a bonus word early', '1 hint', 'i-bulb']]
+      .map(([done, t, prize, pic], i) => ({ done, t: done ? t : `${t} to earn ${prize.replace(' ', '\u00a0')}`, prize, pic, claim: done && ready.includes(i), far: i === 1 && !done ? `${g.lv} / 3` : '' }));
   }
+  const gs = document.createElement('div'); gs.className = 'tut'; gs.setAttribute('role', 'dialog'); gs.setAttribute('aria-modal', 'true'); gs.setAttribute('aria-label', 'Today’s goals'); $('fMap').appendChild(gs);
+  // `was` is the clipboard before a win: the card comes up showing that, then the tick is stamped and the Claim button pops in. `then` runs once it is put away
+  let after = null;
+  function sheet(was, then) {
+    const play = !was && !goals()[0].done; let seen = goals(was || undefined), timer = 0; after = then || null;
+    const row = (g, i, old) => `<li class="${g.done && old && !old.done ? 'hit' : ''}"><i class="gi"><img src="${art('tu-n' + (i + 1))}" alt=""${g.done && !(old && !old.done) ? ' hidden' : ''}>${g.done ? '<img class="gk" src="img/m-chk.webp" alt="Done">' : ''}</i><span>${g.t}</span>${g.claim ? `<button class="gc${old && !old.claim ? ' in' : ''}" type="button" data-i="${i}" aria-label="Claim ${g.prize}" style="background-image:url(${art('cal-claim')})"><b>Claim</b><img src="${art(g.pic)}" alt=""></button>` : g.done ? `<em class="gd${old && old.claim ? ' in' : ''}">+1<img src="${art(g.pic)}" alt="${g.prize}"></em>` : g.far ? `<em class="gf${old && old.far !== g.far ? ' in' : ''}">${g.far}</em>` : ''}</li>`;
+    gs.innerHTML = `<div class="tc"><img class="tk" src="${art('tu-cat')}" alt=""><img class="tt" src="${art('tu-tag')}" alt="Purl"><h2>Today’s goals</h2><ol>${seen.map((g, i) => row(g, i)).join('')}</ol><button class="t-go" type="button">${play ? 'Daily Puzzle' : 'Keep playing'}</button></div>`;
+    const list = gs.querySelector('ol'), turn = () => { const old = seen; seen = goals(); list.innerHTML = seen.map((g, i) => row(g, i, old[i])).join(''); return seen.some((g, i) => g.done && !old[i].done); };
+    const shut = (next) => { if (gs.classList.contains('off')) return; clearTimeout(timer); gs.classList.add('off'); setTimeout(() => { gs.classList.remove('on', 'off'); const f = after; after = null; if (next) next(); else if (f) f(); else ticks(); }, 250); };
+    gs.onclick = (e) => { if (e.target === gs) return shut(); const c = e.target.closest('.gc'); if (c && game.claimGoal(+c.dataset.i)) { buzz(12); turn(); } };
+    gs.querySelector('.t-go').onclick = () => play ? shut(daily) : shut(); gs.classList.add('on');
+    if (was) timer = setTimeout(() => { const hit = turn(); sound(hit ? 'good' : 'tap'); buzz(hit ? 18 : 8); }, calm ? 300 : 1150);
+  }
+  const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) { /* no haptics */ } };
   // the calendar: two felt cards up from the bottom edge, the days in a row above and the daily bonus below (Kelly's mockup, 781 wide).
   // Pull them down anywhere, or tap the background, to put them away.
   const cs = document.createElement('div'); cs.className = 'cal'; cs.setAttribute('role', 'dialog'); cs.setAttribute('aria-modal', 'true'); cs.setAttribute('aria-label', 'Daily calendar'); $('fMap').appendChild(cs);
   const cat = document.createElement('div'); cat.className = 'cc'; cs.appendChild(cat);
   let say2 = false, dragged = false;
-  const ICON = { button: art('coin'), hint: art('i-bulb'), check: art('i-check') }, back = (n) => `background-image:url(${art(n)})`;
+  const ICON = { get button() { return art('coin'); }, get hint() { return art('i-bulb'); }, get check() { return art('i-check'); } }, back = (n) => `background-image:url(${art(n)})`;
   function cards() {
     const s = game.g(), dn = dayNo(), mon = dn - dayWorld(dn), run = s.sday >= dn - 1 || (s.sday === dn - 2 && s.spare) ? s.streak : 0, aim = GIFTS.find(([d, c]) => d > run && !s.owned.includes(c));
     const kept = (d) => s.saved.includes(d) || (d === dn - 1 && s.sday === dn - 2 && s.spare > 0 && s.streak > 0);
@@ -265,7 +284,7 @@
   let early = false; function ahead() { if (early) return; early = true; ['frame', 'tab', 'tabon', 'card', 'i1', 'i2', 'i3', 'date', 'fill', 'ball', 'track', 'cardx', 'lock', 'spark', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => ['r' + i, 'r' + i + 'x', 'm' + i, 'm' + i + 'x', 'c' + i, ...(i < 9 ? ['d' + i] : [])])].forEach((n) => { const i = new Image(); i.src = art('aw-' + n); early = [].concat(early, i); }); } // its pictures are fetched before it is opened
   function badge(s) { setTimeout(ahead, 900); const n = game.waiting(s).length, b = $('mAwards'); let e = b.querySelector('em'); if (!n) { if (e) e.remove(); } else { if (!e) { e = document.createElement('em'); b.appendChild(e); } e.textContent = n; } b.setAttribute('aria-label', n ? `Awards, ${n} to claim` : 'Awards'); }
   // anything in the old game that still asks for its Daily page gets the level page with the two cards
-  const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { return page(() => { up0({ ...x, screen: 'map' }); show('map'); calendar(); }); } return up0(x); };
+  const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { return page(() => { up0({ ...x, screen: 'map' }); show('map'); if (after) { const f = after; after = () => { f(); calendar(); }; } else calendar(); }); } return up0(x); };
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }

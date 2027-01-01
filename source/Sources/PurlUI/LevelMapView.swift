@@ -69,6 +69,8 @@ struct LevelMapView: View {
     ]
 
     @State private var goalsOpen = false
+    @State private var goalsBefore: DayGoals?            // set when a win brought the clipboard up
+    @State private var waiting: (@MainActor () -> Void)?            // the next level's unlocking, held until the clipboard is put away
     @State var calendarOpen = false          // the calendar's two cards
     @State var awardsOpen = false            // the awards folder
 
@@ -93,7 +95,7 @@ struct LevelMapView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .overlay { if goalsOpen { GoalsCard(profile: app.profile, daily: { goalsOpen = false; app.go(app.dailyRoute) }, close: { goalsOpen = false }) } }
+        .overlay { if goalsOpen { GoalsCard(before: goalsBefore, daily: { goalsOpen = false; app.go(app.dailyRoute) }, close: putAway) } }
         .overlay { if calendarOpen { CalendarCards { calendarOpen = false; app.home() } } }      // always back to this page, wherever the calendar was opened from
         .overlay { if awardsOpen { AwardsFolder { awardsOpen = false; app.home() } } }
         .ignoresSafeArea()      // the reader then spans the whole screen, and its insets say where the safe area is
@@ -183,11 +185,30 @@ struct LevelMapView: View {
                     .onAppear {
                         let won = app.justWon.flatMap { $0.world == world && !reduceMotion ? $0.level : nil }
                         proxy.scrollTo(won ?? cur, anchor: .bottom)
-                        celebrate { proxy.scrollTo(cur, anchor: .bottom) }
+                        if goalsMoved() {
+                            step = 0; waiting = { celebrate { proxy.scrollTo(cur, anchor: .bottom) } }; goalsOpen = true
+                        } else { celebrate { proxy.scrollTo(cur, anchor: .bottom) } }
                     }
             }
             .frame(width: g.screen.width, height: window, alignment: .top).position(x: g.screen.width / 2, y: window / 2)
         }
+    }
+
+    /// Has a win moved one of today's goals since this page was last seen? (Not while the calendar or the awards are open over it.)
+    @MainActor private func goalsMoved() -> Bool {
+        let day = DayClock.dayNumber()
+        guard !calendarOpen, !awardsOpen else { return false }
+        if let g = app.profile.goals, g.day != day { app.update { $0.settleGoals(today: day) } }
+        let now = app.profile.goals(on: day), seen = app.goalsSeen
+        app.goalsSeen = now
+        guard let seen, !seen.sameWork(as: now), now.levels > 0 || now.done.contains(true) else { return false }
+        goalsBefore = seen.day == day ? seen : DayGoals(day: day)
+        return true
+    }
+
+    @MainActor private func putAway() {
+        goalsOpen = false; goalsBefore = nil
+        let next = waiting; waiting = nil; next?()
     }
 
     /// Back from a win: the finished level gets its paw, then the next lock shakes, opens and falls away, and its circle turns coral.
@@ -298,7 +319,8 @@ struct LevelMapView: View {
                 }
                 .buttonStyle(SquashStyle()).accessibilityLabel(it.0).position(x: g.x0 + xs[i] * g.k, y: g.y0 + 1316 * g.k)
             }
-            Button { goalsOpen = true } label: { ObjectivesLabel(done: Objectives.done(app.profile), size: 96 * g.k).frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle()) }
+            Button { goalsOpen = true } label: { ObjectivesLabel(done: goalsBefore?.done ?? Objectives.done(app.profile), size: 96 * g.k).frame(width: 100 * g.k, height: 100 * g.k).contentShape(Rectangle())
+                .overlay(alignment: .topTrailing) { if goalsBefore == nil { ClaimBadge(count: app.profile.goals(on: DayClock.dayNumber()).ready.count) } } }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.objectives).position(x: g.x0 + xs[3] * g.k, y: g.y0 + 1316 * g.k)
         }
     }

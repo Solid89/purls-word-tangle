@@ -46,7 +46,9 @@ final class RenderTests: XCTestCase {
             wrong.still = true; wrong.tap(Cell(1, 1)); wrong.type("Z"); wrong.check(); wrong.tap(Cell(1, 1))
             try render("play-wrong", PuzzleBody(play: wrong, world: 0, level: 1).environment(l).background(Theme.deepTeal), size: CGSize(width: 393, height: 852))
         }
-        try render("goals", LevelMapView(flat: true).environment(l).overlay { GoalsCard(profile: l.profile, settled: true, daily: {}, close: {}).environment(l) }, size: CGSize(width: 393, height: 852))
+        try render("goals", LevelMapView(flat: true).environment(l).overlay { GoalsCard(settled: true, daily: {}, close: {}).environment(l) }, size: CGSize(width: 393, height: 852))
+        let t = DayClock.dayNumber(); l.update { $0.goals = DayGoals(day: t, daily: true, levels: 2, early: true, paid: [0]) }      // one claimed, one to claim, one on its way
+        try render("goals-claim", LevelMapView(flat: true).environment(l).overlay { GoalsCard(settled: true, daily: {}, close: {}).environment(l) }, size: CGSize(width: 393, height: 852))
         try render("tutorial-ice", WorldsTutorial(world: 4, settled: true) {}.environment(l), size: CGSize(width: 393, height: 852))
         try render("tutorial-ipad", WorldsTutorial(world: 0, settled: true) {}.environment(l), size: CGSize(width: 1194, height: 834))
         try render("puzzle-first", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 393, height: 852))

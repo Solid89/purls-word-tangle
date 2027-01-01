@@ -546,7 +546,7 @@ class Component extends DCLogic {
     s.lv = int(d.lv, 0, 21, 0); if (!s.open[s.w]) { s.w = s.open.lastIndexOf(true); s.lv = s.prog[s.w]; } if (!this.can(s, s.w, s.lv)) s.lv = Math.min(s.prog[s.w], 19);
     s.spare = int(d.spare, 0, 1, 1); s.saved = arr(d.saved).filter((x) => Number.isInteger(x)).slice(-21); s.wk = [...new Set(arr(d.wk).filter((x) => Number.isInteger(x)))].slice(-200);
     if (d.ev && typeof d.ev === 'object') Object.entries(d.ev).forEach(([k, x]) => { if (/^[a-f]\d{4}$/.test(k) && int(x, 0, 5, -1) >= 0) s.ev[k] = x; });
-    s.coins = int(d.coins, 0, 1e9, 0); s.hints = int(d.hints, 0, 999, 5); if (!d.kit) s.hints = Math.max(5, s.hints); s.kit = 1; const gl = d.goals; s.goals = gl && Number.isInteger(gl.n) ? { n: gl.n, daily: gl.daily === true, lv: int(gl.lv, 0, 3, 0), early: gl.early === true } : null; s.checks = int(d.checks, 0, 999, 3); s.owned = [...new Set(arr(d.owned).filter((c) => int(c, 0, COL.length - 1, -1) >= 0))];
+    s.coins = int(d.coins, 0, 1e9, 0); s.hints = int(d.hints, 0, 999, 5); if (!d.kit) s.hints = Math.max(5, s.hints); s.kit = 1; const gl = d.goals; s.goals = gl && Number.isInteger(gl.n) ? { n: gl.n, daily: gl.daily === true, lv: int(gl.lv, 0, 3, 0), early: gl.early === true } : null; if (s.goals) s.goals.paid = Array.isArray(gl.paid) ? [0, 1, 2].filter((i) => gl.paid.includes(i)) : this.met(s.goals); /* before the Claim button, a goal paid at once */ s.checks = int(d.checks, 0, 999, 3); s.owned = [...new Set(arr(d.owned).filter((c) => int(c, 0, COL.length - 1, -1) >= 0))];
     Object.entries(d.placed || {}).forEach(([k, c]) => { if (+k >= 0 && +k < 48 && (+k < 42 || +k > 43 || s.owned.includes(MOONLIGHT)) && s.owned.includes(c) && !Object.values(s.placed).includes(c)) s.placed[k] = c; });
     s.day = int(d.day, 1, 7, 1); s.claimed = d.claimed === true; s.dayOn = txt(d.dayOn); s.on = txt(d.on); s.seen = arr(d.seen).filter((x) => Number.isInteger(x));
     const h = d.held; if (h && int(h.w, 0, 6, -1) >= 0 && int(h.lv, 0, 21, -1) >= 0 && h.p && typeof h.p.val === 'object' && h.p.val && typeof h.p.fixed === 'object' && h.p.fixed) s.held = h;
@@ -775,12 +775,19 @@ class Component extends DCLogic {
     const s = this.g(); if (!s.p || s.p.won || s.screen !== 'play' || (title && this.model(s).L.t !== title)) return;
     Sound.play('win'); this.up(this.goal(s, this.award(s, { ...s.p, won: true, skipped: !!skipped, fx: null }))); this.burst(s.w, LAY === 'pad' ? VW / 2 - 207 : VW / 2, VH * 0.39, 30);
   }
-  today(s) { const n = dayNo(); return s.goals && s.goals.n === n ? s.goals : { n, daily: false, lv: 0, early: false }; }
-  goal(s, x) { // the clipboard's three goals for today, each paid the moment it is done: the daily puzzle (a hint), three levels (a check), a bonus word solved early (a hint)
-    const g = { ...this.today(s) }; let hints = s.hints, checks = s.checks;
-    if (s.dp && !s.dp.t && !g.daily) { g.daily = true; hints++; }
-    if (!s.dp && g.lv < 3 && ++g.lv === 3) checks++;
-    if (s.p.early && !g.early) { g.early = true; hints++; }
+  today(s) { const n = dayNo(); return s.goals && s.goals.n === n ? s.goals : { n, daily: false, lv: 0, early: false, paid: [] }; }
+  met(g) { return [g.daily, g.lv > 2, g.early].flatMap((x, i) => (x ? [i] : [])); }
+  ready(s) { const g = this.today(s); return this.met(g).filter((i) => !g.paid.includes(i)); } // finished today and waiting for the Claim button
+  settle(s) { // a new day: a prize that nobody claimed is added by itself, then the clipboard is clean
+    const g = s.goals; if (!g || g.n === dayNo()) return {}; const owed = this.met(g).filter((i) => !g.paid.includes(i));
+    return { goals: null, hints: s.hints + owed.filter((i) => i !== 1).length, checks: s.checks + owed.filter((i) => i === 1).length };
+  }
+  claimGoal(i) { const s = this.g(); if (!this.ready(s).includes(i)) return false; const g = this.today(s); Sound.play('coin'); this.up({ goals: { ...g, paid: [...g.paid, i] }, ...(i === 1 ? { checks: s.checks + 1 } : { hints: s.hints + 1 }) }); return true; }
+  goal(s, x) { // the clipboard's three goals for today, claimed on the clipboard once it is done: the daily puzzle (a hint), three levels (a check), a bonus word solved early (a hint)
+    s = { ...s, ...this.settle(s) }; const g = { ...this.today(s) }, { hints, checks } = s;
+    if (s.dp && !s.dp.t && !g.daily) g.daily = true;
+    if (!s.dp && g.lv < 3) g.lv++;
+    if (s.p.early) g.early = true;
     const a = { ...(s.aw || this.marked(s)) }, early = s.p.early > 0, mo = new Date().getMonth(), once = s.dp || s.rate[s.w][s.lv] < 4; // a level's rosette counts once
     if (s.dp && !s.dp.t) a.dailies++; if (!s.dp && this.first(s) && !s.p.used) a.unaided++; if (early && once && mo > 1 && mo < 5) a.spring++; if (early && s.dp && s.dp.t === 's') a.event++;
     return { ...x, goals: g, hints, checks, aw: a };
