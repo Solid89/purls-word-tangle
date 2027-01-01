@@ -58,6 +58,7 @@ final class PlayModel {
     private(set) var busy = false                    // true while anything moves: the screen redraws every frame only then
     private(set) var bead: (rope: Int, at: Date, up: Bool)?
     @ObservationIgnored var still = false            // Reduce Motion
+    @MainActor static var pictures = false           // the tests' screenshots: no movement
     @ObservationIgnored private var until = Date.distantPast
 
     @MainActor private func keepMoving(for seconds: Double) {
@@ -69,7 +70,7 @@ final class PlayModel {
         }
     }
     /// The level opens: the squares drop in one after another, then the ropes run out between them.
-    @MainActor func arrive(still: Bool) { self.still = still; guard !still, arrivedAt == nil else { return }; arrivedAt = Date(); keepMoving(for: 1.3) }
+    @MainActor func arrive(still: Bool) { self.still = still || Self.pictures; guard !self.still, arrivedAt == nil else { return }; arrivedAt = Date(); keepMoving(for: 1.3) }
 
     /// Starts every movement that the last move asks for, and forgets the ones an undo took back.
     @MainActor private func act(from old: Puzzle) {

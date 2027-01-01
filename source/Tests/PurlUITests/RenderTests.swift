@@ -28,6 +28,7 @@ final class RenderTests: XCTestCase {
     }
 
     func testWorldsPathAndPuzzleRender() throws {
+        PlayModel.pictures = true                                     // the pictures show the board at rest
         let app = AppModel(store: nil)
         app.update { $0.prog = [12, 3, 0, 0, 0, 0, 0] }
         try render("worlds", NavigationStack { WorldsView() }.environment(app), size: CGSize(width: 393, height: 852))
@@ -52,10 +53,15 @@ final class RenderTests: XCTestCase {
             try render("play-dyed", PuzzleBody(play: play, world: 0, level: 1).environment(l).background(Theme.deepTeal), size: CGSize(width: 393, height: 852))
         }
         // the daily, finished: the felt card with Purl waving
-        let d = AppModel(store: nil), today = PlayModel(app: d, daily: DailyPlan(day: DayClock.dayNumber(), profile: d.profile))
+        let d = AppModel(store: nil); d.update { $0.markSeen(Seen.worldsTutorial) }
+        let today = PlayModel(app: d, daily: DailyPlan(day: DayClock.dayNumber(), profile: d.profile))
         if let today {
             today.still = true
-            for w in 0...today.model.n { for i in 0..<today.model.rows[w].count where today.puzzle.value(w, i) == nil { today.tap(Cell(w, i)); today.type(today.model.letter(Cell(w, i))) } }
+            for _ in 0..<8 {                                          // frozen squares open as their neighbours are filled, so go round again
+                for w in 0...today.model.n { for i in 0..<today.model.rows[w].count where !today.session.isWon && today.puzzle.value(w, i) == nil {
+                    today.tap(Cell(w, i)); if today.puzzle.state.sel == Cell(w, i) { today.type(today.model.letter(Cell(w, i))) }
+                } }
+            }
             XCTAssertNotNil(today.session.dailyAward)
             for (name, size) in [("win-daily", CGSize(width: 393, height: 852)), ("win-daily-ipad", CGSize(width: 834, height: 1194))] {
                 try render(name, PuzzleBody(play: today, world: 0, level: -1).environment(d).background(Theme.deepTeal).overlay { WinCard(play: today, world: 0, level: -1, settled: true).environment(d) }, size: size)
