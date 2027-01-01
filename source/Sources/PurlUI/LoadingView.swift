@@ -45,12 +45,12 @@ struct TrayBar: View {
         GeometryReader { geo in
             let u = geo.size.width / 655
             let v = min(1, max(0, value))
-            let fillW = (40 + 506 * v) * u
+            let fillW = (46 + 500 * v) * u
             ZStack(alignment: .topLeading) {
                 Pic("h-tray", stretch: true).frame(width: 655 * u, height: 84 * u)
                 ropeFill(u: u).frame(width: 553 * u, height: 41 * u, alignment: .leading).clipped()
                     .mask(alignment: .leading) { Capsule().frame(width: fillW, height: 41 * u) }
-                    .offset(x: 22 * u, y: 18 * u)
+                    .offset(x: 13 * u, y: 18 * u)
                     .shadow(color: .black.opacity(0.35), radius: u * 2, y: u)
                 Pic("h-yarn", stretch: true).frame(width: 181 * u, height: 124 * u)
                     .shadow(color: .black.opacity(0.5), radius: u * 6, y: u * 4)
