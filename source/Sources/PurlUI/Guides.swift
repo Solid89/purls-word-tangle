@@ -305,20 +305,40 @@ struct HangItUp: View {
     }
 }
 
-/// Little buttons that fly outward once.
+/// The celebration: Kelly's felt yarn balls, flowers and buttons burst up from the middle, turn over and fall off the screen.
 struct Burst: View {
-    @State private var go = false
+    var count = 30
+    var at: Double?                       // pictures for the tests stop it here
+    @State private var began = Date()
+    @State private var over = false
+    private static let felt = ["red", "button", "gold", "flower", "teal", "plum", "button", "violet"]
+
     var body: some View {
-        ZStack {
-            ForEach(0..<14, id: \.self) { i in
-                let a = Double(i) / 14 * 2 * Double.pi
-                Circle().fill(i % 2 == 0 ? Theme.stitch : Theme.gold).frame(width: 18, height: 18)
-                    .overlay(Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(Theme.cream))
-                    .offset(x: go ? CGFloat(cos(a)) * 150 : 0, y: go ? CGFloat(sin(a)) * 150 - 40 : -40).opacity(go ? 0 : 1)
+        GeometryReader { geo in
+            TimelineView(.animation(minimumInterval: nil, paused: over || at != nil)) { tl in
+                let t = at ?? tl.date.timeIntervalSince(began), k = min(geo.size.width, 560) / 390
+                ZStack {
+                    if !over { ForEach(0..<count, id: \.self) { i in piece(i, t, k).position(x: geo.size.width / 2, y: geo.size.height * 0.39) } }
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
             }
         }
-        .allowsHitTesting(false).onAppear { withAnimation(.easeOut(duration: 1.1)) { go = true } }
-        .accessibilityHidden(true)
+        .ignoresSafeArea()
+        .allowsHitTesting(false).accessibilityHidden(true)
+        .onAppear { began = Date() }
+        .task { try? await Task.sleep(nanoseconds: 2_400_000_000); over = true }
+    }
+
+    private func piece(_ i: Int, _ t: Double, _ k: CGFloat) -> some View {
+        let name = Self.felt[i % 8], size: CGFloat = (name == "button" ? 20 : 26) + CGFloat(i * 7 % 5) * 4
+        let angle = -Double.pi / 2 + (Double(i * 61 % 100) / 100 - 0.5) * 2.7, push = 150 + Double(i * 37 % 100) * 1.9
+        let x = cos(angle) * push, y = sin(angle) * push, turn = (i % 2 == 0 ? -1.0 : 1.0) * Double(200 + i * 53 % 300)
+        let u = min(1, max(0, (t - Double(i % 6) * 0.022) / (1.5 + Double(i * 29 % 7) * 0.09)))
+        let up = min(1, u / 0.4), rise = 1 - pow(1 - up, 3), down = max(0, (u - 0.4) / 0.6), fall = down * down
+        let scale = 0.2 + 0.8 * rise, dx = x * (0.75 * rise + 0.5 * down), dy = y * rise + 640 * fall
+        return Pic("p-ft-" + name).frame(width: size * k, height: size * k)
+            .scaleEffect(CGFloat(scale)).rotationEffect(.degrees(turn * 0.5 * (rise + down))).offset(x: CGFloat(dx) * k, y: CGFloat(dy) * k)
+            .opacity(u <= 0 || u >= 1 ? 0 : min(1, (1 - u) / 0.18))
     }
 }
 

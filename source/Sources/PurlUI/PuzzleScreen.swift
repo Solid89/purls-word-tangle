@@ -461,7 +461,6 @@ struct WinCard: View {
         let a = play.session.award, daily = play.session.dailyAward, event = play.session.eventAward
         let stars = a?.stars ?? play.session.puzzle.state.stars
         ZStack {
-            if a?.rosette == true && !still && !settled { Burst().offset(y: -120) }                       // buttons burst out for a rosette
             FinishedCard(title: play.model.level.hint, go: a != nil && level < Profile.pathLevels - 1 ? S.next : (daily != nil ? S.goalDone : S.toPath), settled: settled,
                          action: { if a != nil { app.home() } else { app.back() } }) { k in
                 if a != nil {
@@ -473,6 +472,7 @@ struct WinCard: View {
                 if a?.rosette == true { Label(S.rosetteWon, systemImage: "rosette").font(.system(size: 60 * k, weight: .heavy, design: .rounded)).padding(.top, 16 * k) }
                 Earnings(buttons: a?.buttons ?? daily?.buttons ?? event?.buttons ?? 0, note: note(a, daily, event), k: k)
             }
+            if !still && !settled { Burst() }                              // every win: felt yarn balls, flowers and buttons fly
         }
         .task {
             if still { shown = 3; return }

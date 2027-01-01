@@ -818,10 +818,10 @@ class Component extends DCLogic {
     const at = (n) => `translate(${dx * n}px, ${dy * n * VH / VW}px)`, a = sc.animate([{ transform: at(VW) }, { transform: 'none' }], o); old.animate([{ transform: 'none' }, { transform: at(-VW) }], o);
     setTimeout(() => { a.cancel(); old.remove(); f.style.pointerEvents = 'none'; this.moving = false; }, 550);
   }
-  burst(w, x, y, n) { // a handful of that world, thrown in the air
-    const f = this.sheet(); if (!f) return;
+  burst(w, x, y, n) { // felt yarn balls, flowers and buttons, thrown in the air
+    const f = this.sheet(), FELT = ['red', 'button', 'gold', 'flower', 'teal', 'plum', 'button', 'violet'], pic = (c) => (window.FELT_ART && window.FELT_ART['ft-' + c]) || `img/p-ft-${c}.webp`; if (!f) return;
     for (let i = 0; i < n; i++) {
-      const z = 15 + ((i * 7) % 5) * 5, a = -Math.PI / 2 + (((i * 61) % 100) / 100 - 0.5) * 2.7, v = 150 + ((i * 37) % 100) * 1.9, X = Math.cos(a) * v, Y = Math.sin(a) * v, t = i % 3 ? A['z-' + W[w].k] : A['i-button'], turn = (i % 2 ? 1 : -1) * (200 + ((i * 53) % 300)), e = this.bit(f, `left:${x - z / 2}px;top:${y - z / 2}px;width:${z}px;height:${z}px`, t);
+      const c = FELT[i % 8], z = (c === 'button' ? 20 : 26) + ((i * 7) % 5) * 4, a = -Math.PI / 2 + (((i * 61) % 100) / 100 - 0.5) * 2.7, v = 150 + ((i * 37) % 100) * 1.9, X = Math.cos(a) * v, Y = Math.sin(a) * v, t = pic(c), turn = (i % 2 ? 1 : -1) * (200 + ((i * 53) % 300)), e = this.bit(f, `left:${x - z / 2}px;top:${y - z / 2}px;width:${z}px;height:${z}px`, t);
       e.animate([{ transform: 'scale(.2)', opacity: 0, easing: 'cubic-bezier(.1,.7,.5,1)' }, { opacity: 1, offset: 0.06 }, { transform: `translate(${X * 0.75}px,${Y}px) rotate(${turn * 0.5}deg)`, offset: 0.4, easing: 'cubic-bezier(.5,0,.9,.6)' }, { opacity: 1, offset: 0.82 }, { transform: `translate(${X * 1.25}px,${Y + 640}px) rotate(${turn}deg)`, opacity: 0 }], { duration: 1500 + ((i * 29) % 7) * 90, delay: (i % 6) * 22, fill: 'both' }).onfinish = () => e.remove();
     }
   }
