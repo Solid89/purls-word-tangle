@@ -235,42 +235,42 @@ struct LevelMapView: View {
         let finished = done(lv), bonus = lv >= Profile.pathLevels
         let here = !finished && lv == currentLevel
         let playable = here || (bonus && !finished)
-        let d = 122 * g.k
+        let d = 132 * g.k, disc = d * 318 / 366, up = -7.5 * g.k            // the felt disc is seen a little from above: its top face sits above the picture's middle
         let wonNow = app.justWon.map { $0.world == world && $0.level == lv } ?? false
         let opening = app.justWon != nil && here                     // the level that the win has just opened
         let red = opening ? step >= 4 : finished || playable
         return GiggleBurst(since: giggled[lv]) { Button { if playable { app.go(.play(world, lv)) } else if !reduceMotion { giggled[lv] = Date() } } label: {
             ZStack {
-                Pic("m-circle", stretch: true).frame(width: d, height: d)
+                Pic("m-circle", stretch: true).frame(width: d, height: disc)
                     .saturation(red ? 1 : 0.15).brightness(red ? 0 : -0.28)
                 if here && !(opening && step < 6) {
                     Circle().stroke(Color(red: 0.99, green: 0.78, blue: 0.3), style: StrokeStyle(lineWidth: 4 * g.k, dash: [9 * g.k, 7 * g.k]))
-                        .frame(width: d * 1.16, height: d * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
+                        .frame(width: d * 1.16, height: disc * 1.16).scaleEffect(pulse && !reduceMotion ? 1.08 : 1)
                         .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true } }
                 }
                 if finished {
-                    Pic("m-paw", stretch: true).frame(width: 64 * g.k, height: 64 * g.k * 189 / 203).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(0.5), radius: 0, y: 2 * g.k)
-                        .scaleEffect(wonNow && step < 2 ? 2.2 : 1).rotationEffect(.degrees(wonNow && step < 2 ? -26 : 0)).opacity(wonNow && step < 2 ? 0 : 1)
-                    if wonNow { number(lv, g).scaleEffect(step < 1 ? 1 : 0.01).opacity(step < 1 ? 1 : 0) }
+                    Pic("m-paw", stretch: true).frame(width: d, height: disc).shadow(color: Color(red: 0.43, green: 0.06, blue: 0.02).opacity(0.7), radius: 1.5 * g.k, y: 1.5 * g.k)
+                        .scaleEffect(wonNow && step < 2 ? 2.2 : 1, anchor: UnitPoint(x: 0.5, y: 0.43)).rotationEffect(.degrees(wonNow && step < 2 ? -26 : 0)).opacity(wonNow && step < 2 ? 0 : 1)
+                    if wonNow { number(lv, g).offset(y: up).scaleEffect(step < 1 ? 1 : 0.01).opacity(step < 1 ? 1 : 0) }
                 } else if opening {
                     ZStack {
                         Pic("m-lock-loop", stretch: true).rotationEffect(.degrees(step >= 4 ? 24 : 0), anchor: UnitPoint(x: 0.79, y: 0.44)).offset(y: step >= 4 ? -10 * g.k : 0)
                         Pic("m-lock-body", stretch: true)
                     }
                     .frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
-                    .modifier(Shake(t: step >= 3 ? 1.5 : 0)).rotationEffect(.degrees(step >= 5 ? 38 : 0)).offset(x: step >= 5 ? 18 * g.k : 0, y: step >= 5 ? 80 * g.k : 0).opacity(step >= 5 ? 0 : 1)
-                    number(lv, g).scaleEffect(step >= 6 ? 1 : 0.01).opacity(step >= 6 ? 1 : 0)
+                    .modifier(Shake(t: step >= 3 ? 1.5 : 0)).rotationEffect(.degrees(step >= 5 ? 38 : 0)).offset(x: step >= 5 ? 18 * g.k : 0, y: step >= 5 ? 80 * g.k : 0).opacity(step >= 5 ? 0 : 1).offset(y: up)
+                    number(lv, g).offset(y: up).scaleEffect(step >= 6 ? 1 : 0.01).opacity(step >= 6 ? 1 : 0)
                 } else if playable {
                     Group {
                         if bonus { Image(systemName: "gift.fill").font(.system(size: 52 * g.k, weight: .heavy)) }
                         else { number(lv, g) }
                     }
-                    .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(bonus ? 0.6 : 0), radius: 0, y: 2 * g.k)
+                    .foregroundStyle(Theme.cream).shadow(color: Color(red: 0.35, green: 0.08, blue: 0.04).opacity(bonus ? 0.6 : 0), radius: 0, y: 2 * g.k).offset(y: up)
                 } else {
-                    Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1)
+                    Pic("m-lock", stretch: true).frame(width: 52 * g.k, height: 52 * g.k * 91 / 71).shadow(color: .black.opacity(0.5), radius: 1, y: 1).offset(y: up)
                 }
             }
-            .frame(width: d * 1.2, height: d * 1.2)
+            .frame(width: d * 1.2, height: d * 1.1)
         }
         .buttonStyle(SquashStyle())
         .accessibilityLabel(finished ? "\(S.level(lv + 1)), \(S.starsOf(min(app.profile.rate[world][lv], 3)))" : playable ? S.level(lv + 1) : "\(S.level(lv + 1)), \(S.locked)") }
