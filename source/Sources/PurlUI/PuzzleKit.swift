@@ -57,7 +57,7 @@ struct BalanceCard: View {
         ZStack {
             NineSlice(name: "p-cnt", cap: 34, scale: big ? 2.6 : 3.4)
             HStack(spacing: big ? 10 : 6) {
-                Pic("button-coin") { Image(systemName: "circle.grid.2x2.fill").foregroundStyle(Theme.gold) }.frame(width: big ? 40 : 26, height: big ? 40 : 26)
+                Pic("p-coin") { Image(systemName: "circle.grid.2x2.fill").foregroundStyle(Theme.gold) }.frame(width: big ? 40 : 26, height: big ? 40 : 26)
                 Text("\(count)").font(.system(size: big ? 32 : 20, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown)
             }
             .padding(.horizontal, big ? 20 : 12)
@@ -109,15 +109,21 @@ struct BonusTray: View {
     var body: some View {
         let n = play.model.n
         let len = play.model.rows[n].count
+        let room = layout.width - layout.tile * 1.9
+        let sq = min(layout.tile, room / CGFloat(len) - layout.gap)
         ZStack {
-            NineSlice(name: "p-bar", cap: 30, capLeft: 130, scale: 2.6).feltShadow(1.2)
+            NineSlice(name: "p-bar", cap: 36, scale: 2.6).feltShadow(1.2)
+            Pic("p-bigstar").frame(width: layout.tile * 0.8, height: layout.tile * 0.8).feltShadow(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 16).accessibilityHidden(true)
             HStack(spacing: layout.gap) {
-                ForEach(0..<len, id: \.self) { i in TileView(play: play, cell: Cell(n, i), size: layout.tile) }
+                ForEach(0..<len, id: \.self) { i in TileView(play: play, cell: Cell(n, i), size: sq) }
             }
-            .offset(x: -8)
-            Text("+\(len * Pay.earlyBonusLetter)").font(.system(size: max(14, layout.tile * 0.36), weight: .heavy, design: .rounded))
-                .foregroundStyle(Color(red: 0.90, green: 0.34, blue: 0.22))
-                .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 16).padding(.top, layout.tile * 0.5)
+            VStack(spacing: 0) {
+                Pic("p-coin").frame(width: layout.tile * 0.4, height: layout.tile * 0.4).feltShadow(0.5)
+                Text("+\(len * Pay.earlyBonusLetter)").font(.system(size: max(13, layout.tile * 0.34), weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(red: 0.85, green: 0.28, blue: 0.17))
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 16)
         }
         .frame(height: layout.tile * 1.35 + 14)
         .accessibilityElement(children: .contain)

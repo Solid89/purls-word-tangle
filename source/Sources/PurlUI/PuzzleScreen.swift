@@ -81,8 +81,8 @@ struct PuzzleBody: View {
 
     /// Landscape (iPad, and now iPhone too): the board on the left, the keys and buttons on the right (the approved iPad layout).
     private var wide: Bool { size.width > size.height * 1.1 }
-    private var big: Bool { size.width > 700 }
-    private var rightWidth: CGFloat { big ? 560 : 430 }
+    private var big: Bool { min(size.width, size.height) > 600 }          // iPad, not a phone on its side
+    private var rightWidth: CGFloat { big ? min(560, size.width * 0.42) : min(400, size.width * 0.48) }
     private var cardPad: CGFloat { big ? 34 : 20 }
     /// The width of the column the board card and the bonus tray share.
     private var columnWidth: CGFloat {
@@ -105,14 +105,14 @@ struct PuzzleBody: View {
                         rightColumn
                         ScrollView(.vertical, showsIndicators: false) { rightColumn }
                     }
-                    .frame(maxWidth: rightWidth)
+                    .frame(width: rightWidth).frame(maxHeight: .infinity)
                 }
             } else {
                 clue(lv)
                 boardCard
                 BonusTray(play: play, layout: layout)
                 message
-                if !play.session.isWon { pairsTray; Keyboard(play: play); actions }
+                if !play.session.isWon { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 44); actions }
             }
         }
         .frame(maxWidth: big && !wide ? 720 : .infinity)
@@ -131,7 +131,7 @@ struct PuzzleBody: View {
     }
 
     var rightColumn: some View {
-        VStack(spacing: 12) { message; if !play.session.isWon { pairsTray; Keyboard(play: play); actions } }
+        VStack(spacing: big ? 34 : 8) { message; if !play.session.isWon { pairsTray; Keyboard(play: play, keyHeight: big ? 64 : 38); actions } }
     }
 
     /// The big cream felt card the word rows sit on.
@@ -145,10 +145,11 @@ struct PuzzleBody: View {
 
     var boardView: some View {
         GeometryReader { geo in
-            ScrollView(.vertical, showsIndicators: false) {
-                Board(play: play, layout: layout)
-                    .frame(width: geo.size.width, height: layout.height)
-                    .frame(minHeight: geo.size.height)            // centred when the card is taller than the rows
+            let rows = Board(play: play, layout: layout).frame(width: geo.size.width, height: layout.height)
+            if layout.height <= geo.size.height {
+                rows.frame(height: geo.size.height)               // centred on the card
+            } else {
+                ScrollView(.vertical, showsIndicators: false) { rows }      // only when the rows are taller than the card
             }
         }
     }
@@ -180,10 +181,10 @@ struct PuzzleBody: View {
         return HStack(spacing: big ? 16 : 8) {
             RedHomeButton(size: big ? 72 : 48) { app.home() }
                 .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-            LevelHeaderCard(title: title, sub: sub, stars: stars, big: big).frame(height: big ? 90 : 54).fixedSize(horizontal: !wide && !big, vertical: false)
+            LevelHeaderCard(title: title, sub: sub, stars: stars, big: big).frame(width: big ? 290 : 168, height: big ? 90 : 54)
             if wide { clue(lv).frame(maxWidth: .infinity) } else { Spacer(minLength: 0) }
-            BalanceCard(count: app.profile.buttons, big: big).frame(height: big ? 72 : 44)
-            PauseMenu().foregroundStyle(Theme.cream)
+            BalanceCard(count: app.profile.buttons, big: big).frame(width: big ? 150 : 86, height: big ? 72 : 44)
+            PauseMenu().foregroundStyle(Theme.cream).frame(width: 40, height: 40)
         }
     }
 
@@ -223,7 +224,7 @@ struct PuzzleBody: View {
 
     /// Hint, undo and check, as Kelly's felt cards with a count on the two that run out.
     var actions: some View {
-        let w: CGFloat = big ? 170 : min(104, (size.width - 40) / 3 / 1.08)
+        let w: CGFloat = big ? (wide ? 140 : 170) : (wide ? 84 : min(104, (size.width - 40) / 3 / 1.08))
         return HStack(spacing: big ? 16 : 8) {
             ToolCard(title: S.hint, icon: "p-i-bulb", symbol: "lightbulb.fill", badge: app.profile.hints, width: w) { play.hint() }
             ToolCard(title: S.undo, icon: "p-i-undo", symbol: "arrow.uturn.backward", badge: nil, width: w) { play.undo() }
@@ -335,7 +336,7 @@ struct TileView: View {
         let value = shut ? nil : p.value(cell.w, cell.i)
         let seed = cell.w < m.n && cell.w >= p.grown()
         let hue = m.hue[r]
-        let tileH = size * 0.88
+        let tileH = size * 0.92
         Button { play.tap(cell) } label: {
             ZStack {
                 Pic(tileArt(locked: locked, shut: shut, hue: hue ?? 0)) {
@@ -403,6 +404,7 @@ struct TileView: View {
 struct KeyCap: View {
     let ch: Character
     let off: Bool, spent: Bool
+    var height: CGFloat = 42
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -412,25 +414,26 @@ struct KeyCap: View {
         .accessibilityLabel(String(ch) + (spent ? ", all used" : ""))
     }
     private var label: some View {
-        Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy))
-            .frame(maxWidth: .infinity, minHeight: 42)
+        Text(String(ch)).font(.system(size: height * 0.5, weight: .heavy, design: .rounded))
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(back.feltShadow(0.5, strength: 0.8))
             .foregroundStyle(off ? Theme.cream.opacity(0.8) : Theme.ink)
             .overlay { if spent { Rectangle().fill(Theme.cream.opacity(0.6)).frame(height: 2).rotationEffect(.degrees(-20)) } }
     }
     private var back: some View {
-        Pic(off ? "key-used" : "key-normal") { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) }
+        Pic(off ? "key-used" : "key-normal", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) }
     }
 }
 
 /// The backspace key: clears the selected square.
 struct BackKey: View {
+    var height: CGFloat = 42
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold))
-                .frame(maxWidth: .infinity, minHeight: 42)
-                .background(Pic("key-backspace") { RoundedRectangle(cornerRadius: 9).fill(Theme.gold) })
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background(Pic("key-backspace", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(Theme.gold) })
                 .foregroundStyle(Theme.ink)
         }
         .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
@@ -440,6 +443,7 @@ struct BackKey: View {
 /// On-screen keyboard. Letters with every square solved are struck through; Moonrock Mile offers only floating rocks.
 struct Keyboard: View {
     let play: PlayModel
+    var keyHeight: CGFloat = 42
     private let rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
 
     var body: some View {
@@ -448,9 +452,9 @@ struct Keyboard: View {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(Array(row), id: \.self) { ch in
-                        KeyCap(ch: ch, off: !offered.contains(ch) || spent.contains(ch), spent: spent.contains(ch)) { play.type(ch) }
+                        KeyCap(ch: ch, off: !offered.contains(ch) || spent.contains(ch), spent: spent.contains(ch), height: keyHeight) { play.type(ch) }
                     }
-                    if row == rows.last { BackKey { play.erase() } }
+                    if row == rows.last { BackKey(height: keyHeight) { play.erase() } }
                 }
             }
         }
