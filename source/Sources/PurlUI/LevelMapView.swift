@@ -255,7 +255,7 @@ struct LevelMapView: View {
 /// The daily objectives: the clipboard with three boxes, and a felt check that pops into each box the moment that objective is done.
 enum Objectives {
     /// Today's objectives, done or not. For now only the first is tracked: finish today's Daily puzzle.
-    static func done(_ p: Profile) -> [Bool] { [p.lastDaily == Profile.dayNumber(), false, false] }
+    static func done(_ p: Profile) -> [Bool] { [p.lastDaily == DayClock.dayNumber(), false, false] }
 }
 
 struct ObjectivesLabel: View {
