@@ -126,11 +126,20 @@ enum S {
     static var foundIt: String { t("win.found", "You found:") }
     static var worldDone: String { t("win.world", "World finished!") }
     static var ladderTitle: String { t("ladder.title", "Daily bonus") }
-    static var ladderClaim: String { t("ladder.claim", "Claim today's bonus") }
-    static var ladderClaimed: String { t("ladder.claimed", "Today's bonus is claimed") }
+    static var ladderClaim: String { t("ladder.claim", "Claim") }
     static func ladderDay(_ n: Int) -> String { t("ladder.day", "Day") + " \(n)" }
-    static var ladderPopup: String { t("ladder.popup", "Daily bonus") }
-    static var ladderMystery: String { t("ladder.mystery", "A surprise") }
+    static var ladderMystery: String { t("ladder.mystery", "Surprise collectible") }
+    static func ladderOf(_ n: Int) -> String { String(format: t("ladder.of", "Day %d of 7"), n) }
+    static var carryOn: String { t("cal.carryOn", "Carry on") }
+    static var daysInRow: String { t("cal.daysInRow", "days in a row") }
+    static var dayInRow: String { t("cal.dayInRow", "day in a row") }
+    static var yarnSaves: String { t("cal.yarnSaves", "Saves a missed day") }
+    static func yarnBack(_ n: Int) -> String { String(format: t("cal.yarnBack", "Back on day %d"), n) }
+    static var placeIt: String { t("cal.placeIt", "Give it a place at home") }
+    static var todayWord: String { t("cal.today", "today") }
+    /// Monday to Sunday: the letters on the calendar's squares, and the whole names for VoiceOver.
+    static var weekLetters: [String] { let s = t("cal.letters", "M T W T F S S").split(separator: " ").map(String.init); return s.count == 7 ? s : ["M", "T", "W", "T", "F", "S", "S"] }
+    static var weekDays: [String] { let s = t("cal.days", "Monday Tuesday Wednesday Thursday Friday Saturday Sunday").split(separator: " ").map(String.init); return s.count == 7 ? s : weekLetters }
     static var skip: String { t("skip", "Skip") }
     static var gotIt: String { t("gotIt", "Got it") }
     static var tutNext: String { t("tut.next", "Next") }

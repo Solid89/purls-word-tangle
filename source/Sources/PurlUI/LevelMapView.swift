@@ -69,6 +69,7 @@ struct LevelMapView: View {
     ]
 
     @State private var goalsOpen = false
+    @State var calendarOpen = false          // the calendar's two cards
 
     private var world: Int {
         let p = app.profile
@@ -92,6 +93,7 @@ struct LevelMapView: View {
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .overlay { if goalsOpen { GoalsCard(profile: app.profile, daily: { goalsOpen = false; app.go(app.dailyRoute) }, close: { goalsOpen = false }) } }
+        .overlay { if calendarOpen { CalendarCards { calendarOpen = false; app.home() } } }      // always back to this page, wherever the calendar was opened from
         .ignoresSafeArea()      // the reader then spans the whole screen, and its insets say where the safe area is
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
@@ -276,7 +278,7 @@ struct LevelMapView: View {
         let items: [(String, String, String, CGFloat, () -> Void)] = [
             (S.store, "cart.fill", "m-i-cart", 88, { app.go(.store) }),
             (S.achievements, "rosette", "m-i-trophy", 88, { app.go(.achievements) }),
-            (S.daily, "calendar", "m-i-calendar", 88, { app.go(.daily) }),
+            (S.daily, "calendar", "m-i-calendar", 88, { calendarOpen = true }),
         ]
         let xs: [CGFloat] = [88, 255, 418, 582]
         return ZStack(alignment: .topLeading) {

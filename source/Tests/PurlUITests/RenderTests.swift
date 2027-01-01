@@ -97,11 +97,11 @@ final class RenderTests: XCTestCase {
     /// The Daily screen (done and not done) and Settings, to look at the new art.
     func testTitleDailyAndSettingsRender() throws {
         let a = AppModel(store: nil)
-        a.update { p in p.streak = 4; p.best = 6; p.ladderDay = 3; p.ladderClaimed = true; p.buttons = 300 }
+        a.update { p in let t = DayClock.dayNumber(); p.streak = 4; p.best = 6; p.lastDaily = t; p.solvedDays = [t - 3, t - 1, t]; p.savedDays = [t - 2]; p.spare = 0; p.ladderDay = 3; p.ladderClaimed = true; p.buttons = 300 }
         let size = CGSize(width: 393, height: 852)
         try render("outof", ZStack { Color.gray; OutOfCard(hint: true, more: {}, close: {}) }.environment(a), size: size)
         try render("poses", HStack { PurlPose(.wave); PurlPose(.peek) }.padding().background(Color.gray).environment(a), size: CGSize(width: 393, height: 180))
-        try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
+        try render("daily", LevelMapView(flat: true).environment(a).overlay { CalendarCards(settled: true) {}.environment(a) }, size: size)
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
     }
 
@@ -137,7 +137,10 @@ final class RenderTests: XCTestCase {
         try render("guide-worlds", WorldsTutorial(world: 0, settled: true) { }.environment(a), size: size)
         try render("guide-envelope", SecretIntro(settled: true) { }.environment(a), size: size)
         try render("guide-policies", ScrollView { PoliciesCard().padding() }.background(Theme.teal).environment(a), size: size)
-        try render("daily", NavigationStack { DailyView() }.environment(a), size: size)
+        try render("daily", LevelMapView(flat: true).environment(a).overlay { CalendarCards(settled: true) {}.environment(a) }, size: size)
+        let fresh = AppModel(store: nil)
+        try render("daily-new", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: size)
+        try render("daily-ipad", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: CGSize(width: 820, height: 1180))
         for (name, i) in [("secret-0", 2), ("secret-lines", 12)] {
             let b = AppModel(store: nil)
             b.update { $0.prog = [12, 12, 12, 12, 12, 12, 12]; for k in 0..<i { $0.messages[k] = 3 } }

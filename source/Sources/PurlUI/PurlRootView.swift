@@ -17,7 +17,7 @@ public struct PurlRootView: View {
                     switch route {
                     case .worlds: WorldsView()
                     case .messages: MessagesView()
-                    case .daily: DailyView()
+                    case .daily: LevelMapView(calendarOpen: true)
                     case .dailyPlay: PuzzleScreen(daily: model)
                     case .dailySecret: SecretScreen(daily: model)
                     case .secret(let i): SecretScreen(app: model, index: i)

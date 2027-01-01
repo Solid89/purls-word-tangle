@@ -126,7 +126,7 @@
   }
   $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = to('map');
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
-  $('mDaily').onclick = () => { straight = false; to('daily')(); }; $('mGoals').onclick = () => sheet();
+  $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
   const art = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
   function goals() { const s = game.g(), g = game.today(s); return [{ done: g.daily || s.sday === g.n, t: 'Solve the daily puzzle to earn 1 hint' }, { done: g.lv > 2, t: 'Finish 3 levels' }, { done: g.early, t: 'Solve a bonus word early to earn 1 hint' }]; }
@@ -137,6 +137,44 @@
     const shut = (then) => { if (gs.classList.contains('off')) return; gs.classList.add('off'); setTimeout(() => { gs.classList.remove('on', 'off'); if (then) then(); }, 250); };
     gs.onclick = (e) => { if (e.target === gs) shut(); }; gs.querySelector('.t-go').onclick = () => shut(play ? daily : null); gs.classList.add('on');
   }
+  // the calendar: two felt cards up from the bottom edge, the days in a row above and the daily bonus below (Kelly's mockup, 781 wide).
+  // Pull them down anywhere, or tap the background, to put them away.
+  const cs = document.createElement('div'); cs.className = 'cal'; cs.setAttribute('role', 'dialog'); cs.setAttribute('aria-modal', 'true'); cs.setAttribute('aria-label', 'Daily calendar'); $('fMap').appendChild(cs);
+  const cat = document.createElement('div'); cat.className = 'cc'; cs.appendChild(cat);
+  let say2 = false, dragged = false;
+  const ICON = { button: art('coin'), hint: art('i-bulb'), check: art('i-check') }, back = (n) => `background-image:url(${art(n)})`;
+  function cards() {
+    const s = game.g(), dn = dayNo(), mon = dn - dayWorld(dn), run = s.sday >= dn - 1 || (s.sday === dn - 2 && s.spare) ? s.streak : 0, aim = GIFTS.find(([d, c]) => d > run && !s.owned.includes(c));
+    const kept = (d) => s.saved.includes(d) || (d === dn - 1 && s.sday === dn - 2 && s.spare > 0 && s.streak > 0);
+    const text = say2 ? (s.spare ? 'Saves a missed day' : 'Back on day ' + (Math.floor(run / 7) * 7 + 7)) : run === 1 ? 'day in a row' : 'days in a row';
+    const week = [...'MTWTFSS'].map((l, i) => { const d = mon + i, ok = s.solved.includes(d), now = d === dn;
+      return `<div class="cd${now ? ' now' : ''}" role="img" aria-label="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}${ok ? ', solved' : kept(d) ? ', saved by spare yarn' : now ? ', today' : ''}" style="--x:${[97, 197.5, 297, 397, 497, 597, 695][i]};${back(now ? 'cal-today' : ok ? 't-coral' : 'cal-day')}">${l}${ok ? `<img src="${ICON.check}" alt="">` : kept(d) ? `<img src="${art('cal-ball')}" alt="">` : ''}</div>`; }).join('');
+    const X = [126, 307, 487.5, 668, 126, 307, 577.5], days = DAYS.map(([ic, t], i) => { const got = i + 1 < s.day || (i + 1 === s.day && s.claimed), now = i + 1 === s.day;
+      return `<div class="cb${now ? ' now' : ''}${i === 6 ? ' wide' : ''}${got ? ' got' : ''}" role="img" aria-label="Day ${i + 1}: ${ic === 'button' ? t + ' buttons' : t}${got ? ', claimed' : now ? ', today' : ''}" style="--x:${X[i]};--y:${i < 4 ? 948 : 1114.5};${back(i === 6 ? 'cal-bgift' : now ? 'cal-bnow' : 'cal-bday')}">${i < 6 ? `<img class="ic" src="${ICON[ic]}" alt="">` : ''}<span>${t}</span>${got ? `<img class="ok" src="${ICON.check}" alt="">` : ''}</div>`; }).join('');
+    cat.innerHTML = `<div class="cp" style="--y:127;${back('cal-card1')}"></div><div class="cp" style="--y:745;${back('cal-card1')}"></div><img class="ct" src="img/h-cat.webp" alt="">
+      <div class="cr"><b>${run}</b><span>${text}</span></div><button class="cy${s.spare ? '' : ' none'}" type="button" aria-label="${s.spare ? 'Spare yarn: it saves one missed day' : 'No spare yarn. Seven days in a row brings a new one'}"><img src="${art('cal-ball')}" alt=""></button>
+      ${aim ? `<span class="ca">Day ${aim[0]}</span><img class="cm${aim[0] === 3 ? '' : ' off'}" src="${aim[0] === 3 ? art('cal-mug') : A['c-' + COL[aim[1]][0]]}" alt="A gift on day ${aim[0]}">` : ''}
+      ${week}<button class="go" type="button" style="${back('tu-btn')}">Carry on</button>
+      <h2>Daily bonus</h2><p aria-live="polite">${s.claimed && game.gift ? game.gift : `Day ${s.day} of 7`}</p>${days}<button class="cl${s.claimed ? ' used' : ''}" type="button"${s.claimed ? ' aria-disabled="true"' : ''} style="${back('cal-claim')}">Claim</button>`;
+    cat.querySelector('.cy').onclick = () => { if (dragged) return; say2 = !say2; cards(); };
+    cat.querySelector('.go').onclick = () => { if (!dragged) away(); };
+    cat.querySelector('.cl').onclick = () => { if (dragged) return; const b = cat.querySelector('.cl');
+      if (game.g().claimed) { try { navigator.vibrate && navigator.vibrate([18, 30, 18]); } catch (e) { /* no haptics */ } b.animate([0, -7, 7, -6, 5, -3, 0].map((x) => ({ translate: x + 'px 0' })), { duration: 340 }); return; }
+      game.claim(); cards(); const t = cat.querySelector('.cb.now .ok'); if (t && !calm) t.animate([{ scale: 0, rotate: '-25deg' }, { scale: 1.25, offset: 0.6 }, { scale: 1, rotate: '0deg' }], { duration: 420, easing: 'ease-out' }); };
+  }
+  let shutting = 0;
+  function calendar() { clearTimeout(shutting); say2 = false; dragged = false; cards(); cat.style.transform = ''; cs.classList.remove('hold'); cs.style.display = 'block'; void cat.offsetWidth; cs.classList.add('on'); }
+  function away() { cs.classList.remove('on', 'hold'); cat.style.transform = ''; clearTimeout(shutting); shutting = setTimeout(() => { cs.style.display = 'none'; }, calm ? 0 : 280); }
+  let pull = null;
+  cs.addEventListener('pointerdown', (e) => { if (!cs.classList.contains('on') || pull) return; dragged = false; pull = { id: e.pointerId, y: e.clientY, d: 0, v: 0, last: e.clientY, t: e.timeStamp }; });
+  cs.addEventListener('pointermove', (e) => { if (!pull || e.pointerId !== pull.id) return; const d = e.clientY - pull.y;
+    if (!dragged && Math.abs(d) < 8) return; if (!dragged) { dragged = true; cs.classList.add('hold'); try { cs.setPointerCapture(e.pointerId); } catch (x) { /* the finger has gone */ } }
+    pull.v = (e.clientY - pull.last) / Math.max(1, e.timeStamp - pull.t); pull.last = e.clientY; pull.t = e.timeStamp; pull.d = d; cat.style.transform = `translateY(${d > 0 ? d : d / 6}px)`; });
+  const drop = (e) => { if (!pull || e.pointerId !== pull.id) return; const p = pull; pull = null; if (!dragged) return; cs.classList.remove('hold'); if (e.type === 'pointerup' && (p.d > innerHeight * 0.14 || (p.d > 24 && p.v > 0.5))) away(); else cat.style.transform = ''; };
+  cs.addEventListener('pointerup', drop); cs.addEventListener('pointercancel', drop);
+  cs.addEventListener('click', (e) => { if (!dragged && (e.target === cs || e.target === cat)) away(); });
+  // anything in the old game that still asks for its Daily page gets the level page with the two cards
+  const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { up0({ ...x, screen: 'map' }); show('map'); return calendar(); } return up0(x); };
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }
