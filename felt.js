@@ -15,6 +15,17 @@
     <div class="w-tray"><button class="w-star" type="button"><img src="${im('bigstar')}" alt=""></button><div class="w-bonus"></div><div class="w-pay"><img src="${im('coin')}" alt=""><b></b></div></div>
     <div class="w-keys"></div>
     <div class="w-tools">${[['hint', 'bulb'], ['undo', 'undo'], ['check', 'check']].map(([t, i]) => `<button type="button" data-t="${t}"><img class="ic" src="${im('i-' + i)}" alt=""><u></u></button>`).join('')}</div></div>`;
+  // the tutorial page (Kelly's mockup): the same page for every world, only the words change
+  const tut = document.createElement('div'); tut.className = 'tut'; tut.setAttribute('role', 'dialog'); tut.setAttribute('aria-modal', 'true');
+  tut.innerHTML = `${['tl', 'ball', 'violet', 'patch', 'pom', 'orange', 'spool'].map((n) => `<img class="d ${n}" src="${im('tu-' + n)}" alt="">`).join('')}
+    <div class="tc"><img class="tk" src="${im('tu-cat')}" alt=""><img class="tt" src="${im('tu-tag')}" alt="Purl"><h2></h2>
+    <ol>${[1, 2, 3].map((n) => `<li><img src="${im('tu-n' + n)}" alt=""><span></span></li>`).join('')}</ol><button class="t-go" type="button"></button></div>`;
+  box.appendChild(tut); let tip = null; ['tu-card', 'tu-btn', 'board', 'bar'].forEach((n) => { new Image().src = im(n); });   // ready before they are first shown
+  const showTip = (v) => {
+    const now = on && v.tip ? v : null; if (!!now !== !!tip) { tut.classList.toggle('on', !!now); box.querySelector('.fw').inert = !!now; }
+    tip = now; if (!now) return; tut.querySelector('h2').textContent = v.tipH; tut.querySelector('.t-go').textContent = v.tipGo;
+    tut.querySelectorAll('li span').forEach((e, i) => { e.textContent = [v.tipA, v.tipB, v.tipC][i]; }); tut.setAttribute('aria-label', v.tipH);
+  };
   document.body.insertBefore(box, stage);
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
   let V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
@@ -73,6 +84,7 @@
   }
   box.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b || !on) return; buzz();
+    if (b.classList.contains('t-go')) return tip.shutTip();
     if (b.dataset.n) return V.cells[+b.dataset.n].pick();
     if (b.dataset.t) return V[b.dataset.t]();
     if (b.dataset.r) return keys.list[b.dataset.r][b.dataset.i].press();
@@ -86,6 +98,6 @@
     if (!on) return; V = v; S = s; M = game.model(s); V.extraPay = game.blanks(M, s.p) * (typeof EARLY_PAY === 'undefined' ? 10 : EARLY_PAY);
     const g = [s.w, s.lv, M.ws.join(), JSON.stringify(s.dp || 0)].join('|'); if (g !== sig) { sig = g; build(); } paint();
   }
-  const vals = game.renderVals.bind(game); game.renderVals = () => { const v = vals(); try { show(v); } catch (e) { console.error(e); on = false; document.body.classList.remove('felt'); } return v; };
+  const vals = game.renderVals.bind(game); game.renderVals = () => { const v = vals(); try { show(v); showTip(v); if (on) v.tip = false; } catch (e) { console.error(e); on = false; document.body.classList.remove('felt'); } return v; };
   try { game.renderVals(); } catch (e) { /* the game is still starting */ }
 })();

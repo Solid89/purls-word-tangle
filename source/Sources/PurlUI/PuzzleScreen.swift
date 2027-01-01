@@ -128,7 +128,7 @@ struct PuzzleBody: View {
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in keyboard(press) }
         .overlay { if play.session.isWon { WinCard(play: play, world: world, level: level) } }
-        .overlay { if !app.profile.hasSeen(Seen.worldsTutorial) && !play.session.isWon { WorldsTutorial { app.update { $0.markSeen(Seen.worldsTutorial) } } } }
+        .overlay { if needsTutorial { WorldsTutorial(world: world) { app.update { $0.markSeen(WorldsTutorial.id(world)) } } } }
         .overlay {
             if play.outOf != nil {
                 OutOfCard(hint: play.outKind == .hint, more: { play.outOf = nil; app.go(.store) }, close: { play.outOf = nil })
@@ -185,6 +185,9 @@ struct PuzzleBody: View {
         if let ch = press.characters.uppercased().first, ch.isLetter, ch.isASCII { play.type(ch); return .handled }
         return .ignored
     }
+
+    /// The first world's page shows on the first puzzle of any kind; each other world's page on its first level.
+    var needsTutorial: Bool { !play.session.isWon && !app.profile.hasSeen(WorldsTutorial.id(world)) && (world < 1 || level == 0) }
 
     /// The card's two lines: the world, and the level with its stars (a daily or event level names itself).
     func headerTitles() -> (String, String, Int?) {

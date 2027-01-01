@@ -126,10 +126,23 @@ enum S {
     static var ladderMystery: String { t("ladder.mystery", "A surprise") }
     static var skip: String { t("skip", "Skip") }
     static var gotIt: String { t("gotIt", "Got it") }
-    static var tutClue: String { t("tut.clue", "The title is your clue") }
-    static var tutYarn: String { t("tut.yarn", "Yarn joins matching letters") }
-    static var tutFill: String { t("tut.fill", "Fill linked tiles and find the bonus word") }
-    static var tutPets: String { t("tut.pets", "Pets") }
+    static var tutNext: String { t("tut.next", "Next") }
+    static var tutStart: String { t("tut.start", "Start") }
+    static var introTitle: String { t("intro.title", "Secret Messages") }
+    /// A world's tutorial page: title, three lines, button.
+    static func worldTip(_ w: Int) -> [String] {
+        let all: [[String]] = [
+            ["How to play", "Every row is a word. The title is your clue.", "Yarn joins every pair of matching letters.", "Squares with a star spell the bonus word at the bottom. Solve it first to win a rosette and extra buttons.", "Start"],
+            ["Mind the knotholes", "Some branches disappear into a knothole.", "The letters that go in at the top come out at the bottom, in any order.", "Fill in a letter and its branch grows out to show you where it goes.", "Start growing"],
+            ["Stuck together", "Some squares are stuck together in twos.", "Fill both at once with a pair of candies.", "Every other square needs typing.", "Dig in"],
+            ["Words that sprout", "Some words are still seeds.", "Solve a word and the next one sprouts.", "Letters you already found will be waiting for you.", "Start planting"],
+            ["Frozen solid", "Some letters are frozen inside the ice.", "Get the squares beside one right and it melts.", "You can’t type into the ice.", "Start melting"],
+            ["Meet the cogs", "Tap a cog to turn it to its next letter.", "Cogs on the same chain turn together.", "Plain squares still need typing.", "Start turning"],
+            ["Floating letters", "No typing up here. Tap a floating rock to use its letter.", "There is one rock for each letter, and you need them all.", "You still type the bonus word.", "Lift off"],
+        ]
+        let i = min(max(w, 0), all.count - 1)
+        return all[i].enumerated().map { t("tip.\(i).\($0.offset)", $0.element) }
+    }
     static var keyFind: String { t("key.find", "Find the icon") }
     static var keyTap: String { t("key.tap", "Tap its key") }
     static var keyFills: String { t("key.fills", "Every match fills") }

@@ -34,11 +34,14 @@ final class RenderTests: XCTestCase {
         try render("path", NavigationStack { LevelPathView(world: 0) }.environment(app), size: CGSize(width: 393, height: 852))
         for (name, w, lv) in [("puzzle-wool", 0, 3), ("puzzle-clay", 3, 2), ("puzzle-ice", 4, 4), ("puzzle-brass", 5, 4), ("puzzle-moon", 6, 0), ("puzzle-candy", 2, 3)] {
             let a = AppModel(store: nil)
-            a.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial) }
+            a.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
             try render(name, NavigationStack { PuzzleScreen(app: a, world: w, level: lv) }.environment(a), size: CGSize(width: 393, height: 852))
         }
         let l = AppModel(store: nil)
-        l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial) }
+        l.update { $0.prog = [20, 20, 20, 20, 20, 20, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
+        try render("tutorial", WorldsTutorial(world: 0) {}, size: CGSize(width: 393, height: 852))
+        try render("tutorial-ice", WorldsTutorial(world: 4) {}, size: CGSize(width: 393, height: 852))
+        try render("tutorial-ipad", WorldsTutorial(world: 0) {}, size: CGSize(width: 1194, height: 834))
         try render("puzzle-first", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 393, height: 852))
         try render("puzzle-ipad", NavigationStack { PuzzleScreen(app: l, world: 0, level: 0) }.environment(l), size: CGSize(width: 820, height: 1180))
         try render("puzzle-landscape", NavigationStack { PuzzleScreen(app: l, world: 0, level: 3) }.environment(l), size: CGSize(width: 852, height: 393))

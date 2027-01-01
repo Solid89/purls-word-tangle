@@ -58,7 +58,17 @@
   // The page only moves up: finished levels show a paw and are not replayed; 5 levels either side are scrollable.
   const PITCH = 158.2, BEFORE = 5, EXTRA = 5, PER_MSG = 2;
   const curWorld = () => { const s = game.g(); for (let i = 0; i < s.open.length; i++) if (s.open[i] && s.prog[i] < 20) return i; return 0; };
-  const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, screen: 'path', go: null, turned: game.sides(s), open: game.opened(s) }); game.play(); } catch (e) { console.error(e); } show(null); };
+  // straight onto the board: no old path page and no rolling cloth in between
+  const startLevel = (w, lv) => { try { const s = game.g(); if (!game.can(s, w, lv)) return; game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, go: null, turned: game.sides(s), open: game.opened(s) }); game.start(); } catch (e) { console.error(e); } show(null); };
+  // the win card's button: the next level at once. The end of a world, or a star level, goes back to the level page.
+  const oldNext = game.next.bind(game);
+  game.next = () => {
+    const s = game.g(); if (s.dp) return oldNext();
+    const w = s.w, lv = s.lv + 1;
+    if (s.lv === 9 && w < 6 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the tenth level opens the next world
+    if (s.lv < 19 && game.can(s, w, lv)) return startLevel(w, lv);
+    game.up({ ...game.leave(s), go: null, screen: 'path', turned: game.sides(s), open: game.opened(s) }); show('map');
+  };
   let lastDone = [false, false, false];
   function buildMap() {
     const s = game.g(), w = curWorld(), c = $('mContent');

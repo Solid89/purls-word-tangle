@@ -2,111 +2,126 @@
 import SwiftUI
 import PurlCore
 
-// MARK: shared bits
-
-/// A dark dim behind a guide card. Never pale: the hard rule is no whitish wash over artwork.
-private struct Dim: View { var body: some View { Color.black.opacity(0.5).ignoresSafeArea() } }
-
 private let wood = Color(red: 0.78, green: 0.55, blue: 0.30)
 
-/// A little tile: cream, dashed stitching, a letter and maybe an icon under it.
-struct MiniTile: View {
-    var letter: String = ""
-    var icon: String? = nil
-    var size: CGFloat = 54
-    var lit = false
+// MARK: the tutorial page (Kelly's mockup)
+
+/// One page for every tutorial in the game: knit background, yarn and buttons at the edges, the felt card with Purl peeking over it,
+/// three numbered lines and the red button. Only the words change, and every word is live text.
+struct TutorialPage: View {
+    let title: String
+    let lines: [String]
+    let go: String
+    let done: () -> Void
+
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.2).fill(lit ? Theme.gold : Theme.cream)
-            RoundedRectangle(cornerRadius: size * 0.2).inset(by: 3).stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-            VStack(spacing: 0) {
-                Text(letter).font(.system(size: size * 0.5, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
-                if let icon { Image(systemName: KeyIcon.system(icon)).font(.system(size: size * 0.28, weight: .bold)).foregroundStyle(Theme.stitch) }
+        GeometryReader { geo in
+            let k = TutorialPage.unit(geo.size)
+            ZStack {
+                MapKnit(screen: geo.size).ignoresSafeArea()
+                edges(k, geo.size)
+                card(k).frame(width: min(1540 * k, geo.size.width - 40 * k)).position(x: geo.size.width / 2, y: geo.size.height / 2 + 70 * k)
             }
         }
-        .frame(width: size, height: size)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
     }
-}
 
-/// The card every guide sits on: a picture area, a caption, and always a way to skip.
-private struct GuideCard<Demo: View>: View {
-    let caption: String
-    let step: Int, of: Int
-    let last: Bool
-    let next: () -> Void
-    let skip: () -> Void
-    @ViewBuilder var demo: Demo
+    /// Points for one pixel of the 1728 x 1440 mockup; larger on a phone held upright, so the words stay readable.
+    static func unit(_ s: CGSize) -> CGFloat {
+        if s.width < 600 && s.height > s.width { return min(s.width / 1130, s.height / 1900) }
+        return min(s.width / 1728, s.height / 1440)
+    }
 
-    var body: some View {
+    private func card(_ k: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(title).font(.system(size: 100 * k, weight: .heavy, design: .rounded)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 26 * k) {
+                ForEach(0..<lines.count, id: \.self) { i in line(i, k) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 40 * k)
+            button(k).padding(.top, 50 * k)
+        }
+        .foregroundStyle(Ink.brown)
+        .padding(.horizontal, 88 * k).padding(.top, 215 * k).padding(.bottom, 88 * k)
+        .background { NineSlice(name: "p-tu-card", cap: 80, scale: 1 / (1.545 * k)).feltShadow(1.4) }
+        .overlay(alignment: .top) { purl(k) }
+    }
+
+    private func purl(_ k: CGFloat) -> some View {
         ZStack {
-            Dim()
-            StitchedCard(radius: 28) {
-                VStack(spacing: 14) {
-                    demo.frame(height: 230).frame(maxWidth: .infinity)
-                    Text(caption).font(.system(.title3, design: .rounded, weight: .heavy)).multilineTextAlignment(.center)
-                    HStack(spacing: 6) {
-                        ForEach(0..<of, id: \.self) { i in Circle().fill(i == step ? Theme.stitch : Theme.ink.opacity(0.25)).frame(width: 8, height: 8) }
-                    }
-                    .accessibilityHidden(true)
-                    HStack {
-                        Button(S.skip, action: skip).buttonStyle(.bordered)
-                        Button(last ? S.gotIt : S.next, action: next).buttonStyle(.borderedProminent)
-                    }
+            Pic("p-tu-cat").frame(width: 376 * k, height: 352 * k).feltShadow(0.9).offset(x: -22 * k)
+            Pic("p-tu-tag")                    // her name never changes, so the tag is Kelly's picture as drawn
+            .frame(width: 312 * k, height: 194 * k).feltShadow(0.9).offset(x: 311 * k, y: -17 * k)
+        }
+        .offset(y: -162 * k)
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ i: Int, _ k: CGFloat) -> some View {
+        HStack(spacing: 30 * k) {
+            Pic("p-tu-n\(i + 1)").frame(width: 134 * k, height: 134 * k).feltShadow(0.6).accessibilityHidden(true)
+            Text(lines[i]).font(.system(size: 60 * k, weight: .semibold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func button(_ k: CGFloat) -> some View {
+        Button(action: done) {
+            Pic("p-tu-btn", stretch: true) { Capsule().fill(Theme.stitch) }.aspectRatio(907.0 / 159.0, contentMode: .fit)
+                .overlay {
+                    Text(go).font(.system(size: 80 * k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                        .shadow(color: Color(red: 0.43, green: 0.08, blue: 0.02).opacity(0.6), radius: 1, x: 0, y: 1)
                 }
-                .foregroundStyle(Theme.ink).padding(.horizontal, 6)
-            }
-            .padding(28)
         }
-        .accessibilityElement(children: .contain)
+        .buttonStyle(SquashStyle()).feltShadow(1)
+    }
+
+    /// Yarn, pom-poms, buttons and the spool, each tied to its own edge of the screen.
+    private func edges(_ k: CGFloat, _ s: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            bit("p-tu-tl", 222, 325, k, x: 111 * k, y: 162 * k)
+            bit("p-tu-ball", 218, 114, k, x: s.width - 169 * k, y: 57 * k)
+            bit("p-tu-violet", 37, 71, k, x: s.width - 18 * k, y: s.height * 0.2)
+            bit("p-tu-patch", 53, 150, k, x: 26 * k, y: s.height * 0.47)
+            bit("p-tu-pom", 62, 110, k, x: 31 * k, y: s.height * 0.81)
+            bit("p-tu-orange", 85, 82, k, x: 48 * k, y: s.height - 50 * k)
+            bit("p-tu-spool", 81, 109, k, x: s.width - 40 * k, y: s.height - 55 * k)
+        }
+        .frame(width: s.width, height: s.height).allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private func bit(_ name: String, _ w: CGFloat, _ h: CGFloat, _ k: CGFloat, x: CGFloat, y: CGFloat) -> some View {
+        Pic(name).frame(width: w * k, height: h * k).feltShadow(0.8).position(x: x, y: y)
     }
 }
 
-// MARK: Worlds tutorial (3 steps, from the approved storyboard)
-
+/// The page a world opens with the first time it is played.
 struct WorldsTutorial: View {
+    let world: Int
     let finish: () -> Void
-    @State private var step = 0
-    @Environment(\.accessibilityReduceMotion) private var still
-
+    static func id(_ world: Int) -> String { world < 1 ? Seen.worldsTutorial : Seen.world(world) }
     var body: some View {
-        GuideCard(caption: [S.tutClue, S.tutYarn, S.tutFill][step], step: step, of: 3, last: step == 2,
-                  next: { if step == 2 { finish() } else { withAnimation(still ? nil : .spring) { step += 1 } } }, skip: finish) {
-            VStack(spacing: 8) {
-                Text(S.tutPets).font(.system(.headline, design: .rounded, weight: .heavy)).padding(.horizontal, 16).padding(.vertical, 4)
-                    .background(Capsule().fill(Theme.stitch)).foregroundStyle(.white)
-                board
-            }
-        }
+        let t = S.worldTip(max(0, world))
+        TutorialPage(title: t[0], lines: Array(t[1...3]), go: t[4], done: finish)
     }
+}
 
-    /// The bonus word on its purple plaque, with stars either side.
-    var bonus: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "star.fill").foregroundStyle(Theme.gold)
-            ForEach(Array("BAT"), id: \.self) { MiniTile(letter: String($0), size: 38, lit: true) }
-            Image(systemName: "star.fill").foregroundStyle(Theme.gold)
-        }
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Capsule().fill(Color(red: 0.55, green: 0.38, blue: 0.70)))
-        .accessibilityElement(children: .ignore).accessibilityLabel(S.bonusWord + ": BAT")
-    }
-
-    var board: some View {
-        let mid = step == 0 ? "" : "A"
-        return ZStack {
-            VStack(spacing: 14) {
-                HStack(spacing: 8) { MiniTile(letter: "C"); MiniTile(letter: step == 2 ? "A" : mid, lit: step > 0); MiniTile(letter: "T") }
-                HStack(spacing: 8) { MiniTile(letter: "R"); MiniTile(letter: step == 2 ? "A" : mid, lit: step > 0); MiniTile(letter: "T") }
-                if step == 2 { bonus }    // BAT, not CAT: CAT is already a word in the puzzle above it
-            }
-            if step >= 1 {   // the yarn that joins the two matching squares
-                Capsule().fill(Theme.gold).frame(width: 7, height: 38).overlay(Capsule().stroke(Theme.stitch, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
-            }
+/// The first secret message: two pages of the same look.
+struct SecretIntro: View {
+    let finish: () -> Void
+    @State private var page = 0
+    var body: some View {
+        if page == 0 {
+            TutorialPage(title: S.introTitle, lines: [S.introSealed, S.introOpen, S.introHoop], go: S.tutNext) { page = 1 }
+        } else {
+            TutorialPage(title: S.introKey, lines: [S.keyFind, S.keyTap, S.keyFills], go: S.tutStart, done: finish)
         }
     }
 }
 
-// MARK: Envelope + icon-key intro (storyboards: Envelope Opening, Icon Key Tutorial)
+// MARK: envelope and hoop
 
 /// A drawn envelope: cream felt, a dashed stitch, a red button seal. The flap swings open.
 struct EnvelopeShape: View {
@@ -142,39 +157,6 @@ struct HoopShape<Content: View>: View {
         }
         .frame(width: size, height: size)
         .overlay { content }
-    }
-}
-
-struct SecretIntro: View {
-    let finish: () -> Void
-    @State private var step = 0
-    @Environment(\.accessibilityReduceMotion) private var still
-    private let total = 7
-
-    var body: some View {
-        GuideCard(caption: caption, step: step, of: total, last: step == total - 1,
-                  next: { if step == total - 1 { finish() } else { withAnimation(still ? nil : .spring(duration: 0.6)) { step += 1 } } }, skip: finish) { demo }
-    }
-
-    var caption: String { [S.introSealed, S.introOpen, S.introHoop, S.introKey, S.keyFind, S.keyTap, S.keyFills][step] }
-
-    @ViewBuilder var demo: some View {
-        switch step {
-        case 0: EnvelopeShape(open: false)
-        case 1: EnvelopeShape(open: true).overlay(HoopShape(size: 90) { EmptyView() }.offset(y: -4).opacity(0.95))
-        case 2: HoopShape(size: 170) { EmptyView() }
-        case 3: HoopShape(size: 190) { keyRow }
-        case 4: VStack(spacing: 10) { MiniTile(letter: "", size: 64); Image(systemName: KeyIcon.system("leaf")).font(.system(size: 30)).foregroundStyle(Theme.stitch) }
-        case 5: MiniTile(letter: "A", icon: "leaf", size: 96, lit: true)
-        default: HStack(spacing: 8) { MiniTile(letter: "A", icon: "leaf"); MiniTile(letter: "A", icon: "leaf"); MiniTile(letter: "A", icon: "leaf"); MiniTile(letter: "") }
-        }
-    }
-
-    var keyRow: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 6) { ForEach(0..<3, id: \.self) { _ in MiniTile(size: 34) } }
-            HStack(spacing: 14) { ForEach(["leaf", "spool", "mushroom"], id: \.self) { n in Image(systemName: KeyIcon.system(n)).font(.system(size: 20)).foregroundStyle(Theme.stitch) } }
-        }
     }
 }
 

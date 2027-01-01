@@ -24,7 +24,9 @@ public enum Seen {
     public static let worldsTutorial = "tutorial-worlds"
     public static let envelopeIntro = "intro-envelope"
     public static let iconKeyTutorial = "tutorial-icon-key"
-    public static let all: Set<String> = [worldsTutorial, envelopeIntro, iconKeyTutorial]
+    /// The page that opens worlds 1 to 6 (the first world uses `worldsTutorial`).
+    public static func world(_ w: Int) -> String { "tutorial-world-\(w)" }
+    public static let all: Set<String> = Set([worldsTutorial, envelopeIntro, iconKeyTutorial] + (1...6).map(world))
 }
 
 /// Collectible numbers (see collectibles.json) used as payouts.
