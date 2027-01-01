@@ -120,8 +120,18 @@ struct IntroStage<Bottom: View>: View {
 struct PlayPatchButton: View {
     let lay: IntroLayout
     let action: () -> Void
+    @State private var popped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let w = lay.sw * 0.74
+        ZStack {
+            if !reduceMotion { PlaySplash(go: popped, size: lay.sw).position(lay.pt(0.5, 0.878)) }
+            button(w)
+        }
+        .onAppear { withAnimation(.interpolatingSpring(stiffness: 190, damping: 11)) { popped = true } }
+    }
+
+    private func button(_ w: CGFloat) -> some View {
         Button(action: action) {
             ZStack {
                 Pic("n-play-patch", stretch: true) { Capsule().fill(Theme.stitch) }
@@ -135,7 +145,30 @@ struct PlayPatchButton: View {
         }
         .buttonStyle(SquashStyle())
         .accessibilityLabel(S.play)
+        .scaleEffect(popped || reduceMotion ? 1 : 0.35).opacity(popped || reduceMotion ? 1 : 0)
         .position(lay.pt(0.5, 0.878))
+    }
+}
+
+/// The splash when Play pops in: an orange ring and a burst of coloured yarn dots that fly out from behind the button and fade.
+/// Warm colours only (never a whitish flash), drawn behind the button.
+struct PlaySplash: View {
+    let go: Bool, size: CGFloat
+    @State private var t: CGFloat = 0
+    private let colors: [Color] = [Color(red: 0.94, green: 0.54, blue: 0.24), Color(red: 0.91, green: 0.66, blue: 0.22), Color(red: 0.89, green: 0.38, blue: 0.29), Color(red: 0.18, green: 0.56, blue: 0.58), Color(red: 0.96, green: 0.77, blue: 0.33)]
+    var body: some View {
+        ZStack {
+            Capsule().stroke(Color(red: 0.94, green: 0.54, blue: 0.24), lineWidth: size * 0.012)
+                .frame(width: size * 0.3, height: size * 0.1).scaleEffect(0.8 + 2.2 * t).opacity(Double(1 - t) * 0.95)
+            ForEach(0..<14, id: \.self) { k in
+                let a = (Double(k) * 360 / 14 + 8) * .pi / 180
+                let r = size * (0.12 + 0.34 * Double(t))
+                Circle().fill(colors[k % colors.count]).frame(width: size * 0.065, height: size * 0.065)
+                    .scaleEffect(1.1 - 0.8 * t).offset(x: CGFloat(cos(a) * r), y: CGFloat(sin(a) * r)).opacity(Double(t < 0.6 ? 1 : (1 - t) / 0.4))
+            }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: go) { _, now in if now { withAnimation(.easeOut(duration: 0.9)) { t = 1 } } }
     }
 }
 #endif

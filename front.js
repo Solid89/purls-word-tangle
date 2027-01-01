@@ -17,10 +17,11 @@
   </div>`;
   const front = el(`<div id="front" role="main">
     <section id="fLoad" class="fp fx" aria-label="Loading">${scene(`
-        <div class="f-ltxt" style="--y:.835">Loading...</div>
-        <div class="f-tray" style="--y:.878"><img src="img/h-tray.webp" alt="" draggable="false"><i id="fFill"></i><img class="yb" id="fBall" src="img/h-yarn.webp" alt="" draggable="false"></div>
-        <div class="f-ltxt f-say" id="fSay" style="--y:.93"></div>`)}</section>
+        <img class="f-art" style="--y:.812;--w:.5" src="img/h-t-loading.webp" alt="Loading..." draggable="false">
+        <div class="f-tray" style="--y:.878"><div class="tb"></div><i id="fFill"></i><img src="img/h-ring.webp" alt="" draggable="false"><img class="yb" id="fBall" src="img/h-yarn.webp" alt="" draggable="false"></div>
+        <div class="f-ltxt f-say" id="fSay" style="--y:.945"></div><img class="f-art" id="fSayArt" style="--y:.945;--w:.6;display:none" src="img/h-t-untangle.webp" alt="Untangling letters..." draggable="false">`)}</section>
     <section id="fTitle" class="fp fx" aria-label="Purl's Word Tangle">${scene(`
+        <div class="f-splash" id="fSplash"></div>
         <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><span class="pw">Play</span></button>`)}</section>
     <section id="fHub" class="fp">
       <button id="fGear" class="f-round f-gear" type="button" aria-label="Settings"><img src="img/f-gear.webp" alt="" draggable="false"></button>
@@ -54,9 +55,18 @@
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }
-  $('fSay').textContent = SAYINGS[((n % SAYINGS.length) + SAYINGS.length) % SAYINGS.length];
+  const say = SAYINGS[((n % SAYINGS.length) + SAYINGS.length) % SAYINGS.length];
+  if (say === SAYINGS[0]) { $('fSay').style.display = 'none'; $('fSayArt').style.display = 'block'; } else $('fSay').textContent = say;   // Kelly's yarn lettering for the first saying; the rest are live text
   // a small buzz under the finger on every button (phones that allow it)
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('button,[role=button]')) { try { navigator.vibrate && navigator.vibrate(8); } catch (x) { /* not supported */ } } }, true);
   show('load');
-  setTimeout(() => { if (shown === 'load') show('title'); }, 2500);   // the loading screen always stays at least this long
+  // the loading screen always stays at least 2.5 s (the bar fills empty to full); then a short pause, then it fades and Play pops in with a splash
+  setTimeout(() => {
+    if (shown !== 'load') return;
+    const sp = $('fSplash'), cols = ['#F08A3C', '#E8A838', '#E2604B', '#2E8F95', '#F6C453'];
+    sp.innerHTML = '<i></i>' + Array.from({ length: 14 }, (_, k) => `<b style="--a:${Math.round(k * 360 / 14 + 8)}deg;--c:${cols[k % cols.length]}"></b>`).join('');
+    shown = 'title'; title.style.display = 'block'; hub.style.display = 'none';
+    $('fPlay').classList.add('pop'); load.classList.add('fadeout');
+    setTimeout(() => { load.style.display = 'none'; load.classList.remove('fadeout'); }, 520);
+  }, 2850);
 })();

@@ -41,7 +41,7 @@ public struct PurlRootView: View {
         .overlay {
             switch intro {
             case .loading:
-                LoadingView(saying: saying) { withAnimation(.easeOut(duration: 0.25)) { intro = .main } }.transition(.opacity)
+                LoadingView(saying: saying) { withAnimation(.easeInOut(duration: 0.5)) { intro = .main } }.transition(.opacity)
             case .main:
                 MainPageView { withAnimation(.easeOut(duration: 0.25)) { intro = .done } }.transition(.opacity)
             case .done: EmptyView()
