@@ -35,6 +35,45 @@ public enum Events {
     }
 }
 
+/// What the placard on the level page says: the running event and the time it has left, or the next one and the time until it opens.
+public struct EventSign: Equatable, Sendable {
+    public let word: String, time: String, running: Bool
+
+    init(word: String, time: String, running: Bool) { self.word = word; self.time = time; self.running = running }
+
+    public init(on now: Date = Date(), calendar: Calendar = .current) {
+        if let plan = Events.current(on: now, calendar: calendar) {
+            let e = plan.event, over = e.to[0] < e.from[0]
+            let last = calendar.date(from: DateComponents(year: plan.year + (over ? 1 : 0), month: e.to[0], day: e.to[1])) ?? now
+            let end = calendar.date(byAdding: .day, value: 1, to: last) ?? last
+            word = Self.word(e.id); time = Self.left(end.timeIntervalSince(now)); running = true
+        } else {
+            let y = calendar.component(.year, from: now)
+            var best: (String, Date)?
+            for e in Events.all {
+                for year in [y, y + 1] {
+                    guard let d = calendar.date(from: DateComponents(year: year, month: e.from[0], day: e.from[1])), d > now else { continue }
+                    if best == nil || d < best!.1 { best = (e.id, d) }
+                }
+            }
+            word = Self.word(best?.0 ?? ""); running = false
+            let opens = best?.1 ?? now, shift = calendar.timeZone.secondsFromGMT(for: opens) - calendar.timeZone.secondsFromGMT(for: now)      // whole days stay whole when the clocks change
+            time = Self.left(opens.timeIntervalSince(now) + Double(shift), brief: true)
+        }
+    }
+
+    static func word(_ id: String) -> String { ["a": "WINTER", "c": "SPRING", "d": "SUMMER", "f": "HARVEST"][id] ?? "EVENT" }
+
+    /// "14d", "2d 14h", "5h 20m", "8m"; the brief form keeps only the first part.
+    static func left(_ seconds: Double, brief: Bool = false) -> String {
+        let m = max(1, Int((seconds / 60).rounded(.up))), d = m / 1440, h = m / 60 % 24, r = m % 60
+        if d > 9 { return "\(d)d" }
+        if d > 0 { return h == 0 || brief ? "\(d)d" : "\(d)d \(h)h" }
+        if h > 0 { return r == 0 || brief ? "\(h)h" : "\(h)h \(r)m" }
+        return "\(m)m"
+    }
+}
+
 public struct EventPlan: Equatable, Sendable {
     public let event: SeasonalEvent
     public let year: Int

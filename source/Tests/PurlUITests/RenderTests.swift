@@ -98,6 +98,10 @@ final class RenderTests: XCTestCase {
         }
         for w in 0..<6 { for lv in stride(from: 0, to: 50, by: 10) { for n in Felt.things(w, level: lv) { XCTAssertTrue(PicCache.has(n), n) } } }
         let e = AppModel(store: nil); e.update { $0.prog = [50, 50, 50, 50, 50, 50, 0] }
+        for (n, m, d) in [("winter", 12, 30), ("harvest", 11, 20), ("next", 3, 1)] {
+            let day = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: m, day: d, hour: 9, minute: 30)))
+            try render("placard-\(n)", LevelMapView(flat: true, placardDay: day).environment(a), size: CGSize(width: n == "next" ? 820 : 393, height: n == "next" ? 1180 : 852))
+        }
         try render("levels-end", LevelMapView(flat: true).environment(e), size: CGSize(width: 393, height: 852))
         // back from a win, halfway: the paw is in, the next lock is open and its circle has turned coral
         let u = AppModel(store: nil); u.update { $0.prog[0] = 3 }; u.justWon = .init(world: 0, level: 2)

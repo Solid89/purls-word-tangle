@@ -49,6 +49,7 @@ struct LevelMapView: View {
     /// How far the change after a win has played: 0 the page as it was, 1 the number leaves, 2 the paw is stamped in, 3 the next lock
     /// shakes, 4 it opens and its circle turns coral, 5 the lock drops away, 6 the number pops in. Afterwards `app.justWon` is nil.
     @State var step = 0
+    var placardDay: Date? = nil              // the Mac render test sets the day
     @State private var giggled: [Int: Date] = [:]      // when a locked or finished level was last tapped (it giggles, nothing else happens)
 
     /// The loose yarn, leaves and flowers: (picture, left, top, right, bottom) on the 672 x 1432 mockup.
@@ -89,15 +90,18 @@ struct LevelMapView: View {
                         piece(d.0, g.rect(d.1, d.2, d.3, d.4)).hueRotation(.degrees((world == 2 || world == 5) && Self.flowers.contains(d.0) ? 110 : 0))
                     }
                     ForEach(Array(Felt.things(world, level: min(app.profile.prog[world], Profile.pathLevels - 1)).enumerated()), id: \.offset) { i, name in
+                        if i > 0 {                       // Purl's house stands on the first spot
                         let x = Self.spots[i].0, y: CGFloat = i == 1 && currentLevel == Self.soon ? 498 : Self.spots[i].1        // at the very end the second one makes room for the sign
                         piece(name, g.rect(x + 14, y + 28, x + 154, y + 168))
+                        }
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading).id(world).transition(.opacity)
                 path(g)
                 piece("m-d3b", g.rect(470, 162, 672, 576))                                    // needles, yarn and leaves round the tile
                 secretTile(g)
-                button("m-e1", g.rect(0, 0, 376, 295), S.eventTitle) { app.go(.event) }
+                placard(g.rect(0, 0, 376, 288))
+                house(g)
                 button("m-e2", g.rect(507, 12, 668, 176), S.settings) { app.go(.settings) }
                 bar(g)
             }
@@ -137,6 +141,25 @@ struct LevelMapView: View {
     func piece(_ name: String, _ r: CGRect) -> some View {
         Pic(name, stretch: true).frame(width: r.width, height: r.height).feltShadow(r.width / 120).position(x: r.midX, y: r.midY)
             .accessibilityHidden(true)
+    }
+
+    /// The event placard: what is on and for how long. It opens the event.
+    func placard(_ r: CGRect) -> some View {
+        Button { app.go(.event) } label: { EventPlacard(width: r.width, fixed: placardDay).feltShadow(r.width / 120) }
+            .buttonStyle(SquashStyle()).position(x: r.midX, y: r.midY)
+    }
+
+    /// The way into Purl's home (Kelly: on the level page, not in the Store).
+    func house(_ g: MapGeo) -> some View {
+        let r = g.rect(50, 304, 178, 462)
+        return Button { app.go(.home) } label: {
+            VStack(spacing: 2 * g.k) {
+                Pic("p-sy-house").frame(width: 128 * g.k, height: 128 * g.k).feltShadow(g.k)
+                Text(S.homeTitle).font(.system(size: 25 * g.k, weight: .heavy, design: .rounded)).foregroundStyle(Theme.cream)
+                    .shadow(color: .black.opacity(0.75), radius: 2 * g.k, y: 2 * g.k).fixedSize()
+            }
+        }
+        .buttonStyle(SquashStyle()).accessibilityLabel(S.homeTitle).position(x: r.midX, y: r.midY)
     }
 
     func button(_ name: String, _ r: CGRect, _ label: String, giggle: Bool = false, _ action: @escaping () -> Void) -> some View {

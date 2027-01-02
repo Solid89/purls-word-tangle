@@ -21,7 +21,6 @@ struct StoreView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(S.storeFree).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream)
-                    RoomDoor()
                     if shop.phase == .unavailable {
                         StitchedCard { Text(S.storeUnavailable).font(.system(.subheadline, design: .rounded)).foregroundStyle(Theme.ink) }
                     }
@@ -75,25 +74,4 @@ struct StoreView: View {
     }
 }
 
-/// The way into Purl's home, where the buttons she earns are spent.
-struct RoomDoor: View {
-    @Environment(AppModel.self) private var app
-    var body: some View {
-        Button { app.go(.home) } label: {
-            StitchedCard {
-                HStack(spacing: 12) {
-                    Pic("badge-home").frame(width: 52, height: 52).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(S.homeTitle).font(.system(.headline, design: .rounded, weight: .heavy))
-                        Text(S.homeDoor).font(.system(.footnote, design: .rounded))
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.headline).accessibilityHidden(true)
-                }
-                .foregroundStyle(Theme.ink)
-            }
-        }
-        .buttonStyle(SquashStyle())
-    }
-}
 #endif

@@ -11,7 +11,6 @@ enum S {
     static var title: String { t("title", "Purl's Word Tangle") }
     static var worlds: String { t("hub.worlds", "Worlds") }
     static var messages: String { t("hub.messages", "Secret Messages") }
-    static var homeDoor: String { t("home.door", "Spend your buttons and set out your collection") }
     static var map: String { t("hub.map", "Map") }
     static var home: String { t("hub.home", "Home") }
     static var daily: String { t("hub.daily", "Daily") }
@@ -105,6 +104,8 @@ enum S {
     static var goalDone: String { t("goals.done", "Done") }
     static var objectives: String { t("objectives.title", "Goals") }
     static var eventTitle: String { t("event.title", "Seasonal event") }
+    static var eventNext: String { t("event.next", "Next event") }
+    static func eventIn(_ time: String) -> String { String(format: t("event.in", "in %@"), time) }
     static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }
     static var eventComplete: String { t("event.complete", "Event complete!") }
     static func eventLevels(_ n: Int) -> String { "\(n) / 5 " + t("event.levels", "levels") }

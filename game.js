@@ -193,6 +193,15 @@ const season = () => { // the season on right now: which, the year it began, and
   return { ...x, key: x.id + y, left: end - dayNo() + 1 };
 };
 const weekNo = (n) => Math.floor((n + 3) / 7), weekend = () => (dayWorld(dayNo()) > 4 ? { key: 'w' + weekNo(dayNo()), wk: weekNo(dayNo()), left: 7 - dayWorld(dayNo()) } : null);
+// the placard on the level page: the event that is on and the time it has left, or the next one and the time until it opens
+const EVWORD = { a: 'WINTER', b: 'HEARTS', c: 'SPRING', d: 'SUMMER', e: 'SPOOKY', f: 'HARVEST', w: 'WEEKEND' };
+const inTime = (ms, brief) => { const m = Math.max(1, Math.ceil(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; const two = (a, b) => a + (b[0] === '0' || brief ? '' : ' ' + b); return d > 9 ? d + 'd' : d ? two(d + 'd', h + 'h') : h ? two(h + 'h', m % 60 + 'm') : m + 'm'; };
+const eventSign = (e, now = new Date()) => { // e: one of game.events(), or nothing
+  const y = now.getFullYear(), at = (n) => new Date(y, now.getMonth(), now.getDate() + n);
+  if (e) return { word: EVWORD[e.id[0]], time: inTime(at(e.left) - now), on: true };
+  const next = SEASONS.map((x) => { const a = new Date(y, x.from[0] - 1, x.from[1]); return [x.id, a > now ? a : new Date(y + 1, x.from[0] - 1, x.from[1])]; }).concat([['w', at(5 - dayWorld(dayNo()) + (dayWorld(dayNo()) > 4 ? 7 : 0))]]).sort((a, b) => a[1] - b[1])[0];
+  return { word: EVWORD[next[0]], time: 'in ' + inTime(next[1] - now - (next[1].getTimezoneOffset() - now.getTimezoneOffset()) * 6e4, true), on: false };
+};
 const eventPuzzle = (d) => (d.t === 's' ? EVENTS['ev' + d.id[0]][d.i] : EVENTS.wkd[d.i % 14]);
 const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }; // days since 1970, by the player's own calendar
 const dayWorld = (n) => (n + 3) % 7; // Monday is Woolly Hollow, Sunday is Moonrock Mile
@@ -724,6 +733,7 @@ class Component extends DCLogic {
     v.type = (e) => { if (e.key === 'Escape') return this.setState({ shop: null }); if (e.metaKey || e.ctrlKey || e.altKey || p.won || this.state.shop) return; if (/^[a-z]$/i.test(e.key)) this.nput(e.key.toUpperCase()); else if (e.key === 'Backspace') { e.preventDefault(); this.nback(); } };
   }
   // ---- moving on
+  goHome() { this.page(() => { this.setState({ store: null, room: 0, hung: null }); this.up({ screen: 'home', pick: null }); }); } // to Purl's rooms
   eventVals(s, img) {
     const all = this.events(), e = all.find((x) => x.t === this.state.event), days = (n) => (n > 1 ? n + ' days left' : 'Last day'), k = e && W[e.w].k, h = s.eheld, more = all.find((x) => x !== e && !x.over);
     return { event: !!this.state.event, evName: 'No event today', evLeft: s.prog[0] ? 'A weekend puzzle opens every Saturday' : 'Finish level 1 first', evPic: img('c-' + COL[CUP][0]), evLook: s.owned.includes(CUP) ? SKY : DARK, evSteps: [], evPlay: '', evGo: false, evDone: false, shutEvent: () => this.setState({ event: null }), playEvent: () => {}, evMore: !!more, moreName: more ? more.name : '', goMore: () => this.setState({ event: more.t }),
@@ -771,7 +781,7 @@ class Component extends DCLogic {
     if (v.isNote && s.np) this.noteVals(v, s);
     if (v.isHome) Object.assign(v, { hall: room > 2 ? 'hall' : '', wall: room > 2, hung: room > 2 ? this.wallVals(s, room - 3) : [] });
     const sale = this.state.store;
-    Object.assign(v, { store: !!sale && (v.isHome || v.isMap), visit: v.isMap, goHome: () => this.page(() => { this.setState({ store: null, room: 0, hung: null }); this.up({ screen: 'home', pick: null }); }), openStore: () => this.setState({ store: 'open' }), shutStore: () => this.setState({ store: null }), storeNote: sale && sale !== 'open' ? sale : 'You have ' + s.coins + ' buttons',
+    Object.assign(v, { store: !!sale && (v.isHome || v.isMap), openStore: () => this.setState({ store: 'open' }), shutStore: () => this.setState({ store: null }), storeNote: sale && sale !== 'open' ? sale : 'You have ' + s.coins + ' buttons',
       goods: STORE.map(([c, cost]) => { const has = s.owned.includes(c); return { img: img('c-' + COL[c][0]), cost: has ? '' : cost, sale: !has, has, dim: has ? 0.35 : s.coins < cost ? 0.6 : 1, label: COL[c][1] + (has ? ', already yours' : ', ' + cost + ' buttons'), buy: () => this.purchase(c, cost) }; }) });
     if (v.isHome) {
       Object.assign(v, { next2: room < (this.behind(s) ? 2 + this.sides(s) : wide() ? 1 : 2), back2: room > 0, nextRoom: wide() && room === 1 ? 3 : room + 1, backRoom: wide() && room === 3 ? 1 : room - 1, goNext: () => { if (!this.justDragged()) this.slide(1, 0, () => this.setState({ room: wide() && room === 1 ? 3 : room + 1, hung: null })); }, goBack: () => { if (!this.justDragged()) this.slide(-1, 0, () => this.setState({ room: wide() && room === 3 ? 1 : room - 1 })); }, pet: () => this.pet(), dusk: this.state.dusk ? 1 : 0, duskAt: this.state.dusk && this.state.dusk.room === room ? `${this.state.dusk.x + (LAY ? 488.5 : 0)}px ${this.state.dusk.y}px` : (LAY ? 683.5 : 195) + 'px 250px' });
