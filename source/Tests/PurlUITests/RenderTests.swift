@@ -61,7 +61,7 @@ final class RenderTests: XCTestCase {
         }
         // the daily, finished: the felt card with Purl waving
         let d = AppModel(store: nil); d.update { $0.markSeen(Seen.worldsTutorial) }
-        let today = PlayModel(app: d, daily: DailyPlan(day: DayClock.dayNumber(), profile: d.profile))
+        let today = PlayModel(app: d, daily: DailyPlan(day: 20822, profile: d.profile))     // a Monday: Woolly Hollow, where every square is typed
         if let today {
             today.still = true
             for _ in 0..<8 {                                          // frozen squares open as their neighbours are filled, so go round again
