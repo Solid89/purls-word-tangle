@@ -177,9 +177,9 @@ final class RenderTests: XCTestCase {
         let app = AppModel(store: store)
         app.update { $0.buttons = 77 }
         XCTAssertEqual(store.load().buttons, 77)
-        app.go(.worlds); app.go(.map)
-        XCTAssertEqual(app.path, [.worlds, .map])
-        app.back(); XCTAssertEqual(app.path, [.worlds])
+        app.go(.store); app.go(.daily)
+        XCTAssertEqual(app.path, [.store, .daily])
+        app.back(); XCTAssertEqual(app.path, [.store])
         app.home(); XCTAssertTrue(app.path.isEmpty)
     }
 }
