@@ -160,6 +160,7 @@ final class RenderTests: XCTestCase {
             try render(name, SecretScreen(app: b, index: i).environment(b), size: sz)
         }
         try render("guide-twist", SecretIntro(settled: true, twist: 6) { }.environment(a), size: size)
+        PlayModel.pictures = true                                     // the finished message is pictured at rest
         let c = AppModel(store: nil); c.update { $0.prog[0] = 5; $0.markSeen(Seen.envelopeIntro) }
         if let m = SecretModel(app: c, index: 0) {
             m.type(m.puzzle.state.sel == "Q" ? "X" : "Q"); m.check()
