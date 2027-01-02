@@ -205,6 +205,7 @@ struct SecretBody: View {
         let daily = model.daily != nil
         return HStack(spacing: big ? 16 : 8) {
             RedHomeButton(size: big ? 72 : 48) { app.home() }.buttonStyle(SquashStyle()).accessibilityLabel(S.back)
+            if !wide { Spacer(minLength: 0) }
             LevelHeaderCard(title: daily ? S.daily : Content.shared.worlds[world].name, sub: daily ? "" : S.message(model.index % 10 + 1),
                             stars: min(3, max(1, 3 - model.puzzle.state.used)), big: big).frame(width: big ? 290 : 168, height: big ? 90 : 54)
             if wide { title.frame(maxWidth: .infinity) } else { Spacer(minLength: 0) }

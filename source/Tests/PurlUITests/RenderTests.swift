@@ -172,7 +172,7 @@ final class RenderTests: XCTestCase {
             try render("secret-wrong", SecretBody(model: m).environment(c).background(Theme.deepTeal), size: size)
             while !m.puzzle.state.won, let s = m.puzzle.open().first(where: { m.puzzle.value($0) != m.puzzle.m.real($0) }) { m.select(s); m.type(m.puzzle.m.real(s)) }
             XCTAssertTrue(m.puzzle.state.won)
-            try render("secret-won", SecretBody(model: m).environment(c).background(Theme.deepTeal).overlay { SecretWin(model: m, settled: true) { } }, size: size)
+            try render("secret-won", SecretBody(model: m).background(Theme.deepTeal).overlay { SecretWin(model: m, settled: true) { } }.environment(c), size: size)
         } else { XCTFail("the first message should open at level 5") }
     }
 

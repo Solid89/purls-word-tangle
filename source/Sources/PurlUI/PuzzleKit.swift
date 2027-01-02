@@ -80,11 +80,11 @@ struct BalanceCard: View {
     var body: some View {
         ZStack {
             NineSlice(name: "p-cnt", cap: 34, scale: big ? 2.6 : 3.4)
-            HStack(spacing: big ? 10 : 6) {
-                Pic("p-coin") { Image(systemName: "circle.grid.2x2.fill").foregroundStyle(Theme.gold) }.frame(width: big ? 40 : 26, height: big ? 40 : 26)
-                Text("\(count)").font(.system(size: big ? 32 : 20, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown)
+            HStack(spacing: big ? 10 : 4) {
+                Pic("p-coin") { Image(systemName: "circle.grid.2x2.fill").foregroundStyle(Theme.gold) }.frame(width: big ? 40 : 22, height: big ? 40 : 22)
+                Text("\(count)").font(.system(size: big ? 32 : 20, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown).lineLimit(1).minimumScaleFactor(0.5)
             }
-            .padding(.horizontal, big ? 20 : 12)
+            .padding(.horizontal, big ? 20 : 9)
         }
         .feltShadow(big ? 1.4 : 0.8)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(S.buttons) \(count)")
