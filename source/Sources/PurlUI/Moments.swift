@@ -23,7 +23,7 @@ struct UfoMoment: View {
                 .frame(height: 170)
                 .offset(y: landed ? 0 : -420)
                 Text(S.ufoBody).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Theme.cream).multilineTextAlignment(.center)
-                PurlStandIn(cheer: true).scaleEffect(0.7).frame(height: 84)
+                HoppingPurl().scaleEffect(0.7).frame(height: 84)
                 Button(S.ok, action: done).buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.stitch)
             }
             .padding(28)
@@ -50,6 +50,24 @@ struct UfoMoment: View {
             HStack(spacing: 30) { ForEach(0..<3, id: \.self) { _ in Circle().fill(Theme.gold).frame(width: 12, height: 12) } }
         }
         .accessibilityLabel(S.ufoTitle)
+    }
+}
+
+/// Purl, the orange felt cat, waving. The cat hops.
+struct HoppingPurl: View {
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        Pic("h-cat").frame(width: 132, height: 136)
+            .offset(y: !still && up ? -10 : 0)
+            .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true)) { up = true } }
+            .accessibilityHidden(true)
+    }
+}
+
+struct Triangle: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path(); p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath(); return p
     }
 }
 #endif

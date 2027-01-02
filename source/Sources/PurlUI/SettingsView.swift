@@ -80,17 +80,4 @@ struct RestoreCard: View {
     }
 }
 #endif
-
-/// The pause menu used on every puzzle screen.
-struct PauseMenu: View {
-    @Environment(AppModel.self) private var app
-    var body: some View {
-        Menu {
-            Button(S.resume, systemImage: "play.fill") {}
-            Button(S.settings, systemImage: "gearshape.fill") { app.go(.settings) }
-            Button(S.leave, systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { app.back() }
-        } label: { Image(systemName: "pause.circle.fill").font(.title2).frame(width: 44, height: 44) }
-        .accessibilityLabel(S.pause)
-    }
-}
 #endif

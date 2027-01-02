@@ -74,53 +74,6 @@ final class SecretModel {
     }
 }
 
-/// The back of the quilt: ten embroidery hoops per world. Locked ones stay visible, with the reason.
-struct MessagesView: View {
-    @Environment(AppModel.self) private var app
-    private let content = Content.shared
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-
-    var body: some View {
-        ZStack {
-            Theme.deepTeal.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !app.profile.isQuiltTurned {
-                        StitchedCard { Text(S.quiltClosed).font(.system(.headline, design: .rounded)).foregroundStyle(Theme.ink) }
-                    }
-                    ForEach(content.worlds, id: \.index) { w in
-                        Text(w.name).font(.system(.title3, design: .rounded, weight: .heavy)).foregroundStyle(Theme.cream)
-                        LazyVGrid(columns: columns, spacing: 12) { ForEach(shown(w.index), id: \.self) { hoop($0) } }
-                    }
-                }
-                .padding(16)
-            }
-        }
-        .purlScreen(S.secretTitle)
-    }
-
-    func shown(_ w: Int) -> [Int] { Profile.story(world: w) }
-
-    func hoop(_ i: Int) -> some View {
-        let can = app.profile.canRead(message: i), read = app.profile.messages[i] > 0
-        let place = (shown(i / 10).firstIndex(of: i) ?? 0) + 1
-        return Button { if can { app.go(.secret(i)) } } label: {
-            ZStack {
-                Circle().fill(can ? Theme.cream : Theme.teal)
-                Circle().inset(by: 5).stroke(Theme.stitch.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-                VStack(spacing: 2) {
-                    Image(systemName: read ? "checkmark.seal.fill" : (can ? "envelope.fill" : "lock.fill")).font(.title2)
-                    Text("\(place)").font(.system(.headline, design: .rounded, weight: .heavy))
-                }
-                .foregroundStyle(can ? Theme.ink : Theme.cream)
-            }
-            .aspectRatio(1, contentMode: .fit)
-        }
-        .buttonStyle(SquashStyle()).disabled(!can)
-        .accessibilityLabel("Message \(place), " + (read ? "read, \(S.starsOf(app.profile.messages[i]))" : (can ? "to read" : S.locked)))
-    }
-}
-
 struct SecretScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model: SecretModel?
@@ -160,7 +113,7 @@ struct SecretBody: View {
     /// The tutorial still to show: the first two pages, then one page per world with something different.
     private var guide: Int? {
         if !app.profile.hasSeen(Seen.envelopeIntro) { return 0 }
-        return world > 0 && !app.profile.hasSeen(Seen.message(world)) ? world : nil
+        return world > 0 && !S.messageTip(world).isEmpty && !app.profile.hasSeen(Seen.message(world)) ? world : nil
     }
 
     var body: some View {
@@ -325,7 +278,6 @@ struct SecretSquare: View {
     private func spoken(_ value: Character?, worn: Bool) -> String {
         let m = model.puzzle.m, c = m.cells[k].c
         var name = m.icon(c) ?? "symbol"
-        if let twin = m.cogs[c] { name = "cog \(twin)" }
         if worn { name = "worn symbol" }
         if hidden { name = "covered" }
         var letter = "empty"
@@ -405,9 +357,7 @@ struct SecretSquare: View {
 
     @ViewBuilder private func symbol(_ m: SecretMessage, _ c: Character, worn: Bool) -> some View {
         if worn { wornPatch }
-        else if let twin = m.cogs[c] {
-            Pic("p-sy-cog").overlay { Text(String(twin)).font(.system(size: size * 0.32, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) }.feltShadow(size / 130)
-        } else { Pic("p-sy-" + (m.icon(c) ?? "star")).feltShadow(size / 130) }
+        else { Pic("p-sy-" + (m.icon(c) ?? "star")).feltShadow(size / 130) }
     }
 
     private var wornPatch: some View {
@@ -461,19 +411,16 @@ struct SecretKeys: View {
         return Pic(off ? "key-used" : "key-normal", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(plain) }.feltShadow(0.5, strength: 0.8)
     }
 
-    /// The symbol this letter is used for, on the key's corner (a cog shows its letter).
+    /// The symbol this letter is used for, on the key's corner.
     private func badge(_ sym: Character) -> some View {
-        let m = model.puzzle.m, twin = m.cogs[sym], name = twin != nil ? "cog" : (m.icon(sym) ?? "star"), z = height * 0.58
-        return Pic("p-sk-" + name)
-            .overlay { if let twin { Text(String(twin)).font(.system(size: height * 0.27, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) } }
+        let z = height * 0.58
+        return Pic("p-sk-" + (model.puzzle.m.icon(sym) ?? "star"))
             .frame(width: z, height: z).feltShadow(0.35).offset(x: height * 0.2, y: -height * 0.28)
     }
 
     private func spoken(_ ch: Character, _ sym: Character?) -> String {
         guard let sym else { return String(ch) }
-        let m = model.puzzle.m
-        if let twin = m.cogs[sym] { return "\(ch), used for cog \(twin)" }
-        return "\(ch), used for \(m.icon(sym) ?? "a symbol")"
+        return "\(ch), used for \(model.puzzle.m.icon(sym) ?? "a symbol")"
     }
 }
 #endif

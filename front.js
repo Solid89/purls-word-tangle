@@ -1,5 +1,5 @@
-// The front of the game, matching the Swift game: a title page, then a hub with two doors (Worlds and Secret Messages),
-// and a red Home button on every other screen. It sits in front of the old game and only calls its own navigation.
+// The front of the game, matching the Swift game: the loading screen, the title page and the level page, with the clipboard, the calendar
+// and the trophies over it, and a red Home button on every other screen. The game's own sheets (settings, store, event) open over the level page.
 (function () {
   const stage = document.getElementById('stage'); if (!stage || typeof game === 'undefined') return;
   const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
@@ -24,24 +24,10 @@
         <div class="f-splash" id="fSplash"></div>
         <button id="fPlay" class="f-play2" type="button" aria-label="Play"><img src="img/p-play-patch.webp" alt="" draggable="false"><span class="pw">Play</span></button>`)}</section>
     <section id="fMap" class="fp fx" aria-label="Levels"><div class="mk"></div><div class="ms" id="mStage"><img class="mp" style="--l:63.542%;--t:0.000%;--w:11.310%" data-fl src="img/m-d1.webp" alt="" draggable="false"><img class="mp" style="--l:93.155%;--t:10.056%;--w:5.952%" src="img/m-d2.webp" alt="" draggable="false"><img class="mp" style="--l:22.173%;--t:32.402%;--w:12.649%" data-fl src="img/m-d6.webp" alt="" draggable="false"><img class="mp" style="--l:76.190%;--t:47.346%;--w:12.500%" data-fl src="img/m-d9b.webp" alt="" draggable="false"><img class="mp" style="--l:21.577%;--t:56.774%;--w:12.649%" data-fl src="img/m-d10.webp" alt="" draggable="false"><img class="mp" style="--l:87.351%;--t:64.665%;--w:12.649%" src="img/m-d12.webp" alt="" draggable="false"><img class="mp" style="--l:19.345%;--t:84.078%;--w:13.542%" src="img/m-d14.webp" alt="" draggable="false"><img class="mp" style="--l:90.179%;--t:85.196%;--w:7.738%" src="img/m-d15.webp" alt="" draggable="false"><div id="mThings"></div><div class="m-scroll" id="mScroll"><div class="m-content" id="mContent"></div></div><img class="mp" style="--l:69.940%;--t:11.313%;--w:30.060%" src="img/m-d3b.webp" alt="" draggable="false"><div id="mLock" class="mp" role="img" aria-label="Secret message locked" style="--l:70.536%;--t:22.067%;--w:23.512%"><img src="img/m-lock-tile.webp" alt="" draggable="false"><b id="mCount"></b></div><button id="mMsgs" class="mb" type="button" aria-label="Secret message" style="--l:63.839%;--t:46.788%;--w:34.524%;display:none"><img src="img/m-d9.webp" alt="" draggable="false"></button><button id="mEvent" class="mb" type="button" aria-label="Events" style="--l:0.000%;--t:0.000%;--w:55.952%"><img src="img/m-e1.webp" alt="" draggable="false"></button><button id="mGear" class="mb" type="button" aria-label="Settings" style="--l:75.446%;--t:0.838%;--w:23.958%"><img src="img/m-e2.webp" alt="" draggable="false"></button><div class="m-bar" style="--t:84.777%"><img class="m-barimg" id="mBar" src="img/m-bar.webp" alt="" draggable="false"><button class="mi" id="mStore" type="button" aria-label="Store" style="left:calc(var(--u)*38);top:calc(var(--u)*52)"><img src="img/m-i-cart.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mAwards" type="button" aria-label="Awards" style="left:calc(var(--u)*205);top:calc(var(--u)*52)"><img src="img/m-i-trophy.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mDaily" type="button" aria-label="Daily" style="left:calc(var(--u)*368);top:calc(var(--u)*52)"><img src="img/m-i-calendar.webp" alt="" style="width:calc(var(--u)*88);height:calc(var(--u)*88)"></button><button class="mi" id="mGoals" type="button" aria-label="Goals" style="left:calc(var(--u)*532);top:calc(var(--u)*52)"><img src="img/m-clip.webp" alt="" style="width:calc(var(--u)*74);height:calc(var(--u)*74)"><span class="cks"><em class="ck" data-i="0"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="1"><img src="img/m-chk.webp" alt=""></em><em class="ck" data-i="2"><img src="img/m-chk.webp" alt=""></em></span></button></div></section>
-    <section id="fHub" class="fp">
-      <button id="fGear" class="f-round f-gear" type="button" aria-label="Settings"><img src="img/f-gear.webp" alt="" draggable="false"></button>
-      <div class="f-plaque"><h1>Purl's Word Tangle</h1></div>
-      <div class="f-doors">
-        <button id="fWorlds" class="f-door" type="button"><img src="img/f-door-w.webp" alt="" draggable="false"><b>Worlds</b><small>Join the yarn, find the word</small></button>
-        <button id="fMsgs" class="f-door" type="button"><img src="img/f-door-m.webp" alt="" draggable="false"><b>Secret Messages</b><small>Crack the icon key</small></button>
-      </div>
-      <img class="f-hubpurl" src="img/h-cat.webp" alt="" draggable="false">
-      <div class="f-bar">
-        <button id="fMap" type="button"><img src="img/f-pin.webp" alt=""><span>Map</span></button>
-        <button id="fHome" type="button"><img src="img/f-home.webp" alt=""><span>Home</span></button>
-        <button id="fDaily" type="button"><img src="img/f-cal.webp" alt=""><span>Daily</span></button>
-      </div>
-    </section>
   </div>`);
   const home = el(`<button id="fRed" class="f-round" type="button" aria-label="Home"><img src="img/f-home.webp" alt="" draggable="false"></button>`);
   document.body.appendChild(front); stage.appendChild(home);   // the front fills the whole window; the red Home button stays inside the game
-  const $ = (id) => document.getElementById(id), title = $('fTitle'), hub = $('fHub'), load = $('fLoad'), mapS = $('fMap');
+  const $ = (id) => document.getElementById(id), title = $('fTitle'), load = $('fLoad'), mapS = $('fMap');
   let shown = 'load';
   // A whole-page change: Kelly's knit closes softly over the old page, the page changes behind it, and it opens on the new one.
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, veil = el('<div id="veil" aria-hidden="true"></div>'); let turning = false; document.body.appendChild(veil);
@@ -54,16 +40,15 @@
       }
     }, 240);
   };
-  const show = (w) => { shown = w; front.style.display = w ? 'block' : 'none'; title.style.display = w === 'title' ? 'block' : 'none'; load.style.display = w === 'load' ? 'block' : 'none'; hub.style.display = w === 'hub' ? 'flex' : 'none'; mapS.style.display = w === 'map' ? 'block' : 'none'; if (w === 'map') buildMap(); home.style.display = 'none'; sync(); };
-  const sync = () => { try { home.style.display = !shown && ['map', 'path', 'play', 'back', 'note', 'home', 'daily', 'end'].includes(game.g().screen) ? 'flex' : 'none'; } catch (e) { /* the game is still starting */ } };
+  const show = (w) => { shown = w; front.style.display = w ? 'block' : 'none'; title.style.display = w === 'title' ? 'block' : 'none'; load.style.display = w === 'load' ? 'block' : 'none'; mapS.style.display = w === 'map' ? 'block' : 'none'; if (w === 'map') buildMap(); home.style.display = 'none'; sync(); };
+  const sync = () => { try { home.style.display = !shown && ['play', 'note', 'home', 'end'].includes(game.g().screen) ? 'flex' : 'none'; } catch (e) { /* the game is still starting */ } };
   setInterval(sync, 300);
-  const to = (screen, after) => () => page(() => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), screen, turned: game.sides(s), go: null, open: game.opened(s) }); if (after) after(); } catch (e) { console.error(e); } show(null); });
+  game.page = (change) => page(() => { change(); show(game.g().screen === 'map' ? 'map' : null); });
+  // off whatever is on the board, which is kept, and back to the level page
+  const levels = (x) => { const s = game.g(); game.setState({ menu: null, event: null, store: null, shop: null, hung: null }); if (s.screen !== 'map') game.up({ ...game.leave(s), pick: null, screen: 'map', ...x }); show('map'); };
+  const open = (change) => page(() => { try { game.setState({ menu: null, event: null, store: null }); game.up(game.leave(game.g())); change(); } catch (e) { console.error(e); } show(null); });
   $('fPlay').onclick = () => page(() => show('map'));
-  $('fWorlds').onclick = to('map');
-  $('fMsgs').onclick = to('back');
-  $('fHome').onclick = to('home'); $('fDaily').onclick = to('daily');
-  $('fGear').onclick = to('map', () => game.setState({ menu: 'open' }));
-  home.onclick = () => page(() => show('map'));
+  home.onclick = () => page(() => levels());
 
   // ---- the main level page (after Play): Kelly's mockup pieces, the straight level path on the knitted ribbon.
   // The page only moves up: finished levels show a paw and are not replayed; 5 levels either side can be pulled into view.
@@ -94,23 +79,14 @@
   })();
   const PITCH = 204, BEFORE = 5, EXTRA = 5;
   const curWorld = () => { const s = game.g(); for (let i = 0; i < HERE; i++) if (s.prog[i] < PATH) return i; return HERE - 1; };   // the first world that is not finished
-  // straight onto the board: no old path page and no rolling cloth in between
-  const startLevel = (w, lv) => { if (game.can(game.g(), w, lv)) page(() => { try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), w, lv, go: null, turned: game.sides(s), open: game.opened(s) }); game.start(); } catch (e) { console.error(e); } show(null); }); };
-  // the clipboard's Daily Puzzle button: straight onto today's board
-  let straight = false;
-  const daily = () => page(() => { gs.classList.remove('on', 'off'); try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); straight = true; game.openDaily(); } catch (e) { console.error(e); } show(null); });
-  // the win card's button: back to the level page, where the finished level gets its paw and the next one unlocks.
-  const oldHang = game.hang.bind(game); game.hang = () => { // a finished message hangs itself up at home; its button goes back to the levels, like a level's
-    if (game.g().np.i === NOTES.length - 1) return oldHang();
-    page(() => { try { game.up({ ...game.leave(game.g()), np: null, screen: 'path', turned: game.sides(game.g()), go: null }); } catch (e) { console.error(e); } show('map'); });
-  };
-  const oldNext = game.next.bind(game);
+  const startLevel = (w, lv) => { if (game.can(game.g(), w, lv)) open(() => { game.up({ w, lv }); game.start(); }); };
+  const daily = () => { gs.classList.remove('on', 'off'); open(() => game.openDaily()); };      // the clipboard's Daily Puzzle button
+  // a finished message goes back to the levels, like a level. The last one of all leads to the closing scene
+  game.hang = () => (game.g().np.i === NOTES.length - 1 ? game.lookUp() : page(() => levels()));
+  // the win card's button: back to the level page, where the finished level gets its paw and the next one unlocks
   game.next = () => page(() => {
-    const s = game.g(); if (s.dp && !straight) return oldNext();
-    if (s.dp) { straight = false; game.up({ ...game.leave(s), go: null, screen: 'map', turned: game.sides(s), open: game.opened(s) }); return show('map'); }   // from the clipboard, and back to the level page
-    const w = s.w;
-    if (s.lv === PATH - 1 && w < HERE - 1 && !s.open[w + 1]) game.up({ open: s.open.map((o, i) => o || i === w + 1) });       // the fiftieth level opens the next world
-    game.up({ ...game.leave(s), go: null, screen: 'path', turned: game.sides(s), open: game.opened(game.g()) }); show('map');
+    const s = game.g(), w = s.w; if (s.dp) { levels(); if (s.dp.t) game.setState({ event: s.dp.t }); return; }
+    levels(s.lv === PATH - 1 && w < HERE - 1 && !s.open[w + 1] ? { open: s.open.map((o, i) => o || i === w + 1) } : {});       // the fiftieth level opens the next world
   });
   let lastDone = [false, false, false];
   // What the page last showed. When a level was won since, the page opens as it was and the change plays once:
@@ -187,9 +163,9 @@
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
-  $('mEvent').onclick = to('map'); $('mMsgs').onclick = () => { const s = game.g(), i = game.nextNote(s, game.noteWorld(s, curWorld())); if (i < 0 || game.waits(s, i)) return; page(() => { try { game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); game.openNote(i); } catch (e) { console.error(e); } show(null); }); };   /* the envelope opens straight into its message */
-  $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
-  $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
+  $('mEvent').onclick = () => { const e = game.events(); game.setState({ event: (e.find((x) => !x.over) || e[0] || { t: 'none' }).t }); };
+  $('mMsgs').onclick = () => { const s = game.g(), i = game.nextNote(s, game.noteWorld(s, curWorld())); if (i >= 0 && !game.waits(s, i)) open(() => game.openNote(i)); };      // the envelope opens straight into its message
+  $('mStore').onclick = () => game.setState({ store: 'open' }); $('mAwards').onclick = () => awards(); $('mGear').onclick = () => game.setState({ menu: 'open' });
   $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
   const art = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
@@ -298,8 +274,6 @@
   pulls(as, box, close, (t, d) => { const l = inList(t); return !l || (d > 0 && l.scrollTop <= 0); });
   let early = false; function ahead() { if (early) return; early = true; ['frame', 'tab', 'tabon', 'card', 'i1', 'i2', 'i3', 'date', 'fill', 'ball', 'track', 'cardx', 'lock', 'spark', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => ['r' + i, 'r' + i + 'x', 'm' + i, 'm' + i + 'x', 'c' + i, ...(i < 9 ? ['d' + i] : [])])].forEach((n) => { const i = new Image(); i.src = art('aw-' + n); early = [].concat(early, i); }); } // its pictures are fetched before it is opened
   function badge(s) { setTimeout(ahead, 900); const n = game.waiting(s).length, b = $('mAwards'); let e = b.querySelector('em'); if (!n) { if (e) e.remove(); } else { if (!e) { e = document.createElement('em'); b.appendChild(e); } e.textContent = n; } b.setAttribute('aria-label', n ? `Awards, ${n} to claim` : 'Awards'); }
-  // anything in the old game that still asks for its Daily page gets the level page with the two cards
-  const up0 = game.up.bind(game); game.up = (x) => { if (x && x.screen === 'daily' && !shown) { return page(() => { up0({ ...x, screen: 'map' }); show('map'); if (after) { const f = after; after = () => { f(); calendar(); }; } else calendar(); }); } return up0(x); };
   // the loading screen: every launch, at least 1.8 s, one saying per launch (the first launch is "Untangling letters...")
   const SAYINGS = ['Untangling letters...', 'Winding the yarn...', 'Threading the needle...', 'Counting stitches...', 'Fluffing the felt...', 'Purl is stretching...', 'Sorting the buttons...', 'Hunting for the missing word...'];
   let n = 0; try { n = parseInt(localStorage.getItem('purl-launch-count') || '0', 10) || 0; localStorage.setItem('purl-launch-count', String(n + 1)); } catch (e) { /* private mode: always the first saying */ }
@@ -314,7 +288,7 @@
     if (shown !== 'load') return;
     const sp = $('fSplash'), cols = ['#F08A3C', '#E8A838', '#E2604B', '#2E8F95', '#F6C453'];
     sp.innerHTML = '<i></i>' + Array.from({ length: 14 }, (_, k) => `<b style="--a:${Math.round(k * 360 / 14 + 8)}deg;--c:${cols[k % cols.length]}"></b>`).join('');
-    shown = 'title'; title.style.display = 'block'; hub.style.display = 'none';
+    shown = 'title'; title.style.display = 'block';
     load.classList.add('fadeout'); setTimeout(() => $('fPlay').classList.add('pop'), calm ? 0 : 380);
     setTimeout(() => { load.style.display = 'none'; load.classList.remove('fadeout'); }, 700);
   }, 2850);

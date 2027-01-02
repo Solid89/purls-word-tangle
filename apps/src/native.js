@@ -25,20 +25,22 @@ function mirror() {
 }
 const load = (src) => new Promise((yes, no) => { const s = document.createElement('script'); s.src = src; s.onload = yes; s.onerror = no; document.body.appendChild(s); });
 
-// Android's back button: close what is open, else one screen back; from the map it leaves the game.
+// Android's back button: close what is open, else back to the level page; from there it leaves the game.
 function back() {
   const game = window.game; if (!game || game.moving) return;
   const s = game.g(), t = game.state, v = game.renderVals();
   if (t.shop) return game.setState({ shop: null });
   if (t.store) return game.setState({ store: null });
   if (t.menu || t.event) return game.setState({ menu: null, event: null });
-  const way = { play: v.goPath, note: v.goBackside, back: v.goFront, end: v.goTake }[s.screen] || (s.screen === 'map' ? () => App.minimizeApp() : v.goMap);
-  way();
+  if (s.screen === 'end') return v.goTake();
+  const red = document.getElementById('fRed'); // on every screen but the level page the red Home button is there, and does the same
+  if (red && red.style.display !== 'none') red.click(); else App.minimizeApp();
 }
 
 async function start() {
   await Promise.race([restore().catch(() => {}), wait(2500)]); mirror();
-  await load('game.js'); [60, 300, 1000].forEach((ms) => setTimeout(() => dispatchEvent(new Event('resize')), ms)); // the phone may tell its safe edges a little late
+  for (const part of ['game.js', 'front.js', 'felt.js']) await load(part);
+  [60, 300, 1000].forEach((ms) => setTimeout(() => dispatchEvent(new Event('resize')), ms)); // the phone may tell its safe edges a little late
   App.addListener('backButton', back);
   // Purl stays up until the first screen's letters and pictures are ready to show
   const pics = [...document.images].map((i) => i.decode().catch(() => {}));

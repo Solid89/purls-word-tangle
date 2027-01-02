@@ -8,7 +8,6 @@ struct HomeView: View {
     @Environment(AppModel.self) private var app
     @State private var room = 0
     @State private var picked: Int?
-    @State private var shopOpen = false
     private let content = Content.shared
     private let per = Profile.spacesPerRoom
     /// `flat` draws the content without its scroll view, for the Mac render test (scroll views draw blank there).
@@ -21,7 +20,6 @@ struct HomeView: View {
             Color(red: 0.55, green: 0.36, blue: 0.22).ignoresSafeArea()
             if flat { page } else { ScrollView { page } }
         }
-        .safeAreaInset(edge: .bottom) { iconBar }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -43,20 +41,9 @@ struct HomeView: View {
         .frame(maxWidth: 760)
     }
 
-    /// Icon-only buttons along the bottom: World Map, Awards, Daily, Store (no Home button here: you are home).
-    var iconBar: some View {
-        HStack(spacing: 22) {
-            RoundNav(art: "nav-pin", symbol: "map.fill", label: S.map, size: 54) { app.go(.map) }
-            RoundNav(art: "nav-trophy", symbol: "trophy.fill", label: S.achievements, size: 54) { app.go(.achievements) }
-            RoundNav(art: "nav-calendar", symbol: "calendar", label: S.daily, size: 54) { app.go(.daily) }
-            RoundNav(art: "nav-cart", symbol: "cart.fill", label: S.store, size: 54) { app.go(.store) }
-        }
-        .padding(.vertical, 8).frame(maxWidth: .infinity)
-        .background(Color(red: 0.55, green: 0.36, blue: 0.22))
-    }
-
     var topBar: some View {
         HStack {
+            RedHomeButton { app.home() }
             TitlePlacard(title: S.homeTitle, badge: "badge-home")
             ButtonsBalance(count: app.profile.buttons)
             RoundNav(art: "nav-gear", symbol: "gearshape.fill", label: S.settings, size: 44) { app.go(.settings) }
@@ -129,18 +116,12 @@ struct HomeView: View {
     var floor: some View {
         ZStack {
             Pic("home-room", stretch: true) { RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.72, green: 0.48, blue: 0.28)) }
-            if PicCache.has("h-cat") {
-                HStack(alignment: .bottom) {
-                    Pic("shelf-unit").frame(width: 78).padding(.trailing, 6)
-                    PurlPose(.wave, height: 150).frame(maxWidth: 240)
-                    Pic("pouf-yellow").frame(width: 70).padding(.leading, 4)
-                }
-                .padding(.horizontal, 12).padding(.top, 70).padding(.bottom, 12)
-            } else {
-                Ellipse().fill(Color(red: 0.60, green: 0.40, blue: 0.70)).frame(height: 70).offset(y: 34)
-                Ellipse().stroke(Theme.cream, style: StrokeStyle(lineWidth: 3, dash: [8, 5])).frame(width: 190, height: 52).offset(y: 34)
-                PurlStandIn().scaleEffect(0.9).offset(y: -6)
+            HStack(alignment: .bottom) {
+                Pic("shelf-unit").frame(width: 78).padding(.trailing, 6)
+                PurlPose(.wave, height: 150).frame(maxWidth: 240)
+                Pic("pouf-yellow").frame(width: 70).padding(.leading, 4)
             }
+            .padding(.horizontal, 12).padding(.top, 70).padding(.bottom, 12)
         }
         .frame(height: 230)
         .accessibilityElement(children: .ignore).accessibilityLabel(S.purlAtHome)
@@ -243,14 +224,7 @@ struct Collectible: View {
     let index: Int, size: CGFloat
     var body: some View {
         let id = Content.shared.collectibles[index].id
-        Pic("c-" + id) {        // Kelly's felt collectible from the package; else the app's asset catalog; else a gold letter
-            ArtImage(name: "c-" + id) {
-                ZStack {
-                    Circle().fill(Theme.gold)
-                    Text(String(Content.shared.collectibles[index].name.prefix(1))).font(.system(size: size * 0.5, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
-                }
-            }
-        }
+        Pic("c-" + id)
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }

@@ -11,6 +11,7 @@ enum S {
     static var title: String { t("title", "Purl's Word Tangle") }
     static var worlds: String { t("hub.worlds", "Worlds") }
     static var messages: String { t("hub.messages", "Secret Messages") }
+    static var homeDoor: String { t("home.door", "Spend your buttons and set out your collection") }
     static var map: String { t("hub.map", "Map") }
     static var home: String { t("hub.home", "Home") }
     static var daily: String { t("hub.daily", "Daily") }
@@ -18,8 +19,6 @@ enum S {
     static var back: String { t("nav.back", "Back") }
     static var comingSoon: String { t("soon", "Coming soon!") }
     static var buttons: String { t("buttons", "Buttons") }
-    static var worldsBlurb: String { t("hub.worlds.blurb", "Join the yarn, find the word") }
-    static var messagesBlurb: String { t("hub.messages.blurb", "Crack the icon key") }
     static var hint: String { t("play.hint", "Hint") }
     static var check: String { t("play.check", "Check") }
     static var undo: String { t("play.undo", "Undo") }
@@ -29,7 +28,6 @@ enum S {
     static var outOfChecks: String { t("play.outChecks", "Out of checks") }
     static var outBody: String { t("play.outBody", "Earn more from the daily calendar and the daily clipboard, or get some in the store.") }
     static var ok: String { t("ok", "OK") }
-    static var levelDone: String { t("play.done", "Level complete") }
     static var next: String { t("play.next", "Continue") }
     static var toPath: String { t("play.toPath", "Back to levels") }
     static func levels(_ a: Int, _ b: Int) -> String { t("levels", "Levels") + " \(a)\u{2013}\(b)" }
@@ -37,21 +35,9 @@ enum S {
     static func level(_ n: Int) -> String { t("level", "Level") + " \(n)" }
     static func earned(_ n: Int) -> String { "+\(n) " + t("buttons.lower", "buttons") }
     static func starsOf(_ n: Int) -> String { "\(n) " + t("stars", "stars") }
-    static func finishToOpen(_ n: Int, _ world: String) -> String { t("open.pre", "Finish") + " \(n) " + t("open.mid", "levels in") + " " + world + " " + t("open.post", "to open") }
     static func needStars(_ n: Int) -> String { t("needStars", "Needs") + " \(n) " + t("stars", "stars") }
     static var pairs: String { t("play.pairs", "Pick a pair of candies") }
-    static var secretTitle: String { t("msg.title", "Secret Messages") }
-    static var quiltClosed: String { t("msg.closed", "Finish 5 levels in Woolly Hollow and a corner of the quilt comes loose.") }
-    static var msgWorldWait: String { t("msg.wait", "Read every message in the world before this one.") }
-    static var msgTap: String { t("msg.tap", "Tap a symbol, then a letter. Every square with that symbol changes.") }
-    static var msgDone: String { t("msg.done", "Message read") }
-    static var dailyTitle: String { t("daily.title", "Daily puzzle") }
-    static var dailyDone: String { t("daily.done", "Done for today. Come back tomorrow!") }
-    static var dailyPlay: String { t("daily.play", "Play today's puzzle") }
     static func streak(_ n: Int) -> String { t("streak.pre", "Streak:") + " \(n) " + (n == 1 ? t("streak.day", "day") : t("streak.days", "days")) }
-    static func dailyEarned(_ b: Int, _ s: Int) -> String { "+\(b) " + t("buttons.lower", "buttons") + "  ·  " + streak(s) }
-    static var dailyAway: String { t("daily.away", "Borrowed words from a world you haven't opened yet") }
-    static var dailySecretHint: String { t("daily.secretHint", "An extra message, with a brand-new key") }
     static var store: String { t("store.title", "Store") }
     static var storeButtons: String { t("store.buttons", "Buttons") }
     static var storeHelp: String { t("store.help", "Hints and checks") }
@@ -91,11 +77,6 @@ enum S {
     static var restoreNote: String { t("set.restoreNote", "Brings back bundles and cozy extras you bought before. Buttons, hints and checks are delivered once, when you buy them.") }
     static var howTitle: String { t("how.title", "How to play") }
     static var howBody: String { t("how.body", "Fill each row with a word that fits the clue. Where two rows have the same letter side by side, a thread joins them, and one letter fills both. Solve the bonus word first for a rosette. In Secret Messages, every symbol is one letter, the same all the way through.") }
-    static var privacyTitle: String { t("privacy.title", "Privacy") }
-    static var privacyBody: String { t("privacy.body", "Purl works fully offline. There is no account, no ads and no tracking. Your progress stays on your device, with optional iCloud sync between your own devices. Reminders are local notifications only.") }
-    static var purchaseTitle: String { t("purchase.title", "Purchases") }
-    static var purchaseBody: String { t("purchase.body", "Every world, level, message and daily puzzle is free. Purchases are optional, one-time and handled by Apple. There are no subscriptions. Refunds are handled by Apple.") }
-    static var gameTitle: String { t("game.title", "Purl's Word Tangle") }
     static var play: String { t("play", "Play") }
     static var aboutLine: String { t("about.line", "Purl's Word Tangle") }
     static var pause: String { t("pause", "Pause") }
@@ -126,7 +107,6 @@ enum S {
     static var eventTitle: String { t("event.title", "Seasonal event") }
     static var eventNone: String { t("event.none", "No event right now. Winter Week, Spring Stitch, Summer Fair and Autumn Harvest each come once a year.") }
     static var eventComplete: String { t("event.complete", "Event complete!") }
-    static var eventDays: String { t("event.window", "Runs") }
     static func eventLevels(_ n: Int) -> String { "\(n) / 5 " + t("event.levels", "levels") }
     static var rosetteWon: String { t("win.rosette", "Rosette!") }
     static var foundIt: String { t("win.found", "You found:") }
@@ -179,7 +159,7 @@ enum S {
             ["Wrapped squares", "Some squares are still wrapped.", "Fill in a square beside one.", "The ribbon comes off, and you see its symbol."],
             ["Covered lines", "Only the first two lines show.", "Solve a whole line.", "The next line is uncovered."],
             ["Back to front", "These lines are seen in the ice, back to front.", "Read each one from right to left.", "Every symbol still stands for one letter."],
-            ["Turning in twos", "Letters come in pairs here.", "The cog under a square shows its partner.", "Place one letter and its partner goes in too."],
+            [],                                                        // the Brassworks: every symbol shows, nothing new to explain
             ["Lost spaces", "The spaces between the words are gone.", "Solve a word and a gap opens beside it.", "Every symbol still stands for one letter."],
         ]
         let i = min(max(w, 1), all.count) - 1
@@ -190,7 +170,6 @@ enum S {
     static var room: String { t("home.room", "Room") }
     static var shown: String { t("home.shown", "shown") }
     static var space: String { t("home.space", "Space") }
-    static var worldMap: String { t("map.title", "World Map") }
     static var moonCorner: String { t("home.moon", "Moonlight corner") }
     static var empty: String { t("home.empty", "empty") }
     static var purlAtHome: String { t("home.purl", "Purl on her rug") }
@@ -202,7 +181,6 @@ enum S {
     static var buy: String { t("buy", "Buy") }
     static var notEnough: String { t("notenough", "not enough buttons") }
     static var hangWall: String { t("hang.wall", "Your wall of hung messages") }
-    static var hangCaptions: [String] { [t("hang.0", "Your message is ready"), t("hang.1", "Purl lifts it up"), t("hang.2", "Hang it on the wall"), t("hang.3", "Well stitched!")] }
     static var ufoTitle: String { t("ufo.title", "The UFO has landed!") }
     static var ufoBody: String { t("ufo.body", "The last piece of your collection. Every collectible is yours.") }
 }

@@ -1,11 +1,11 @@
 // The puzzle screen in Kelly's felt (the same layout as the Swift PuzzleScreen). It is only a picture of the game: every square, key and
 // tool comes from the game's own view values and calls the game's own handlers, so saves, rules and payouts are untouched.
-// It sits BEHIND the old stage; while a level is played the stage keeps only its sheets (win card, shop, tips), which open over it.
+// It sits BEHIND the stage, which holds only the sheets that open over it (win card, hint and check shop).
 (function () {
   const stage = document.getElementById('stage'); if (!stage || typeof game === 'undefined' || !game.renderVals) return;
   const FRAMES = [[6, 3, 0, 1, 2], [1, 3, 2, 6, 0], [0, 3, 1, 2, 6]];                       // gold, coral, teal, purple, blue, as in the mockup
   const ROPES = ['red', 'teal', 'purple', 'blue', 'pink', 'green', 'orange'], PLAIN = 'gold';       // a rope is plain jute until its letter is right, then it is dyed
-  const im = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const im = (n) => (window.FELT_ART && window.FELT_ART[n]) || `img/p-${n}.webp`;
   const box = document.createElement('section'); box.id = 'felt'; box.setAttribute('aria-label', 'Puzzle');
   box.innerHTML = `<div class="fw"><header><button class="w-home" type="button" aria-label="Home"><img src="img/f-home.webp" alt=""></button>
       <div class="w-head"><b class="w-world"></b><span><i class="w-lv"></i><em class="w-stars"></em></span></div>
@@ -64,12 +64,12 @@
     N.forEach((e, k) => {
       const c = v.ncells[k], [tl, sy, face] = e.children, art = c.sy && c.sy !== 'worn' ? im('sy-' + c.sy) : ''; e.style.setProperty('--d', news && c.hop !== undefined ? c.hop + 0.22 + 's' : '0s'); e.setAttribute('aria-label', c.label);
       [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['worn', c.sy === 'worn']].forEach(([n, y]) => e.classList.toggle(n, !!y)); if (c.hid) { e.dataset.h = c.hid; tl.children[3].src = im(c.hid === 'soil' ? 't-soil' : 'wrapped'); } else delete e.dataset.h;
-      if (tl.children[4].textContent !== c.v) tl.children[4].textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : c.face;
+      if (tl.children[4].textContent !== c.v) tl.children[4].textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : '';
       if (!news) return; if (c.hop !== undefined) tl.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88)', offset: 0.18 }, { transform: 'translateY(-26%) scale(.96,1.07)', offset: 0.45 }, { transform: 'scale(1.06,.93)', offset: 0.75 }, { transform: 'none' }], { duration: 620, delay: c.hop * 1000, easing: 'ease-in-out' });
       else if (c.bad) tl.animate([0, -7, 6, -5, 4, 0].map((x) => ({ transform: `translateX(${x}%)` })), { duration: 420 }); else if (c.pop || c.open) tl.animate([{ transform: 'scale(.72)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
     });
-    const list = [v.k1, v.k2, v.k3]; if (keySig !== 'note') { keySig = 'note'; keys.className = 'w-keys abc sym'; keys.innerHTML = list.map((l, r) => `<div>${l.map((k, i) => `<button type="button" data-r="${r}" data-i="${i}">${k.k}<img class="ks" alt="" hidden><u></u></button>`).join('')}</div>`).join(''); }
-    keys.querySelectorAll('button').forEach((e) => { const k = list[e.dataset.r][e.dataset.i], [pic, u] = e.children; e.classList.toggle('off', k.off); e.setAttribute('aria-label', k.label); pic.hidden = !k.sy; if (k.sy && pic.dataset.s !== k.sy) { pic.dataset.s = k.sy; pic.src = im('sk-' + k.sy); } u.textContent = k.face; }); keys.list = list;
+    const list = [v.k1, v.k2, v.k3]; if (keySig !== 'note') { keySig = 'note'; keys.className = 'w-keys abc sym'; keys.innerHTML = list.map((l, r) => `<div>${l.map((k, i) => `<button type="button" data-r="${r}" data-i="${i}">${k.k}<img class="ks" alt="" hidden></button>`).join('')}</div>`).join(''); }
+    keys.querySelectorAll('button').forEach((e) => { const k = list[e.dataset.r][e.dataset.i], pic = e.firstElementChild; e.classList.toggle('off', k.off); e.setAttribute('aria-label', k.label); pic.hidden = !k.sy; if (k.sy && pic.dataset.s !== k.sy) { pic.dataset.s = k.sy; pic.src = im('sk-' + k.sy); } }); keys.list = list;
     tools(v); nplace();
   }
   const tools = (v) => [['hint', v.hints], ['undo', ''], ['check', v.checks]].forEach(([t, n]) => { const b = q(`[data-t=${t}]`), u = b.lastChild; u.textContent = n; u.style.display = n === '' ? 'none' : 'flex'; b.setAttribute('aria-label', t[0].toUpperCase() + t.slice(1) + (n === '' ? '' : ' ' + n)); });
@@ -193,7 +193,6 @@
     [{ transform: 'none' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(2deg)' }, { transform: 'none' }],
     [{ transform: 'none' }, { transform: 'scale(1.1,.88)' }, { transform: 'translateY(-16%) rotate(7deg) scale(.97,1.06)' }, { transform: 'scale(1.07,.93)' }, { transform: 'none' }],
     [{ transform: 'none' }, { transform: 'translateX(-5%) rotate(-5deg)' }, { transform: 'translateX(5%) rotate(5deg)' }, { transform: 'translateX(-4%) rotate(-4deg)' }, { transform: 'translateX(3%) rotate(3deg)' }, { transform: 'none' }]];
-  const stageNudge = game.nudge.bind(game); game.nudge = () => { if (!on) stageNudge(); };
   (function idle() {
     const st = game.state || {}; if (on && !calm && !tip && !S.p.won && !st.shop && !st.menu && !st.store && !document.hidden && document.getElementById('front').style.display === 'none' && Date.now() - quiet > 4000) {
       const all = [...box.querySelectorAll('.w-t')].filter((e) => !e.classList.contains('sel') && +e.dataset.n !== lastIdle), e = all[Math.floor(Math.random() * all.length)];

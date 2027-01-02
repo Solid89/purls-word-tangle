@@ -33,7 +33,7 @@ write('levels.json', Object.fromEntries(keys.map((k) => [k, d.OWN[k].map(level)]
 write('daily.json', Object.fromEntries(keys.map((k) => [k, d.DAILY[k].map(level)])));
 write('events.json', Object.fromEntries(Object.entries(d.EVENTS).map(([k, v]) => [k, v.map(level)])));
 write('messages.json', d.NOTES.map((n, i) => ({ index: i, world: n.w, title: n.t, rows: n.m, display: n.s,
-  symbols: n.k, given: n.g, pays: n.p, extra: { r: n.r, x: n.x, y: n.y } })));
+  symbols: n.k, given: n.g, pays: n.p, extra: { r: n.r, x: n.x } })));
 write('economy.json', { shopSteps: d.STORE, dailyLadder: d.DAYS, streakGifts: d.GIFTS, starsNeeded: d.NEED, finds: d.FINDS,
   shop: d.SHOP, seasons: d.SEASONS });
 write('collectibles.json', d.COL.map(([id, name]) => ({ id, name })));

@@ -21,18 +21,14 @@ final class RenderTests: XCTestCase {
         }
     }
 
-    func testHubRenders() throws {
+    func testFirstScreenRenders() throws {
         let app = AppModel(store: nil)
-        try render("hub-iphone", PurlRootView(model: app), size: CGSize(width: 393, height: 852))
-        try render("hub-ipad", PurlRootView(model: app), size: CGSize(width: 820, height: 1180))
+        try render("start-iphone", PurlRootView(model: app), size: CGSize(width: 393, height: 852))
+        try render("start-ipad", PurlRootView(model: app), size: CGSize(width: 820, height: 1180))
     }
 
-    func testWorldsPathAndPuzzleRender() throws {
+    func testPuzzleRenders() throws {
         PlayModel.pictures = true                                     // the pictures show the board at rest
-        let app = AppModel(store: nil)
-        app.update { $0.prog = [12, 3, 0, 0, 0, 0, 0] }
-        try render("worlds", NavigationStack { WorldsView() }.environment(app), size: CGSize(width: 393, height: 852))
-        try render("path", NavigationStack { LevelPathView(world: 0) }.environment(app), size: CGSize(width: 393, height: 852))
         for (name, w, lv) in [("puzzle-wool", 0, 3), ("puzzle-clay", 3, 2), ("puzzle-ice", 4, 4), ("puzzle-brass", 5, 4), ("puzzle-moon", 6, 0), ("puzzle-candy", 2, 3), ("puzzle-wood", 1, 20)] {
             let a = AppModel(store: nil)
             a.update { $0.prog = [50, 50, 50, 50, 50, 50, 20]; $0.markSeen(Seen.worldsTutorial); for w in 1...6 { $0.markSeen(Seen.world(w)) } }
@@ -120,9 +116,8 @@ final class RenderTests: XCTestCase {
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
     }
 
-    /// The Map, Home and level path with a mid-game save, so the art on them can be looked at (scroll views draw blank in a render,
-    /// so these draw the content inside them).
-    func testMapHomeAndLevelPathRender() throws {
+    /// Purl's home with a mid-game save (scroll views draw blank in a render, so this draws the content inside).
+    func testHomeRenders() throws {
         let a = AppModel(store: nil)
         a.update { p in
             p.prog = [20, 14, 6, 0, 0, 0, 0]; p.buttons = 640
@@ -130,18 +125,13 @@ final class RenderTests: XCTestCase {
             p.owned = [0, 3, 5, 12, 17, 22, 42]; p.messages[0] = 5; p.messages[1] = 2
             p.place(0, in: 1); p.place(3, in: 2); p.place(42, in: Profile.moonlightSpaces[0])
         }
-        let size = CGSize(width: 393, height: 852)
-        try render("map", NavigationStack { MapView() }.environment(a), size: size)
-        try render("map-ipad", NavigationStack { MapView() }.environment(a), size: CGSize(width: 820, height: 1180))
-        try render("home", ZStack { Color(red: 0.55, green: 0.36, blue: 0.22); HomeView(flat: true) }.environment(a), size: CGSize(width: 393, height: 1900))
-        try render("path-full", ZStack { Theme.teal; LevelPathView(world: 0, flat: true) }.environment(a), size: size)
+                try render("home", ZStack { Color(red: 0.55, green: 0.36, blue: 0.22); HomeView(flat: true) }.environment(a), size: CGSize(width: 393, height: 1900))
     }
 
     func testMessagesDailyAndSecretRender() throws {
         let a = AppModel(store: nil)
         a.update { $0.prog = [12, 8, 0, 0, 0, 0, 0]; $0.messages[0] = 4; $0.messages[1] = 2 }
         let size = CGSize(width: 393, height: 852)
-        try render("messages", NavigationStack { MessagesView() }.environment(a), size: size)
         #if canImport(StoreKit)
         try render("store", NavigationStack { StoreView() }.environment(a), size: size)
         #endif
@@ -154,18 +144,18 @@ final class RenderTests: XCTestCase {
         try render("settings", NavigationStack { SettingsView() }.environment(a), size: size)
         try render("event", NavigationStack { EventView() }.environment(a), size: size)
         try render("guide-worlds", WorldsTutorial(world: 0, settled: true) { }.environment(a), size: size)
-        try render("guide-envelope", SecretIntro(settled: true) { }.environment(a), size: size)
+        try render("guide-messages", SecretIntro(settled: true) { }.environment(a), size: size)
         try render("guide-policies", ScrollView { PoliciesCard().padding() }.background(Theme.teal).environment(a), size: size)
         try render("daily", LevelMapView(flat: true).environment(a).overlay { CalendarCards(settled: true) {}.environment(a) }, size: size)
         let fresh = AppModel(store: nil)
         try render("daily-new", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: size)
         try render("daily-ipad", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: CGSize(width: 820, height: 1180))
-        for (name, i, sz) in [("secret-0", 0, size), ("secret-worn", 13, size), ("secret-wrapped", 21, size), ("secret-lines", 33, size), ("secret-ice", 43, size), ("secret-cogs", 53, size), ("secret-ipad", 0, CGSize(width: 1180, height: 820)), ("secret-ipad-tall", 0, CGSize(width: 820, height: 1180)), ("secret-side", 0, CGSize(width: 852, height: 393)), ("secret-small", 3, CGSize(width: 375, height: 667))] {
+        for (name, i, sz) in [("secret-0", 0, size), ("secret-worn", 13, size), ("secret-wrapped", 21, size), ("secret-lines", 33, size), ("secret-ice", 43, size), ("secret-brass", 53, size), ("secret-ipad", 0, CGSize(width: 1180, height: 820)), ("secret-ipad-tall", 0, CGSize(width: 820, height: 1180)), ("secret-side", 0, CGSize(width: 852, height: 393)), ("secret-small", 3, CGSize(width: 375, height: 667))] {
             let b = AppModel(store: nil)
             b.update { $0.prog = [50, 50, 50, 50, 50, 50, 50]; $0.buttons = 175; for k in 0..<i { $0.messages[k] = 3 }; $0.markSeen(Seen.envelopeIntro); for w in 1...6 { $0.markSeen(Seen.message(w)) } }
             try render(name, SecretScreen(app: b, index: i).environment(b), size: sz)
         }
-        try render("guide-twist", SecretIntro(settled: true, twist: 5) { }.environment(a), size: size)
+        try render("guide-twist", SecretIntro(settled: true, twist: 6) { }.environment(a), size: size)
         let c = AppModel(store: nil); c.update { $0.prog[0] = 5; $0.markSeen(Seen.envelopeIntro) }
         if let m = SecretModel(app: c, index: 0) {
             m.type(m.puzzle.state.sel == "Q" ? "X" : "Q"); m.check()
@@ -177,7 +167,7 @@ final class RenderTests: XCTestCase {
     }
 
     func testEverySymbolHasItsPicture() {
-        for s in Set(Content.shared.messages.flatMap { $0.symbols.values }).union(["cog"]) { XCTAssertTrue(PicCache.has("p-sy-" + s) && PicCache.has("p-sk-" + s), s) }
+        for s in Set(Content.shared.messages.flatMap { $0.symbols.values }) { XCTAssertTrue(PicCache.has("p-sy-" + s) && PicCache.has("p-sk-" + s), s) }
         for s in ["p-t-brown", "p-t-soil", "tile-wrapped"] { XCTAssertTrue(PicCache.has(s), s) }
     }
 

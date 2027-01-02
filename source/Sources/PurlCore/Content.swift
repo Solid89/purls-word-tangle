@@ -53,7 +53,7 @@ public struct Message: Codable, Hashable, Sendable {
     public var symbols: [String: String]   // letter -> the icon that stands for it
     public var given: String          // letters shown from the start
     public var pays: [String]
-    /// World-specific twists (keys r, x, y), kept raw until the cryptogram engine is ported.
+    /// World-specific twists (keys r, x).
     public var extra: [String: JSONValue]
 }
 

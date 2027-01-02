@@ -5,8 +5,7 @@ import PurlCore
 
 /// Where the player can go. Every route has a way back; no screen is a dead end.
 public enum Route: Hashable {
-    case worlds, messages, map, home, daily, settings
-    case world(Int)              // a world's level path
+    case home, daily, settings
     case play(Int, Int)          // world, level
     case dailyPlay               // today's Worlds daily puzzle
     case dailySecret             // today's Secret Messages daily

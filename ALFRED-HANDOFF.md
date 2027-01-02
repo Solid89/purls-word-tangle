@@ -10,12 +10,10 @@ Written by Claude. Generated from the files in the repo on Dec 30; if it disagre
 ## Art, as named in `source/Sources/PurlUI/Resources/` (transparent PNGs, all drawn by Kelly and Drizzle)
 Each is loaded by name with `Pic("name")`, which draws a plain fallback if a file is missing. The 43 collectibles are `c-<id>.png` in the same folder (ids from `collectibles.json`); I left them out of the list below.
 
-- **Tiles, keys, buttons:** `button-check`, `button-coin`, `button-hint`, `button-undo`, `key-backspace`, `key-normal`, `key-used`, `tile-gold`, `tile-normal`, `tile-selected`, `tile-star`, `tile-wrapped`
-- **Ropes:** `rope-blue`, `rope-gold`, `rope-green`, `rope-knot`, `rope-orange`, `rope-pink`, `rope-purple`, `rope-red`, `rope-teal`
-- **Stars, path, nodes:** `node-bonus`, `node-current`, `node-done`, `node-locked`, `path-button`, `path-tile`, `star-empty`, `star-full`
-- **Map:** `map-board`, `map-compass`, `map-ribbon`, `patch-blue`, `patch-gold`, `patch-green`, `patch-locked`, `patch-pink`, `patch-purple`, `patch-teal`
-- **Home:** `home-room`, `hoop-blank`, `hoop-flower`, `hoop-heart`, `hoop-paw`, `hoop-star`, `pouf-yellow`, `purl-cheer`, `purl-placard`, `purl-rug`, `purl-sleep`, `shelf-unit`
-- **Hub icons:** `icon-daily`, `icon-home`, `icon-map`, `icon-worlds`
+- **Tiles, keys, buttons:** `button-coin`, `key-backspace`, `key-normal`, `key-used`, `tile-wrapped`
+- **Ropes:** `rope-blue`, `rope-gold`, `rope-green`, `rope-orange`, `rope-pink`, `rope-purple`, `rope-red`, `rope-teal`
+- **Stars, path, nodes:** `star-empty`, `star-full`
+- **Home:** `home-room`, `hoop-blank`, `hoop-flower`, `hoop-heart`, `hoop-paw`, `hoop-star`, `pouf-yellow`, `shelf-unit`
 
 ## Store product IDs (`StoreCatalog` in `source/Sources/PurlCore/Store.swift`)
 Prefix every ID with `com.gettribune.purl.`. Prices are the listed US prices only; the store shows local prices from StoreKit. Nothing is submitted or priced in App Store Connect yet; that is Kelvin's word.

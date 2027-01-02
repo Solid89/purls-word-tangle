@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Symbols are the characters in `rows`. Most are plain letters; in the worn-thread world some squares show a digit
 /// instead (`worn`), and the digit's real letter is looked up there. World twists: world 2 wraps some squares in
-/// sweets, world 3 shows two lines at a time, world 5 cogs turn letters in swapped pairs.
+/// sweets, world 3 shows two lines at a time, world 4 is read from right to left, world 6 hides the gaps between words.
 public struct SecretMessage: Sendable {
     public struct Cell: Hashable, Sendable { public var c: Character; public var row: Int; public var word: Int }
 
@@ -16,8 +16,6 @@ public struct SecretMessage: Sendable {
     public let worn: [Character: Character]
     /// flat cell numbers wrapped in sweets at the start (candy world)
     public let wrapped: [Int]
-    /// cog pairs: each symbol swaps with this one (cog world)
-    public let cogs: [Character: Character]
 
     public init(_ m: Message) {
         message = m
@@ -35,7 +33,6 @@ public struct SecretMessage: Sendable {
             return d
         }
         worn = charMap(m.extra["r"])
-        cogs = charMap(m.extra["y"])
         if case .array(let a)? = m.extra["x"] { wrapped = a.compactMap { if case .number(let n) = $0 { return Int(n) } else { return nil } } } else { wrapped = [] }
     }
 
@@ -92,7 +89,7 @@ public struct SecretPuzzle: Sendable {
 
     // MARK: what is settled, shut and still to do
 
-    /// Squares that count as done: given, paid for, or part of a whole word that is right (and, with cogs, their partners).
+    /// Squares that count as done: given, paid for, or part of a whole word that is right.
     public func locked() -> Set<Character> { Self.lock(m, state) }
     static func lock(_ m: SecretMessage, _ s: SecretState) -> Set<Character> {
         var on = s.fixed
@@ -100,7 +97,6 @@ public struct SecretPuzzle: Sendable {
         var n = -1
         while n != on.count {
             n = on.count
-            if m.world == 5 { for c in Array(on) { if let q = m.cogs[c], m.message.symbols[String(q)] != nil { on.insert(q) } } }
             for w in m.words where w.allSatisfy({ on.contains($0) || s.val[$0] == m.real($0) }) { for c in w { on.insert(c) } }
         }
         return on
@@ -145,32 +141,21 @@ public struct SecretPuzzle: Sendable {
 
     // MARK: moves
 
-    private mutating func drop(_ val: inout [Character: Character], _ c: Character) {
-        let o = val[c]; val[c] = nil
-        if m.world == 5, let o, let q = m.cogs[o], val[q] == m.cogs[c] { val[q] = nil }   // cogs let go in pairs
-    }
-
     /// Put a letter under the selected symbol (and so under every square with that symbol). `free` = a hint.
     @discardableResult
     public mutating func put(_ ch: Character, free: Bool = false) -> SecretOutcome {
         guard !state.won else { return .refused }
         let sel = state.sel, on = locked()
         let isWorn = m.worn[sel] != nil
-        if on.contains(sel) || (on.contains(ch) && !free && !isWorn) || (state.val[sel] == ch && !free)
-            || (m.world == 5 && !free && (ch == m.cogs[sel] || on.contains(m.cogs[ch] ?? " "))) { return .refused }
+        if on.contains(sel) || (on.contains(ch) && !free && !isWorn) || (state.val[sel] == ch && !free) { return .refused }
         var val = state.val
         let was = isWorn ? nil : val.first { $0.value == ch && m.worn[$0.key] == nil }?.key
         let slip = state.slip || (val[sel] != nil && !free)
-        if m.world == 5 {
-            drop(&val, sel)
-            if let q = m.cogs[ch], m.message.symbols[String(q)] != nil { drop(&val, q) }
-        }
-        if was != nil { for k in Array(val.keys) where val[k] == ch && m.worn[k] == nil { drop(&val, k) } }
+        if was != nil { for k in Array(val.keys) where val[k] == ch && m.worn[k] == nil { val[k] = nil } }
         val[sel] = ch
-        if m.world == 5, let q = m.cogs[ch], m.message.symbols[String(q)] != nil, let partner = m.cogs[sel] { val[q] = partner }
         var q = state
         q.val = val; q.slip = slip; q.bad = []; q.message = nil
-        if free { q.fixed.insert(sel); if m.world == 5, let p = m.cogs[sel], m.message.symbols[String(p)] != nil { q.fixed.insert(p) }; q.used += 1 }
+        if free { q.fixed.insert(sel); q.used += 1 }
         q.history = Array(state.history.suffix(60)) + [.init(val: state.val, fixed: state.fixed, sel: sel)]
         // a worn symbol shows again once its word is right, and tells what the others like it are
         var more = true
@@ -211,7 +196,7 @@ public struct SecretPuzzle: Sendable {
     public mutating func erase() {
         let sel = state.sel
         guard !state.won, state.val[sel] != nil, !locked().contains(sel) else { return }
-        var val = state.val; drop(&val, sel)
+        var val = state.val; val[sel] = nil
         state.history.append(.init(val: state.val, fixed: state.fixed, sel: sel))
         state.val = val; state.bad = []; state.message = nil
     }
