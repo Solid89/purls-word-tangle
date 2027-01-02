@@ -241,20 +241,29 @@ struct SecretBody: View {
     /// Squares as large as the cream card allows, with the lines spread over it.
     var board: some View {
         let p = model.puzzle, m = p.m, on = p.state.won ? Set(m.cells.map(\.c)) : p.locked(), shut = p.state.won ? [] : p.shut(), xs = m.places(solved: on)
-        let solved = m.words.map { $0.allSatisfy(on.contains) }, first = m.cells.indices.map { k in k - (m.cells.firstIndex { $0.word == m.cells[k].word } ?? k) }
+        let solved: [Bool] = m.words.map { $0.allSatisfy(on.contains) }, first: [Int] = Self.places(m)
         return ZStack {
             NineSlice(name: Felt.art("p-board", world), cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
             GeometryReader { g in
                 let n = CGFloat(m.message.rows.count), w = g.size.width, h = g.size.height
-                let t = min(big ? 92 : 56, w * 0.91 / (CGFloat(max(m.wide, 7)) * 1.05), h * 0.9 / (n * 2))
-                let pitch = n > 1 ? min(t * 3.4, (h * 0.89 - t * 1.78) / (n - 1)) : 0
+                let most: CGFloat = big ? 92 : 56, across: CGFloat = w * 0.91 / (CGFloat(max(m.wide, 7)) * 1.05), down: CGFloat = h * 0.9 / (n * 2)
+                let t: CGFloat = min(most, across, down), room: CGFloat = h * 0.89 - t * 1.78
+                let pitch: CGFloat = n > 1 ? min(t * 3.4, room / (n - 1)) : 0
                 ForEach(m.cells.indices, id: \.self) { k in
-                    SecretSquare(model: model, k: k, size: t, hidden: shut.contains(k), set: on.contains(m.cells[k].c), done: solved[m.cells[k].word], place: first[k])
-                        .position(x: w / 2 + CGFloat(xs[k]) * t * 1.05, y: h / 2 + (CGFloat(m.cells[k].row) - (n - 1) / 2) * pitch)
+                    let cell = m.cells[k], x: CGFloat = w / 2 + CGFloat(xs[k]) * t * 1.05, y: CGFloat = h / 2 + (CGFloat(cell.row) - (n - 1) / 2) * pitch
+                    SecretSquare(model: model, k: k, size: t, hidden: shut.contains(k), set: on.contains(cell.c), done: solved[cell.word], place: first[k])
+                        .position(x: x, y: y)
                 }
             }
         }
         .frame(maxHeight: .infinity)
+    }
+
+    /// Each square's place in its own word.
+    private static func places(_ m: SecretMessage) -> [Int] {
+        var out: [Int] = [], word = -1, n = 0
+        for c in m.cells { if c.word != word { word = c.word; n = 0 }; out.append(n); n += 1 }
+        return out
     }
 
     /// Magic Keyboard: letters type, Delete erases, arrows step between icons, Cmd-Z undoes.
@@ -303,58 +312,110 @@ struct SecretSquare: View {
     var body: some View {
         let p = model.puzzle, m = p.m, c = m.cells[k].c, worn = m.worn[c] != nil && !set
         let value: Character? = p.state.won ? m.real(c) : hidden ? nil : p.value(c)
-        let like: (Character) -> Character = { set ? m.real($0) : $0 }
-        let sel = !p.state.won && !hidden && !set && like(c) == like(p.state.sel), bad = p.state.bad.contains(c)
-        Button { if !hidden { bad && !p.state.won ? rub(c) : model.select(like(c)) } } label: {
-            VStack(spacing: size * 0.12) {
-                tile(value, sel: sel, bad: bad, mirrored: m.world == 4)
-                    .phaseAnimator([0, 1, 0] as [CGFloat], trigger: done && !still) { v, up in
-                        v.scaleEffect(x: 1 - up * 0.04, y: 1 + up * 0.07).offset(y: -up * size * 0.26)
-                    } animation: { up in up == 1 ? .easeOut(duration: 0.2).delay(Double(place) * 0.06) : .spring(response: 0.3, dampingFraction: 0.5) }
-                    .modifier(Shake(t: bad && !still ? 1 : 0)).animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
-                symbol(m, c, worn: worn).frame(width: size * 0.72, height: size * 0.72).scaleEffect(sel ? 1.16 : 1).opacity(hidden ? 0 : 1)
-            }
-            .contentShape(Rectangle())
-        }
+        let sel = !p.state.won && !hidden && !set && c == p.state.sel, bad = p.state.bad.contains(c)
+        Button { press(c, bad: bad) } label: { face(value, sel: sel, bad: bad, worn: worn).contentShape(Rectangle()) }
         .buttonStyle(SquashStyle(quiet: false))
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
         .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .animation(still ? nil : .easeInOut(duration: 0.4), value: p.state.won)
-        .accessibilityLabel((hidden ? "covered" : worn ? "worn symbol" : m.cogs[c].map { "cog \($0)" } ?? m.icon(c) ?? "symbol") + ", " + (value.map { String($0) } ?? "empty") + (set ? ", set" : ""))
+        .accessibilityLabel(spoken(value, worn: worn))
     }
 
-    private func rub(_ c: Character) { model.select(c); model.erase() }
+    private func spoken(_ value: Character?, worn: Bool) -> String {
+        let m = model.puzzle.m, c = m.cells[k].c
+        var name = m.icon(c) ?? "symbol"
+        if let twin = m.cogs[c] { name = "cog \(twin)" }
+        if worn { name = "worn symbol" }
+        if hidden { name = "covered" }
+        var letter = "empty"
+        if let value { letter = String(value) }
+        return "\(name), \(letter)\(set ? ", set" : "")"
+    }
+
+    private func press(_ c: Character, bad: Bool) {
+        if hidden { return }
+        let won = model.puzzle.state.won
+        model.select(set ? model.puzzle.m.real(c) : c)
+        if bad && !won { model.erase() }                               // the red x rubs its letter out
+    }
+
+    private func face(_ value: Character?, sel: Bool, bad: Bool, worn: Bool) -> some View {
+        let m = model.puzzle.m, z = size * 0.72, wrong = bad && !still
+        return VStack(spacing: size * 0.12) {
+            hopping(tile(value, sel: sel, bad: bad, mirrored: m.world == 4))
+                .modifier(Shake(t: wrong ? 1 : 0)).animation(wrong ? .linear(duration: 0.35) : nil, value: bad)
+            symbol(m, m.cells[k].c, worn: worn).frame(width: z, height: z).scaleEffect(sel ? 1.16 : 1).opacity(hidden ? 0 : 1)
+        }
+    }
+
+    /// A finished word hops, one letter after another.
+    private func hopping(_ v: some View) -> some View {
+        let wait = Double(place) * 0.06, high = size * 0.26, phases: [CGFloat] = [0, 1, 0]
+        return v.phaseAnimator(phases, trigger: done && !still) { (tile, up: CGFloat) in
+            tile.scaleEffect(x: 1 - up * 0.04, y: 1 + up * 0.07).offset(y: -up * high)
+        } animation: { (up: CGFloat) -> Animation? in
+            up == 1 ? Animation.easeOut(duration: 0.2).delay(wait) : Animation.spring(response: 0.3, dampingFraction: 0.5)
+        }
+    }
+
+    private var art: String {
+        if hidden { return model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped" }
+        return done ? "p-t-coral" : set ? "p-t-cream" : "p-t-brown"
+    }
 
     private func tile(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool) -> some View {
-        let h = size * 0.94, art = hidden ? (model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped") : done ? "p-t-coral" : set ? "p-t-cream" : "p-t-brown"
+        let h = size * 0.94, plain: Color = done ? Theme.stitch : set ? Theme.cream : Ink.brown
         return ZStack {
-            Pic(art, stretch: true) { RoundedRectangle(cornerRadius: size * 0.2).fill(done ? Theme.stitch : set ? Theme.cream : Ink.brown) }.frame(width: size, height: h).feltShadow(size / 60)
-            if sel {
-                RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: h * 1.08)
-                    .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: h * 1.08))
-            }
+            Pic(art, stretch: true) { RoundedRectangle(cornerRadius: size * 0.2).fill(plain) }.frame(width: size, height: h).feltShadow(size / 60)
+            if sel { ring(h) }
             if let value, !hidden {
-                Text(String(value)).font(.system(size: size * 0.56, weight: .heavy, design: .rounded)).foregroundStyle(set && !done ? Ink.brown : Theme.cream)
-                    .shadow(color: .black.opacity(set && !done ? 0 : 0.45), radius: 1, y: 1).scaleEffect(x: mirrored ? -1 : 1)
-                    .id(value).transition(still ? .identity : .scale(scale: 0.4).combined(with: .opacity))
+                letter(value, mirrored: mirrored).id(value).transition(still ? .identity : .scale(scale: 0.4).combined(with: .opacity))
             }
-            if bad {
-                Circle().fill(Color(red: 0.77, green: 0.15, blue: 0.1)).overlay(Circle().stroke(Theme.cream, lineWidth: max(1.5, size * 0.035)))
-                    .overlay(Image(systemName: "xmark").font(.system(size: size * 0.22, weight: .heavy)).foregroundStyle(.white))
-                    .frame(width: size * 0.46, height: size * 0.46).offset(x: -size * 0.4, y: -h * 0.4)
-            }
+            if bad { cross.offset(x: -size * 0.4, y: -h * 0.4) }
         }
         .frame(width: size, height: h)
         .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
     }
 
+    private func ring(_ h: CGFloat) -> some View {
+        let w = size * 1.06, r = size * 0.2
+        return ZStack {
+            RoundedRectangle(cornerRadius: r).stroke(Ink.orange, lineWidth: max(3, size * 0.07))
+            RoundedRectangle(cornerRadius: r).inset(by: size * 0.05).stroke(Color.white.opacity(0.9), lineWidth: 1.5)
+        }
+        .frame(width: w, height: h * 1.08)
+    }
+
+    private func letter(_ value: Character, mirrored: Bool) -> some View {
+        let cream = set && !done
+        return Text(String(value)).font(.system(size: size * 0.56, weight: .heavy, design: .rounded)).foregroundStyle(cream ? Ink.brown : Theme.cream)
+            .shadow(color: .black.opacity(cream ? 0 : 0.45), radius: 1, y: 1).scaleEffect(x: mirrored ? -1 : 1)
+    }
+
+    private var cross: some View {
+        let z = size * 0.46
+        return ZStack {
+            Circle().fill(Color(red: 0.77, green: 0.15, blue: 0.1))
+            Circle().stroke(Theme.cream, lineWidth: max(1.5, size * 0.035))
+            Image(systemName: "xmark").font(.system(size: size * 0.22, weight: .heavy)).foregroundStyle(.white)
+        }
+        .frame(width: z, height: z)
+    }
+
     @ViewBuilder private func symbol(_ m: SecretMessage, _ c: Character, worn: Bool) -> some View {
-        if worn {
-            Circle().fill(Color(red: 0.91, green: 0.78, blue: 0.6)).overlay(Circle().strokeBorder(Color(red: 0.73, green: 0.54, blue: 0.36), style: StrokeStyle(lineWidth: size * 0.045, dash: [size * 0.09, size * 0.07])))
-                .overlay(Text("?").font(.system(size: size * 0.42, weight: .heavy, design: .rounded)).foregroundStyle(Color(red: 0.54, green: 0.35, blue: 0.2)))
-        } else if let twin = m.cogs[c] {
-            Pic("p-sy-cog").overlay(Text(String(twin)).font(.system(size: size * 0.32, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown)).feltShadow(size / 130)
+        if worn { wornPatch }
+        else if let twin = m.cogs[c] {
+            Pic("p-sy-cog").overlay { Text(String(twin)).font(.system(size: size * 0.32, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) }.feltShadow(size / 130)
         } else { Pic("p-sy-" + (m.icon(c) ?? "star")).feltShadow(size / 130) }
+    }
+
+    private var wornPatch: some View {
+        let edge = StrokeStyle(lineWidth: size * 0.045, dash: [size * 0.09, size * 0.07])
+        return ZStack {
+            Circle().fill(Color(red: 0.91, green: 0.78, blue: 0.6))
+            Circle().strokeBorder(Color(red: 0.73, green: 0.54, blue: 0.36), style: edge)
+            Text("?").font(.system(size: size * 0.42, weight: .heavy, design: .rounded)).foregroundStyle(Color(red: 0.54, green: 0.35, blue: 0.2))
+        }
     }
 }
 
@@ -384,21 +445,34 @@ struct SecretKeys: View {
     }
 
     private func key(_ ch: Character, _ sym: Character?, off: Bool) -> some View {
-        let twin = sym.flatMap { model.puzzle.m.cogs[$0] }
-        return Button { model.type(ch) } label: {
+        Button { model.type(ch) } label: {
             Text(String(ch)).font(.system(size: height * 0.5, weight: .heavy, design: .rounded)).frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Pic(off ? "key-used" : "key-normal", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) }.feltShadow(0.5, strength: 0.8))
+                .background { cap(off) }
                 .foregroundStyle(off ? Theme.cream.opacity(0.5) : Theme.ink)
-                .overlay(alignment: .topTrailing) {
-                    if let sym {
-                        Pic("p-sk-" + (twin != nil ? "cog" : model.puzzle.m.icon(sym) ?? "star"))
-                            .overlay { if let twin { Text(String(twin)).font(.system(size: height * 0.27, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) } }
-                            .frame(width: height * 0.58, height: height * 0.58).feltShadow(0.35).offset(x: height * 0.2, y: -height * 0.28)
-                    }
-                }
+                .overlay(alignment: .topTrailing) { if let sym { badge(sym) } }
         }
         .buttonStyle(SquashStyle(quiet: false))
-        .accessibilityLabel(String(ch) + (sym.map { ", used for " + (twin.map { "cog \($0)" } ?? model.puzzle.m.icon($0) ?? "a symbol") } ?? ""))
+        .accessibilityLabel(spoken(ch, sym))
+    }
+
+    private func cap(_ off: Bool) -> some View {
+        let plain: Color = off ? Theme.deepTeal : Theme.cream
+        return Pic(off ? "key-used" : "key-normal", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(plain) }.feltShadow(0.5, strength: 0.8)
+    }
+
+    /// The symbol this letter is used for, on the key's corner (a cog shows its letter).
+    private func badge(_ sym: Character) -> some View {
+        let m = model.puzzle.m, twin = m.cogs[sym], name = twin != nil ? "cog" : (m.icon(sym) ?? "star"), z = height * 0.58
+        return Pic("p-sk-" + name)
+            .overlay { if let twin { Text(String(twin)).font(.system(size: height * 0.27, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) } }
+            .frame(width: z, height: z).feltShadow(0.35).offset(x: height * 0.2, y: -height * 0.28)
+    }
+
+    private func spoken(_ ch: Character, _ sym: Character?) -> String {
+        guard let sym else { return String(ch) }
+        let m = model.puzzle.m
+        if let twin = m.cogs[sym] { return "\(ch), used for cog \(twin)" }
+        return "\(ch), used for \(m.icon(sym) ?? "a symbol")"
     }
 }
 #endif
