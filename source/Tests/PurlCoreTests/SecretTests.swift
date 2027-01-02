@@ -19,6 +19,27 @@ final class SecretTests: XCTestCase {
         return p
     }
 
+    /// Every letter lands, every word dances once (after its last letter), and every covered square opens once.
+    func testEveryMessageMovesLikeALevel() {
+        for i in 0..<msgs.count {
+            var p = SecretPuzzle(msgs[i]), danced: [Int: Int] = [:], opened: [Int: Int] = [:], n = 0
+            let start = p
+            while !p.state.won, n < 60 {
+                n += 1; let old = p; p.hint(); let c = SecretChoreography.plan(from: old, to: p)
+                XCTAssertFalse(c.lands.isEmpty, "message \(i)")
+                for (w, t) in c.words {
+                    danced[w, default: 0] += 1
+                    for (k, x) in p.m.cells.enumerated() where x.word == w { XCTAssertGreaterThanOrEqual(t, (c.lands[k] ?? 0) + 0.34, "message \(i)") }
+                }
+                for k in c.opens.keys { opened[k, default: 0] += 1 }
+            }
+            let on = start.locked()
+            let open = Set(start.m.cells.filter { !on.contains($0.c) }.map(\.word))
+            XCTAssertEqual(Set(danced.keys), open, "message \(i)"); XCTAssertTrue(danced.values.allSatisfy { $0 == 1 }, "message \(i)")
+            XCTAssertEqual(Set(opened.keys), start.shut(), "message \(i)"); XCTAssertTrue(opened.values.allSatisfy { $0 == 1 }, "message \(i)")
+        }
+    }
+
     func testEveryMessageCanBeSolved() {
         for i in 0..<msgs.count { XCTAssertTrue(solve(i).state.won, "message \(i) \(msgs[i].title)") }
     }

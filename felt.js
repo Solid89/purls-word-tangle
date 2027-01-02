@@ -57,17 +57,21 @@
   }
   function note(v, s) {
     V = v; S = s; const sigN = s.np.i + '/' + v.ncells.length; if (sigN !== nsig || !nbox.firstChild) {
-      nsig = sigN; nfx = s.np.fx.n; nbox.innerHTML = v.ncells.map((_, k) => `<button class="n-t" type="button" data-k="${k}"><span class="tl"><img class="br" src="${im('t-brown')}" alt="" draggable="false"><img class="cr" src="${im('t-cream')}" alt="" draggable="false"><img class="go" src="${im('t-coral')}" alt="" draggable="false"><img class="hd" alt="" draggable="false"><b></b><em>\u2715</em></span><img class="sy" alt="" draggable="false"><i></i></button>`).join(''); N = [...nbox.children];
+      nsig = sigN; nfx = s.np.fx.n; nbox.innerHTML = v.ncells.map((_, k) => `<button class="n-t" type="button" data-k="${k}"><span class="tl"><img class="bg" src="${im('t-brown')}" alt="" draggable="false"><span class="fc"><img class="br" src="${im('t-brown')}" alt="" draggable="false"><img class="cr" src="${im('t-cream')}" alt="" draggable="false"><img class="go" src="${im('t-coral')}" alt="" draggable="false"><b></b></span><img class="hd" alt="" draggable="false"><em>\u2715</em></span><img class="sy" alt="" draggable="false"><i></i></button>`).join(''); N = [...nbox.children];
     }
     wear(NOTES[s.np.i].w, 0); q('.w-world').textContent = v.world; q('.w-lv').textContent = v.note; q('.w-stars').innerHTML = [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < v.kept ? '' : 'off'}">`).join('');
     q('.w-bal b').textContent = v.coins; q('.w-clue h1').textContent = v.title; q('.w-clue p').textContent = v.msg || ''; const news = s.np.fx.n !== nfx && !calm; nfx = s.np.fx.n;
-    N.forEach((e, k) => {
-      const c = v.ncells[k], [tl, sy, face] = e.children, art = c.sy && c.sy !== 'worn' ? im('sy-' + c.sy) : ''; e.style.setProperty('--d', news && c.hop !== undefined ? c.hop + 0.22 + 's' : '0s'); e.setAttribute('aria-label', c.label);
-      [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['worn', c.sy === 'worn']].forEach(([n, y]) => e.classList.toggle(n, !!y)); if (c.hid) { e.dataset.h = c.hid; tl.children[3].src = im(c.hid === 'soil' ? 't-soil' : 'wrapped'); } else delete e.dataset.h;
-      if (tl.children[4].textContent !== c.v) tl.children[4].textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : '';
-      if (!news) return; if (c.hop !== undefined) tl.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88)', offset: 0.18 }, { transform: 'translateY(-26%) scale(.96,1.07)', offset: 0.45 }, { transform: 'scale(1.06,.93)', offset: 0.75 }, { transform: 'none' }], { duration: 620, delay: c.hop * 1000, easing: 'ease-in-out' });
-      else if (c.bad) tl.animate([0, -7, 6, -5, 4, 0].map((x) => ({ transform: `translateX(${x}%)` })), { duration: 420 }); else if (c.pop || c.open) tl.animate([{ transform: 'scale(.72)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+    const todo = [], wk = W[NOTES[s.np.i].w].k; N.forEach((e, k) => { // the tiles move exactly as in a level: the same landing, dances and shake
+      const c = v.ncells[k], [tl, sy, face] = e.children, [, fc, hd] = tl.children, b = fc.lastChild, art = c.sy && c.sy !== 'worn' ? im('sy-' + c.sy) : '', lands = news && c.land !== undefined && !!c.v, dances = news && c.dance !== undefined;
+      if (lands || dances || !c.set) { e.style.setProperty('--d', dances ? c.dance + 0.12 + 's' : '0s'); e.style.setProperty('--bd', dances ? c.dance + 0.12 + 's' : lands ? c.land + 0.35 + 's' : '0s'); } e.setAttribute('aria-label', c.label);
+      [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['worn', c.sy === 'worn'], ['full', c.v || c.set]].forEach(([n, y]) => e.classList.toggle(n, !!y)); if (c.hid) { e.dataset.h = c.hid; hd.src = im(c.hid === 'soil' ? 't-soil' : 'wrapped'); } else delete e.dataset.h;
+      if (b.textContent !== c.v) b.textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : '';
+      if (!c.v) still(fc); if (c.hid) still(hd); if (!c.done && !c.bad) still(tl); if (!news) return;
+      if (lands) todo.push([fc, wk === 'moon' ? `risea .55s ${c.land}s both` : `popa .42s ${c.land}s both`]);
+      if (dances) todo.push([tl, `win-${wk}a .85s ${c.dance}s ease-in-out both`]); else if (c.bad) todo.push([tl, 'shakea .5s both']);
+      if (c.open !== undefined) todo.push([hd, `${wk === 'clay' ? 'sprout' : 'melt'}a .5s ${c.open}s ease-in both`], [sy, `showa .3s ${c.open + 0.3}s both`]);
     });
+    if (todo.length) { todo.forEach(([el]) => { el.style.animation = 'none'; }); void nbox.offsetWidth; todo.forEach(([el, a]) => { el.style.animation = a; }); }
     const list = [v.k1, v.k2, v.k3]; if (keySig !== 'note') { keySig = 'note'; keys.className = 'w-keys abc sym'; keys.innerHTML = list.map((l, r) => `<div>${l.map((k, i) => `<button type="button" data-r="${r}" data-i="${i}">${k.k}<img class="ks" alt="" hidden></button>`).join('')}</div>`).join(''); }
     keys.querySelectorAll('button').forEach((e) => { const k = list[e.dataset.r][e.dataset.i], pic = e.firstElementChild; e.classList.toggle('off', k.off); e.setAttribute('aria-label', k.label); pic.hidden = !k.sy; if (k.sy && pic.dataset.s !== k.sy) { pic.dataset.s = k.sy; pic.src = im('sk-' + k.sy); } }); keys.list = list;
     tools(v); nplace();
@@ -194,9 +198,9 @@
     [{ transform: 'none' }, { transform: 'scale(1.1,.88)' }, { transform: 'translateY(-16%) rotate(7deg) scale(.97,1.06)' }, { transform: 'scale(1.07,.93)' }, { transform: 'none' }],
     [{ transform: 'none' }, { transform: 'translateX(-5%) rotate(-5deg)' }, { transform: 'translateX(5%) rotate(5deg)' }, { transform: 'translateX(-4%) rotate(-4deg)' }, { transform: 'translateX(3%) rotate(3deg)' }, { transform: 'none' }]];
   (function idle() {
-    const st = game.state || {}; if (on && !calm && !tip && !S.p.won && !st.shop && !st.menu && !st.store && !document.hidden && document.getElementById('front').style.display === 'none' && Date.now() - quiet > 4000) {
-      const all = [...box.querySelectorAll('.w-t')].filter((e) => !e.classList.contains('sel') && +e.dataset.n !== lastIdle), e = all[Math.floor(Math.random() * all.length)];
-      if (e) { lastIdle = +e.dataset.n; e.firstChild.animate(IDLE[Math.floor(Math.random() * 3)], { duration: 900, easing: 'ease-in-out' }); }
+    const st = game.state || {}; if ((on || nt) && !calm && !tip && !(nt ? S.np : S.p).won && !st.shop && !st.menu && !st.store && !document.hidden && document.getElementById('front').style.display === 'none' && Date.now() - quiet > 4000) {
+      const id = (e) => +(nt ? e.dataset.k : e.dataset.n), all = (nt ? N : [...box.querySelectorAll('.w-t')]).filter((e) => !e.classList.contains('sel') && id(e) !== lastIdle), e = all[Math.floor(Math.random() * all.length)];
+      if (e) { lastIdle = id(e); e.firstChild.animate(IDLE[Math.floor(Math.random() * 3)], { duration: 900, easing: 'ease-in-out' }); }
     } setTimeout(idle, 1500 + Math.random() * 900);
   })();
   function paint() {

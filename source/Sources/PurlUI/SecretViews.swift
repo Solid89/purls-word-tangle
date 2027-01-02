@@ -33,6 +33,46 @@ final class SecretModel {
         else { app.update { award = $0.finishMessage(index, puzzle: puzzle) } }
     }
     private var run = 0     // letters placed in a row: the notes climb the scale
+
+    // MARK: movement, the same as in a level (see PlayModel): clock times, so the next letter never cuts a dance short
+    private(set) var lands: [Int: Date] = [:], words: [Int: Date] = [:], opens: [Int: Date] = [:]
+    private(set) var busy = false
+    private(set) var giggling: Int?
+    private(set) var giggledAt: Date?
+    @ObservationIgnored var still = false
+    @ObservationIgnored private var touched = Date()
+    @ObservationIgnored private var until = Date.distantPast
+    /// The card waits until the last word has danced.
+    var finished: Bool { puzzle.state.won && !busy }
+
+    @MainActor private func act(from old: SecretPuzzle) {
+        touched = Date()
+        let new = puzzle, now = Date(), on = new.locked(), cells = new.m.cells
+        lands = lands.filter { new.value(cells[$0.key].c) != nil }
+        words = words.filter { w in cells.allSatisfy { $0.word != w.key || on.contains($0.c) } }
+        guard !still, !PlayModel.pictures else { return }
+        let c = SecretChoreography.plan(from: old, to: new); guard c.length > 0 else { return }
+        for (k, t) in c.lands { lands[k] = now.addingTimeInterval(t) }
+        for (w, t) in c.words { words[w] = now.addingTimeInterval(t) }
+        for (k, t) in c.opens { opens[k] = now.addingTimeInterval(t) }
+        until = max(until, now.addingTimeInterval(c.length + 0.1)); guard !busy else { return }
+        busy = true
+        Task { @MainActor [weak self] in
+            while let end = self?.until, end > Date() { try? await Task.sleep(nanoseconds: UInt64(max(0.02, end.timeIntervalSinceNow) * 1_000_000_000)) }
+            self?.busy = false
+        }
+    }
+    func dancing(_ k: Int, place: Int, _ now: Date) -> TilePose {
+        guard busy, let t = words[puzzle.m.cells[k].word] else { return .rest }
+        let key = Content.shared.worlds[puzzle.m.world].id
+        return TilePose.dancing(key, now.timeIntervalSince(t) - Double(place) * Choreography.beat)
+    }
+    /// Called once a second: after a quiet moment one square after another giggles.
+    @MainActor func idle(now: Date = Date()) {
+        guard !puzzle.state.won, now.timeIntervalSince(touched) > 4, now.timeIntervalSince(giggledAt ?? .distantPast) > 1.8 else { return }
+        let all = puzzle.m.cells.indices.filter { $0 != giggling && puzzle.m.cells[$0].c != puzzle.state.sel }
+        giggling = all.randomElement(); giggledAt = now
+    }
     @MainActor private func finishSound(_ wasWon: Bool) {
         guard puzzle.state.won, !wasWon else { return }
         app.sfx(.win)
@@ -40,21 +80,21 @@ final class SecretModel {
     }
 
     @MainActor func type(_ ch: Character) {
-        let was = puzzle.state.won, before = puzzle.state.val
-        puzzle.put(ch); settle()
+        let was = puzzle.state.won, before = puzzle.state.val, old = puzzle
+        puzzle.put(ch); act(from: old); settle()
         if puzzle.state.val != before { app.sfx(.put, index: run); run += 1 }
         finishSound(was)
     }
-    @MainActor func select(_ c: Character) { puzzle.select(c); app.sfx(.tap) }
-    @MainActor func erase() { puzzle.erase(); app.sfx(.undo); run = 0 }
-    @MainActor func undo() { puzzle.undo(); app.sfx(.undo); run = 0 }
+    @MainActor func select(_ c: Character) { touched = Date(); puzzle.select(c); app.sfx(.tap) }
+    @MainActor func erase() { let old = puzzle; puzzle.erase(); act(from: old); app.sfx(.undo); run = 0 }
+    @MainActor func undo() { let old = puzzle; puzzle.undo(); act(from: old); app.sfx(.undo); run = 0 }
     @MainActor func hint() {
         guard !puzzle.state.won else { return }
         var spent = false
         let was = puzzle.state.won
         app.update { spent = $0.useHint() }
         if !spent { outKind = .hint; outOf = true; return }
-        puzzle.hint(); settle(); app.sfx(.hint); finishSound(was)
+        let old = puzzle; puzzle.hint(); act(from: old); settle(); app.sfx(.hint); finishSound(was)
     }
     @MainActor func check() {
         guard !puzzle.state.won else { return }
@@ -104,6 +144,7 @@ struct SecretBody: View {
     @Environment(AppModel.self) private var app
     @State private var size = CGSize(width: 390, height: 800)
     @FocusState private var typing: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
     let model: SecretModel
 
     private var wide: Bool { size.width > size.height * 1.1 }
@@ -117,7 +158,7 @@ struct SecretBody: View {
     }
 
     var body: some View {
-        let won = model.puzzle.state.won
+        let won = model.finished                       // the keys stay until the last word has danced
         VStack(spacing: big ? 14 : 8) {
             topBar
             if wide {
@@ -139,10 +180,16 @@ struct SecretBody: View {
         .frame(maxWidth: big && !wide ? 720 : .infinity)
         .padding(.horizontal, 8).padding(.vertical, 6)
         .background(GeometryReader { g in Color.clear.onAppear { size = g.size }.onChange(of: g.size) { _, s in size = s } })
-        .focusable().focused($typing).onAppear { typing = true }
+        .focusable().focused($typing).onAppear { typing = true; model.still = still }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if !still && guide == nil { model.idle() }
+            }
+        }
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in keyboard(press) }
-        .overlay { if won { win } }
+        .overlay { if model.finished { win } }
         .overlay {
             if let guide, !won {
                 SecretIntro(twist: guide) {
@@ -179,7 +226,7 @@ struct SecretBody: View {
     var rightColumn: some View {
         VStack(spacing: big ? 34 : 8) {
             message
-            if !model.puzzle.state.won { SecretKeys(model: model, height: big ? 64 : 36, gap: big ? 28 : 10); tools }
+            if !model.finished { SecretKeys(model: model, height: big ? 64 : 36, gap: big ? 28 : 10); tools }
         }
     }
 
@@ -295,39 +342,51 @@ struct SecretSquare: View {
     private func face(_ value: Character?, sel: Bool, bad: Bool, worn: Bool) -> some View {
         let m = model.puzzle.m, z = size * 0.72, wrong = bad && !still
         return VStack(spacing: size * 0.12) {
-            hopping(tile(value, sel: sel, bad: bad, mirrored: m.world == 4))
+            GiggleBurst(since: model.giggling == k ? model.giggledAt : nil) { moving(value, sel: sel, bad: bad, mirrored: m.world == 4) }
                 .modifier(Shake(t: wrong ? 1 : 0)).animation(wrong ? .linear(duration: 0.35) : nil, value: bad)
             symbol(m, m.cells[k].c, worn: worn).frame(width: z, height: z).scaleEffect(sel ? 1.16 : 1).opacity(hidden ? 0 : 1)
         }
     }
 
-    /// A finished word hops, one letter after another.
-    private func hopping(_ v: some View) -> some View {
-        let wait = Double(place) * 0.06, high = size * 0.26, phases: [CGFloat] = [0, 1, 0]
-        return v.phaseAnimator(phases, trigger: done && !still) { (tile, up: CGFloat) in
-            tile.scaleEffect(x: 1 - up * 0.04, y: 1 + up * 0.07).offset(y: -up * high)
-        } animation: { (up: CGFloat) -> Animation? in
-            up == 1 ? Animation.easeOut(duration: 0.2).delay(wait) : Animation.spring(response: 0.3, dampingFraction: 0.5)
+    /// The square as it moves, drawn afresh every frame only while something moves: the same landing and dances as a level's tiles.
+    private func moving(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool) -> some View {
+        TimelineView(.animation(minimumInterval: nil, paused: !model.busy)) { tl in
+            let now: Date = model.busy ? tl.date : .distantFuture
+            tile(value, sel: sel, bad: bad, mirrored: mirrored, now: now).posed(model.dancing(k, place: place, now), size)
         }
     }
 
-    private var art: String {
-        if hidden { return model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped" }
-        return done ? "p-t-coral" : set ? "p-t-cream" : "p-t-brown"
+    /// Brown until its letter is settled, then cream; a finished word turns coral square by square along its dance.
+    private func coat(_ now: Date) -> String {
+        if done, now >= (model.words[model.puzzle.m.cells[k].word] ?? .distantPast).addingTimeInterval(Double(place) * Choreography.beat + 0.12) { return "p-t-coral" }
+        if done, let c = given { return c }
+        return set ? (done ? "p-t-brown" : "p-t-cream") : "p-t-brown"
+    }
+    /// A given letter was cream before its word was finished.
+    private var given: String? { let p = model.puzzle, c = p.m.cells[k].c; return p.m.given.contains(c) || p.state.fixed.contains(c) ? "p-t-cream" : nil }
+
+    private func felt(_ art: String, _ h: CGFloat) -> some View {
+        let plain: Color = art == "p-t-coral" ? Theme.stitch : art == "p-t-cream" ? Theme.cream : Ink.brown
+        return Pic(art, stretch: true) { RoundedRectangle(cornerRadius: size * 0.2).fill(plain) }.frame(width: size, height: h).feltShadow(size / 60)
     }
 
-    private func tile(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool) -> some View {
-        let h = size * 0.94, plain: Color = done ? Theme.stitch : set ? Theme.cream : Ink.brown
+    private func tile(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool, now: Date) -> some View {
+        let h = size * 0.94, coat = self.coat(now), lid = model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped"
+        let landAt: Date = model.lands[k] ?? .distantPast
+        let land: TilePose = model.lands[k].map { TilePose.landing(now.timeIntervalSince($0)) } ?? .rest
+        let lifting: Double = model.opens[k].map { min(1, max(0, now.timeIntervalSince($0) / 0.5)) } ?? 1
         return ZStack {
-            Pic(art, stretch: true) { RoundedRectangle(cornerRadius: size * 0.2).fill(plain) }.frame(width: size, height: h).feltShadow(size / 60)
-            if sel { ring(h) }
-            if let value, !hidden {
-                letter(value, mirrored: mirrored).id(value).transition(still ? .identity : .scale(scale: 0.4).combined(with: .opacity))
+            if hidden { felt(lid, h) } else {
+                if value == nil || now < landAt.addingTimeInterval(0.13) { felt("p-t-brown", h) }          // the empty square, until the letter lands
+                if sel { ring(h) }
+                if let value {
+                    ZStack { felt(coat, h); letter(value, mirrored: mirrored, cream: coat == "p-t-cream") }.posed(land, size)
+                }
+                if lifting < 1 { felt(lid, h).scaleEffect(1 + 0.18 * lifting).opacity(1 - lifting) }        // the wrapping or the soil comes off
             }
             if bad { cross.offset(x: -size * 0.4, y: -h * 0.4) }
         }
         .frame(width: size, height: h)
-        .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
     }
 
     private func ring(_ h: CGFloat) -> some View {
@@ -339,9 +398,8 @@ struct SecretSquare: View {
         .frame(width: w, height: h * 1.08)
     }
 
-    private func letter(_ value: Character, mirrored: Bool) -> some View {
-        let cream = set && !done
-        return Text(String(value)).font(.system(size: size * 0.56, weight: .heavy, design: .rounded)).foregroundStyle(cream ? Ink.brown : Theme.cream)
+    private func letter(_ value: Character, mirrored: Bool, cream: Bool) -> some View {
+        Text(String(value)).font(.system(size: size * 0.56, weight: .heavy, design: .rounded)).foregroundStyle(cream ? Ink.brown : Theme.cream)
             .shadow(color: .black.opacity(cream ? 0 : 0.45), radius: 1, y: 1).scaleEffect(x: mirrored ? -1 : 1)
     }
 
