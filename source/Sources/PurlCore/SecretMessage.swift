@@ -3,19 +3,13 @@ import Foundation
 /// One secret message (an icon-key cryptogram). Every symbol on the page stands for one letter, the same all the way
 /// through. This is a port of the web build's rules, UI-free so it can be tested.
 ///
-/// Symbols are the characters in `rows`. Most are plain letters; in the worn-thread world some squares show a digit
-/// instead (`worn`), and the digit's real letter is looked up there. World twists: world 2 wraps some squares in
-/// sweets, world 3 shows two lines at a time, world 4 is read from right to left, world 6 hides the gaps between words.
+/// Every symbol shows from the start, in every world (Kelly, Jan 1). World 4 is read from right to left, world 6 hides the gaps between words.
 public struct SecretMessage: Sendable {
     public struct Cell: Hashable, Sendable { public var c: Character; public var row: Int; public var word: Int }
 
     public let message: Message
     public let cells: [Cell]
     public let words: [String]
-    /// worn symbol -> the real letter it stands for (empty outside the worn-thread world)
-    public let worn: [Character: Character]
-    /// flat cell numbers wrapped in sweets at the start (candy world)
-    public let wrapped: [Int]
 
     public init(_ m: Message) {
         message = m
@@ -26,14 +20,6 @@ public struct SecretMessage: Sendable {
         }
         cells = out
         words = m.rows.joined(separator: " ").split(separator: " ").map(String.init)
-        func charMap(_ v: JSONValue?) -> [Character: Character] {
-            guard case .object(let o)? = v else { return [:] }
-            var d: [Character: Character] = [:]
-            for (k, x) in o { if case .string(let s) = x, let a = k.first, let b = s.first { d[a] = b } }
-            return d
-        }
-        worn = charMap(m.extra["r"])
-        if case .array(let a)? = m.extra["x"] { wrapped = a.compactMap { if case .number(let n) = $0 { return Int(n) } else { return nil } } } else { wrapped = [] }
     }
 
     public var world: Int { message.world }
@@ -55,9 +41,7 @@ public struct SecretMessage: Sendable {
         }
         return out
     }
-    /// The letter a symbol really stands for.
-    public func real(_ c: Character) -> Character { worn[c] ?? c }
-    public func icon(_ c: Character) -> String? { message.symbols[String(real(c))] ?? message.symbols[String(c)] }
+    public func icon(_ c: Character) -> String? { message.symbols[String(c)] }
     public var given: [Character] { Array(message.given) }
 }
 
@@ -87,7 +71,7 @@ public struct SecretPuzzle: Sendable {
         refreshSelection(after: nil)
     }
 
-    // MARK: what is settled, shut and still to do
+    // MARK: what is settled and still to do
 
     /// Squares that count as done: given, paid for, or part of a whole word that is right.
     public func locked() -> Set<Character> { Self.lock(m, state) }
@@ -97,44 +81,16 @@ public struct SecretPuzzle: Sendable {
         var n = -1
         while n != on.count {
             n = on.count
-            for w in m.words where w.allSatisfy({ on.contains($0) || s.val[$0] == m.real($0) }) { for c in w { on.insert(c) } }
+            for w in m.words where w.allSatisfy({ on.contains($0) || s.val[$0] == $0 }) { for c in w { on.insert(c) } }
         }
         return on
-    }
-
-    /// Flat cell numbers that cannot be read yet: sweets still wrapped (candy world), lines still under the soil (world 3).
-    public func shut() -> Set<Int> {
-        var shut = Set<Int>()
-        if m.world == 2 {
-            m.wrapped.forEach { shut.insert($0) }
-            var more = true
-            while more {
-                more = false
-                for k in Array(shut) {
-                    let near = [k - 1, k + 1].contains { j in
-                        j >= 0 && j < m.cells.count && m.cells[j].word == m.cells[k].word && !shut.contains(j) && state.val[m.cells[j].c] != nil
-                    }
-                    if near { shut.remove(k); more = true }
-                }
-            }
-        }
-        if m.world == 3 {
-            let on = locked(), rows = m.message.rows.count
-            let done = (0..<rows).map { r in m.cells.allSatisfy { $0.row != r || on.contains($0.c) } }
-            var up = 2, n = 0
-            while n != up { n = up; up = 2 + done.prefix(n).filter { $0 }.count }
-            for (k, x) in m.cells.enumerated() where x.row >= up { shut.insert(k) }
-        }
-        return shut
     }
 
     /// Squares still to solve, in reading order.
     public func open() -> [Character] { openList(state) }
     private func openList(_ s: SecretState) -> [Character] {
         let on = Self.lock(m, s)
-        var tmp = self; tmp.state = s
-        let shut = tmp.shut()
-        return m.cells.enumerated().filter { !on.contains($0.element.c) && !shut.contains($0.offset) }.map { $0.element.c }
+        return m.cells.map(\.c).filter { !on.contains($0) }
     }
 
     public func value(_ c: Character) -> Character? { state.val[c] }
@@ -146,27 +102,15 @@ public struct SecretPuzzle: Sendable {
     public mutating func put(_ ch: Character, free: Bool = false) -> SecretOutcome {
         guard !state.won else { return .refused }
         let sel = state.sel, on = locked()
-        let isWorn = m.worn[sel] != nil
-        if on.contains(sel) || (on.contains(ch) && !free && !isWorn) || (state.val[sel] == ch && !free) { return .refused }
+        if on.contains(sel) || (on.contains(ch) && !free) || (state.val[sel] == ch && !free) { return .refused }
         var val = state.val
-        let was = isWorn ? nil : val.first { $0.value == ch && m.worn[$0.key] == nil }?.key
         let slip = state.slip || (val[sel] != nil && !free)
-        if was != nil { for k in Array(val.keys) where val[k] == ch && m.worn[k] == nil { val[k] = nil } }
+        for k in Array(val.keys) where val[k] == ch { val[k] = nil }
         val[sel] = ch
         var q = state
         q.val = val; q.slip = slip; q.bad = []; q.message = nil
         if free { q.fixed.insert(sel); q.used += 1 }
         q.history = Array(state.history.suffix(60)) + [.init(val: state.val, fixed: state.fixed, sel: sel)]
-        // a worn symbol shows again once its word is right, and tells what the others like it are
-        var more = true
-        while more {
-            more = false
-            let lit = Self.lock(m, q)
-            for (k, c) in m.worn where lit.contains(k) && q.val[c] != c {
-                for x in Array(q.val.keys) where q.val[x] == c && m.worn[x] == nil { q.val[x] = nil }
-                q.val[c] = c; more = true
-            }
-        }
         state = q
         refreshSelection(after: sel)
         if open().isEmpty { state.won = true; return .finished }
@@ -213,7 +157,7 @@ public struct SecretPuzzle: Sendable {
     @discardableResult
     public mutating func check() -> Int {
         var bad = Set<Character>()
-        for (k, x) in state.val where m.real(k) != x { bad.insert(k) }
+        for (k, x) in state.val where k != x { bad.insert(k) }
         state.bad = bad
         state.slip = state.slip || !bad.isEmpty
         state.message = bad.isEmpty ? "All good so far" : (bad.count > 1 ? "\(bad.count) letters are wrong" : "1 letter is wrong")
@@ -224,9 +168,9 @@ public struct SecretPuzzle: Sendable {
     @discardableResult
     public mutating func hint() -> Bool {
         let left = open()
-        guard let c = left.contains(state.sel) && state.val[state.sel] != m.real(state.sel) ? state.sel : left.first(where: { state.val[$0] != m.real($0) }) else { return false }
+        guard let c = left.contains(state.sel) && state.val[state.sel] != state.sel ? state.sel : left.first(where: { state.val[$0] != $0 }) else { return false }
         state.sel = c
-        return put(m.real(c), free: true) != .refused
+        return put(c, free: true) != .refused
     }
 
     /// Stars on the finished message: 3 minus hints used (at least 1), +1 for a clean read.

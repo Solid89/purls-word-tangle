@@ -156,9 +156,7 @@ enum S {
     /// What is different about a world's secret messages: a title and three lines.
     static func messageTip(_ w: Int) -> [String] {
         let all: [[String]] = [
-            ["Worn symbols", "Some symbols have worn away.", "Work out those letters from the rest of the word.", "Finish the word and its symbols come back."],
-            ["Wrapped squares", "Some squares are still wrapped.", "Fill in a square beside one.", "The ribbon comes off, and you see its symbol."],
-            ["Covered lines", "Only the first two lines show.", "Solve a whole line.", "The next line is uncovered."],
+            [], [], [],                                                // every symbol shows from the start: nothing new to explain
             ["Back to front", "These lines are seen in the ice, back to front.", "Read each one from right to left.", "Every symbol still stands for one letter."],
             [],                                                        // the Brassworks: every symbol shows, nothing new to explain
             ["Lost spaces", "The spaces between the words are gone.", "Solve a word and a gap opens beside it.", "Every symbol still stands for one letter."],

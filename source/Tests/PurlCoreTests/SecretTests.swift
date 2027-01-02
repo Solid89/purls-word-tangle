@@ -11,19 +11,19 @@ final class SecretTests: XCTestCase {
         while !p.state.won && guardN < 500 {
             guardN += 1
             let sel = p.state.sel
-            if p.put(p.m.real(sel)) == .refused {
-                guard let next = p.open().first(where: { p.state.val[$0] != p.m.real($0) }) else { break }
+            if p.put(sel) == .refused {
+                guard let next = p.open().first(where: { p.state.val[$0] != $0 }) else { break }
                 p.select(next)
             }
         }
         return p
     }
 
-    /// Every letter lands, every word dances once (after its last letter), and every covered square opens once.
+    /// Every letter lands, and every word dances once, after its last letter.
     func testEveryMessageMovesLikeALevel() {
         for i in 0..<msgs.count {
-            var p = SecretPuzzle(msgs[i]), danced: [Int: Int] = [:], opened: [Int: Int] = [:], n = 0
-            let start = p
+            var p = SecretPuzzle(msgs[i]), danced: [Int: Int] = [:], n = 0
+            let on = p.locked(), open = Set(p.m.cells.filter { !on.contains($0.c) }.map(\.word))
             while !p.state.won, n < 60 {
                 n += 1; let old = p; p.hint(); let c = SecretChoreography.plan(from: old, to: p)
                 XCTAssertFalse(c.lands.isEmpty, "message \(i)")
@@ -31,12 +31,17 @@ final class SecretTests: XCTestCase {
                     danced[w, default: 0] += 1
                     for (k, x) in p.m.cells.enumerated() where x.word == w { XCTAssertGreaterThanOrEqual(t, (c.lands[k] ?? 0) + 0.34, "message \(i)") }
                 }
-                for k in c.opens.keys { opened[k, default: 0] += 1 }
             }
-            let on = start.locked()
-            let open = Set(start.m.cells.filter { !on.contains($0.c) }.map(\.word))
             XCTAssertEqual(Set(danced.keys), open, "message \(i)"); XCTAssertTrue(danced.values.allSatisfy { $0 == 1 }, "message \(i)")
-            XCTAssertEqual(Set(opened.keys), start.shut(), "message \(i)"); XCTAssertTrue(opened.values.allSatisfy { $0 == 1 }, "message \(i)")
+        }
+    }
+
+    /// Kelly's ruling: every square of every message shows a symbol from the start, a different one for each letter.
+    func testEverySymbolShows() {
+        for m in msgs {
+            let letters = Set(m.rows.joined().filter { $0 != " " })
+            XCTAssertTrue(letters.allSatisfy { $0.isLetter }, m.title)
+            XCTAssertEqual(Set(letters.compactMap { m.symbols[String($0)] }).count, letters.count, m.title)
         }
     }
 
@@ -58,16 +63,16 @@ final class SecretTests: XCTestCase {
         let before = p.open().count
         p.select(p.open().first!)
         let s = p.state.sel
-        p.put(p.m.real(s))
+        p.put(s)
         XCTAssertLessThan(p.open().count, before - 0)         // one symbol fills every square with it
-        XCTAssertEqual(p.value(s), p.m.real(s))
+        XCTAssertEqual(p.value(s), s)
         XCTAssertFalse(p.locked().contains("Z"))
     }
 
     func testCheckMarksWrongAndPaysCleanOnlyWhenNoSlip() {
         var p = SecretPuzzle(msgs[0])
         let s = p.state.sel
-        let wrong: Character = p.m.real(s) == "Q" ? "X" : "Q"
+        let wrong: Character = s == "Q" ? "X" : "Q"
         p.put(wrong)
         XCTAssertEqual(p.check(), 1)
         XCTAssertTrue(p.state.bad.contains(s))
@@ -151,8 +156,8 @@ final class MessageDailyTests: XCTestCase {
             var pz = plan.puzzle(); var n = 0
             while !pz.state.won && n < 500 {
                 n += 1
-                if pz.put(pz.m.real(pz.state.sel)) == .refused {
-                    guard let next = pz.open().first(where: { pz.state.val[$0] != pz.m.real($0) }) else { break }
+                if pz.put(pz.state.sel) == .refused {
+                    guard let next = pz.open().first(where: { pz.state.val[$0] != $0 }) else { break }
                     pz.select(next)
                 }
             }

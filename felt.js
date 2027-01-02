@@ -57,19 +57,18 @@
   }
   function note(v, s) {
     V = v; S = s; const sigN = s.np.i + '/' + v.ncells.length; if (sigN !== nsig || !nbox.firstChild) {
-      nsig = sigN; nfx = s.np.fx.n; nbox.innerHTML = v.ncells.map((_, k) => `<button class="n-t" type="button" data-k="${k}"><span class="tl"><img class="bg" src="${im('t-brown')}" alt="" draggable="false"><span class="fc"><img class="br" src="${im('t-brown')}" alt="" draggable="false"><img class="cr" src="${im('t-cream')}" alt="" draggable="false"><img class="go" src="${im('t-coral')}" alt="" draggable="false"><b></b></span><img class="hd" alt="" draggable="false"><em>\u2715</em></span><img class="sy" alt="" draggable="false"><i></i></button>`).join(''); N = [...nbox.children];
+      nsig = sigN; nfx = s.np.fx.n; nbox.innerHTML = v.ncells.map((_, k) => `<button class="n-t" type="button" data-k="${k}"><span class="tl"><img class="bg" src="${im('t-brown')}" alt="" draggable="false"><span class="fc"><img class="br" src="${im('t-brown')}" alt="" draggable="false"><img class="cr" src="${im('t-cream')}" alt="" draggable="false"><img class="go" src="${im('t-coral')}" alt="" draggable="false"><b></b></span><em>\u2715</em></span><img class="sy" alt="" draggable="false"></button>`).join(''); N = [...nbox.children];
     }
     wear(NOTES[s.np.i].w, 0); q('.w-world').textContent = v.world; q('.w-lv').textContent = v.note; q('.w-stars').innerHTML = [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < v.kept ? '' : 'off'}">`).join('');
     q('.w-bal b').textContent = v.coins; q('.w-clue h1').textContent = v.title; q('.w-clue p').textContent = v.msg || ''; const news = s.np.fx.n !== nfx && !calm; nfx = s.np.fx.n;
     const todo = [], wk = W[NOTES[s.np.i].w].k; N.forEach((e, k) => { // the tiles move exactly as in a level: the same landing, dances and shake
-      const c = v.ncells[k], [tl, sy, face] = e.children, [, fc, hd] = tl.children, b = fc.lastChild, art = c.sy && c.sy !== 'worn' ? im('sy-' + c.sy) : '', lands = news && c.land !== undefined && !!c.v, dances = news && c.dance !== undefined;
+      const c = v.ncells[k], [tl, sy] = e.children, fc = tl.children[1], b = fc.lastChild, lands = news && c.land !== undefined && !!c.v, dances = news && c.dance !== undefined;
       if (lands || dances || !c.set) { e.style.setProperty('--d', dances ? c.dance + 0.12 + 's' : '0s'); e.style.setProperty('--bd', dances ? c.dance + 0.12 + 's' : lands ? c.land + 0.35 + 's' : '0s'); } e.setAttribute('aria-label', c.label);
-      [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['worn', c.sy === 'worn'], ['full', c.v || c.set]].forEach(([n, y]) => e.classList.toggle(n, !!y)); if (c.hid) { e.dataset.h = c.hid; hd.src = im(c.hid === 'soil' ? 't-soil' : 'wrapped'); } else delete e.dataset.h;
-      if (b.textContent !== c.v) b.textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : '';
-      if (!c.v) still(fc); if (c.hid) still(hd); if (!c.done && !c.bad) still(tl); if (!news) return;
+      [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['full', c.v]].forEach(([n, y]) => e.classList.toggle(n, !!y));
+      if (b.textContent !== c.v) b.textContent = c.v; if (sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = im('sy-' + c.sy); }
+      if (!c.v) still(fc); if (!c.done && !c.bad) still(tl); if (!news) return;
       if (lands) todo.push([fc, wk === 'moon' ? `risea .55s ${c.land}s both` : `popa .42s ${c.land}s both`]);
       if (dances) todo.push([tl, `win-${wk}a .85s ${c.dance}s ease-in-out both`]); else if (c.bad) todo.push([tl, 'shakea .5s both']);
-      if (c.open !== undefined) todo.push([hd, `${wk === 'clay' ? 'sprout' : 'melt'}a .5s ${c.open}s ease-in both`], [sy, `showa .3s ${c.open + 0.3}s both`]);
     });
     if (todo.length) { todo.forEach(([el]) => { el.style.animation = 'none'; }); void nbox.offsetWidth; todo.forEach(([el, a]) => { el.style.animation = a; }); }
     const list = [v.k1, v.k2, v.k3]; if (keySig !== 'note') { keySig = 'note'; keys.className = 'w-keys abc sym'; keys.innerHTML = list.map((l, r) => `<div>${l.map((k, i) => `<button type="button" data-r="${r}" data-i="${i}">${k.k}<img class="ks" alt="" hidden></button>`).join('')}</div>`).join(''); }

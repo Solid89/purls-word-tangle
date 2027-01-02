@@ -89,33 +89,26 @@ public struct Choreography: Equatable, Sendable {
     }
 }
 
-/// The same movements for a secret message: the letter lands under one symbol after another, a finished word dances once its last
-/// letter is in, and what was covered opens. Seconds from the tap; the squares are flat cell numbers.
+/// The same movements for a secret message: the letter lands under one symbol after another, and a finished word dances once its last
+/// letter is in. Seconds from the tap; the squares are flat cell numbers.
 public struct SecretChoreography: Equatable, Sendable {
     public static let hop = 0.25
-    public var lands: [Int: Double] = [:], words: [Int: Double] = [:], opens: [Int: Double] = [:]
+    public var lands: [Int: Double] = [:], words: [Int: Double] = [:]
     public var length: Double {
         var t = 0.0
         for v in lands.values { t = max(t, v + 0.42) }
         for v in words.values { t = max(t, v + 12 * Choreography.beat + Choreography.dance) }
-        for v in opens.values { t = max(t, v + 0.5) }
         return t
     }
 
     public static func plan(from old: SecretPuzzle, to new: SecretPuzzle) -> SecretChoreography {
-        var c = SecretChoreography(); let cells = new.m.cells, was = old.locked(), now = new.locked(), shutWas = old.shut(), shutNow = new.shut()
-        var n = 0
-        for (k, x) in cells.enumerated() where !shutWas.contains(k) && !shutNow.contains(k) {
-            if let v = new.value(x.c), v != old.value(x.c) { c.lands[k] = Double(n) * hop; n += 1 }
+        var c = SecretChoreography(); let cells = new.m.cells, was = old.locked(), now = new.locked()
+        for (k, x) in cells.enumerated() { if let v = new.value(x.c), v != old.value(x.c) { c.lands[k] = Double(c.lands.count) * hop } }
+        for w in Set(cells.map(\.word)) {
+            let own = cells.indices.filter { cells[$0].word == w }
+            guard own.allSatisfy({ now.contains(cells[$0].c) }), own.contains(where: { !was.contains(cells[$0].c) }) else { continue }
+            c.words[w] = (own.compactMap { c.lands[$0] }.max() ?? 0) + 0.35
         }
-        let fresh = Set(cells.map(\.word)).filter { w in
-            let own = cells.filter { $0.word == w }
-            return own.allSatisfy { now.contains($0.c) } && own.contains { !was.contains($0.c) }
-        }
-        func last(_ w: Int) -> Double { cells.indices.filter { cells[$0].word == w }.compactMap { c.lands[$0] }.max() ?? 0 }
-        let first = fresh.map { last($0) + 0.85 }.min() ?? 0.35
-        for k in shutWas.subtracting(shutNow) { c.opens[k] = first; if new.value(cells[k].c) != nil { c.lands[k] = first + 0.3 } }
-        for w in fresh { c.words[w] = last(w) + 0.35 }
         return c
     }
 }

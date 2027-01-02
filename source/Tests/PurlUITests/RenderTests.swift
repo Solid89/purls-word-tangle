@@ -154,7 +154,7 @@ final class RenderTests: XCTestCase {
         let fresh = AppModel(store: nil)
         try render("daily-new", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: size)
         try render("daily-ipad", LevelMapView(flat: true).environment(fresh).overlay { CalendarCards(settled: true) {}.environment(fresh) }, size: CGSize(width: 820, height: 1180))
-        for (name, i, sz) in [("secret-0", 0, size), ("secret-worn", 13, size), ("secret-wrapped", 21, size), ("secret-lines", 33, size), ("secret-ice", 43, size), ("secret-brass", 53, size), ("secret-ipad", 0, CGSize(width: 1180, height: 820)), ("secret-ipad-tall", 0, CGSize(width: 820, height: 1180)), ("secret-side", 0, CGSize(width: 852, height: 393)), ("secret-small", 3, CGSize(width: 375, height: 667))] {
+        for (name, i, sz) in [("secret-0", 0, size), ("secret-wood", 13, size), ("secret-candy", 21, size), ("secret-clay", 33, size), ("secret-ice", 43, size), ("secret-brass", 53, size), ("secret-ipad", 0, CGSize(width: 1180, height: 820)), ("secret-ipad-tall", 0, CGSize(width: 820, height: 1180)), ("secret-side", 0, CGSize(width: 852, height: 393)), ("secret-small", 3, CGSize(width: 375, height: 667))] {
             let b = AppModel(store: nil)
             b.update { $0.prog = [50, 50, 50, 50, 50, 50, 50]; $0.buttons = 175; for k in 0..<i { $0.messages[k] = 3 }; $0.markSeen(Seen.envelopeIntro); for w in 1...6 { $0.markSeen(Seen.message(w)) } }
             try render(name, SecretScreen(app: b, index: i).environment(b), size: sz)
@@ -164,7 +164,7 @@ final class RenderTests: XCTestCase {
         if let m = SecretModel(app: c, index: 0) {
             m.type(m.puzzle.state.sel == "Q" ? "X" : "Q"); m.check()
             try render("secret-wrong", SecretBody(model: m).environment(c).background(Theme.deepTeal), size: size)
-            while !m.puzzle.state.won, let s = m.puzzle.open().first(where: { m.puzzle.value($0) != m.puzzle.m.real($0) }) { m.select(s); m.type(m.puzzle.m.real(s)) }
+            while !m.puzzle.state.won, let s = m.puzzle.open().first(where: { m.puzzle.value($0) != $0 }) { m.select(s); m.type(s) }
             XCTAssertTrue(m.puzzle.state.won)
             try render("secret-won", SecretBody(model: m).background(Theme.deepTeal).overlay { SecretWin(model: m, settled: true) { } }.environment(c), size: size)
         } else { XCTFail("the first message should open at level 5") }
@@ -172,7 +172,7 @@ final class RenderTests: XCTestCase {
 
     func testEverySymbolHasItsPicture() {
         for s in Set(Content.shared.messages.flatMap { $0.symbols.values }) { XCTAssertTrue(PicCache.has("p-sy-" + s) && PicCache.has("p-sk-" + s), s) }
-        for s in ["p-t-brown", "p-t-soil", "tile-wrapped"] { XCTAssertTrue(PicCache.has(s), s) }
+        for s in ["p-t-brown", "tile-wrapped"] { XCTAssertTrue(PicCache.has(s), s) }
     }
 
     func testModelSavesAndNavigates() throws {

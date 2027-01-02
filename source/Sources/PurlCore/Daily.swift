@@ -66,12 +66,9 @@ public struct MessageDailyPlan: Equatable, Sendable {
         var rng = SplitMix(seed: UInt64(truncatingIfNeeded: day) &* 0x9E3779B97F4A7C15 ^ UInt64(source))
         var icons = pool
         for i in stride(from: icons.count - 1, to: 0, by: -1) { icons.swapAt(i, Int(rng.next() % UInt64(i + 1))) }
-        let letters = m.symbols.keys.filter { $0.first?.isLetter == true }.sorted()
+        let letters = m.symbols.keys.sorted()
         var key: [String: String] = [:]
         for (i, l) in letters.enumerated() { key[l] = icons[i % icons.count] }
-        for (k, _) in m.symbols where k.first?.isLetter != true {          // a worn digit shows its real letter's icon
-            if case .object(let r)? = m.extra["r"], case .string(let real)? = r[k] { key[k] = key[real] }
-        }
         m.symbols = key
         return m
     }

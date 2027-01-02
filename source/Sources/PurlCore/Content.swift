@@ -54,7 +54,6 @@ public struct Message: Codable, Hashable, Sendable {
     public var given: String          // letters shown from the start
     public var pays: [String]
     /// World-specific twists (keys r, x).
-    public var extra: [String: JSONValue]
 }
 
 /// Any JSON value, for content the cryptogram engine has not interpreted yet.

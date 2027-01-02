@@ -33,11 +33,7 @@
   "pays": [
    "spool",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 1,
@@ -75,11 +71,7 @@
   "pays": [
    "moon",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 2,
@@ -116,11 +108,7 @@
   "pays": [
    "cherry",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 3,
@@ -154,11 +142,7 @@
   "pays": [
    "heart",
    "flake"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 4,
@@ -197,11 +181,7 @@
   "pays": [
    "flower",
    "clover"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 5,
@@ -240,11 +220,7 @@
   "pays": [
    "mushroom",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 6,
@@ -285,11 +261,7 @@
   "pays": [
    "sun",
    "flower"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 7,
@@ -324,11 +296,7 @@
   "pays": [
    "house",
    "bell"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 8,
@@ -367,11 +335,7 @@
   "pays": [
    "bird",
    "key"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 9,
@@ -410,11 +374,7 @@
   "pays": [
    "fish",
    "drop"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 10,
@@ -423,8 +383,8 @@
   "rows": [
    "IT WAS NOT",
    "ME BUT I",
-   "DID H1AR",
-   "A NOI2E"
+   "DID HEAR",
+   "A NOISE"
   ],
   "display": [
    "It was not me",
@@ -445,30 +405,21 @@
    "S": "triangle",
    "T": "house",
    "U": "diamond",
-   "W": "sun",
-   "1": "anchor",
-   "2": "triangle"
+   "W": "sun"
   },
   "given": "IATW",
   "pays": [
    "bell",
    "cloud"
-  ],
-  "extra": {
-   "r": {
-    "1": "E",
-    "2": "S"
-   },
-   "x": 5
-  }
+  ]
  },
  {
   "index": 11,
   "world": 1,
   "title": "Red yarn",
   "rows": [
-   "I FOUN1",
-   "RED Y2RN",
+   "I FOUND",
+   "RED YARN",
    "ON MY SAW"
   ],
   "display": [
@@ -489,32 +440,23 @@
    "S": "moon",
    "U": "heart",
    "W": "star",
-   "Y": "leaf",
-   "1": "circle",
-   "2": "flower"
+   "Y": "leaf"
   },
   "given": "NADW",
   "pays": [
    "spool",
    "button"
-  ],
-  "extra": {
-   "r": {
-    "1": "D",
-    "2": "A"
-   },
-   "x": 5
-  }
+  ]
  },
  {
   "index": 12,
   "world": 1,
   "title": "My bows",
   "rows": [
-   "I T1ACH",
+   "I TEACH",
    "MY BOWS TO",
    "ALL OF MY",
-   "FRIEND2"
+   "FRIENDS"
   ],
   "display": [
    "I teach",
@@ -538,31 +480,22 @@
    "S": "squiggle",
    "T": "spiral",
    "W": "square",
-   "Y": "target",
-   "1": "sun",
-   "2": "squiggle"
+   "Y": "target"
   },
   "given": "OAFW",
   "pays": [
    "flower",
    "heart"
-  ],
-  "extra": {
-   "r": {
-    "1": "E",
-    "2": "S"
-   },
-   "x": 6
-  }
+  ]
  },
  {
   "index": 13,
   "world": 1,
   "title": "My ladder",
   "rows": [
-   "SO1EONE",
-   "BORR2WED",
-   "MY LITTL3",
+   "SOMEONE",
+   "BORROWED",
+   "MY LITTLE",
    "LADDER"
   ],
   "display": [
@@ -584,24 +517,13 @@
    "S": "heart",
    "T": "house",
    "W": "anchor",
-   "Y": "diamond",
-   "1": "target",
-   "2": "star",
-   "3": "triangle"
+   "Y": "diamond"
   },
   "given": "ODLY",
   "pays": [
    "bird",
    "clover"
-  ],
-  "extra": {
-   "r": {
-    "1": "M",
-    "2": "O",
-    "3": "E"
-   },
-   "x": 8
-  }
+  ]
  },
  {
   "index": 14,
@@ -610,8 +532,8 @@
   "rows": [
    "THE DOCK",
    "WAS WET",
-   "W1TH 2INY",
-   "BOOT M3RKS"
+   "WITH TINY",
+   "BOOT MARKS"
   ],
   "display": [
    "The dock was",
@@ -634,34 +556,23 @@
    "S": "squiggle",
    "T": "flower",
    "W": "heart",
-   "Y": "spiral",
-   "1": "bell",
-   "2": "flower",
-   "3": "triangle"
+   "Y": "spiral"
   },
   "given": "TOWY",
   "pays": [
    "drop",
    "leaf"
-  ],
-  "extra": {
-   "r": {
-    "1": "I",
-    "2": "T",
-    "3": "A"
-   },
-   "x": 6
-  }
+  ]
  },
  {
   "index": 15,
   "world": 1,
   "title": "A boat",
   "rows": [
-   "A 1MALL",
+   "A SMALL",
    "BOAT LEFT",
-   "BE2ORE",
-   "SUNRIS3"
+   "BEFORE",
+   "SUNRISE"
   ],
   "display": [
    "A small",
@@ -681,24 +592,13 @@
    "R": "flower",
    "S": "moon",
    "T": "circle",
-   "U": "key",
-   "1": "moon",
-   "2": "square",
-   "3": "plus"
+   "U": "key"
   },
   "given": "ALSU",
   "pays": [
    "fish",
    "sun"
-  ],
-  "extra": {
-   "r": {
-    "1": "S",
-    "2": "F",
-    "3": "E"
-   },
-   "x": 6
-  }
+  ]
  },
  {
   "index": 16,
@@ -706,8 +606,8 @@
   "title": "Sticky rope",
   "rows": [
    "THE ROPE",
-   "WAS ST1CKY",
-   "LIK2 S3RUP"
+   "WAS STICKY",
+   "LIKE SYRUP"
   ],
   "display": [
    "The rope",
@@ -729,34 +629,23 @@
    "T": "house",
    "U": "star",
    "W": "spiral",
-   "Y": "diamond",
-   "1": "squiggle",
-   "2": "arrow",
-   "3": "diamond"
+   "Y": "diamond"
   },
   "given": "SIKW",
   "pays": [
    "cherry",
    "drop"
-  ],
-  "extra": {
-   "r": {
-    "1": "I",
-    "2": "E",
-    "3": "Y"
-   },
-   "x": 6
-  }
+  ]
  },
  {
   "index": 17,
   "world": 1,
   "title": "Pink sugar",
   "rows": [
-   "PINK SUGA1",
-   "ON EVER2",
-   "3TEP OF MY",
-   "LADD4R"
+   "PINK SUGAR",
+   "ON EVERY",
+   "STEP OF MY",
+   "LADDER"
   ],
   "display": [
    "Pink sugar",
@@ -781,35 +670,22 @@
    "T": "triangle",
    "U": "star",
    "V": "target",
-   "Y": "eye",
-   "1": "squiggle",
-   "2": "eye",
-   "3": "moon",
-   "4": "leaf"
+   "Y": "eye"
   },
   "given": "RADV",
   "pays": [
    "diamond",
    "flower"
-  ],
-  "extra": {
-   "r": {
-    "1": "R",
-    "2": "Y",
-    "3": "S",
-    "4": "E"
-   },
-   "x": 4
-  }
+  ]
  },
  {
   "index": 18,
   "world": 1,
   "title": "A note",
   "rows": [
-   "IT LEF1 A",
-   "NOT2 TH3T",
-   "SAID S4RRY",
+   "IT LEFT A",
+   "NOTE THAT",
+   "SAID SORRY",
    "CHIP"
   ],
   "display": [
@@ -832,36 +708,23 @@
    "R": "heart",
    "S": "spiral",
    "T": "butterfly",
-   "Y": "bolt",
-   "1": "butterfly",
-   "2": "crown",
-   "3": "sun",
-   "4": "eye"
+   "Y": "bolt"
   },
   "given": "TAIY",
   "pays": [
    "key",
    "heart"
-  ],
-  "extra": {
-   "r": {
-    "1": "T",
-    "2": "E",
-    "3": "A",
-    "4": "O"
-   },
-   "x": 6
-  }
+  ]
  },
  {
   "index": 19,
   "world": 1,
   "title": "Ask Bonbon",
   "rows": [
-   "FOL1OW THE",
-   "SUG2R AND",
-   "ASK BON3ON",
-   "WHO SAI4ED"
+   "FOLLOW THE",
+   "SUGAR AND",
+   "ASK BONBON",
+   "WHO SAILED"
   ],
   "display": [
    "Follow the",
@@ -886,26 +749,13 @@
    "S": "bell",
    "T": "target",
    "U": "leaf",
-   "W": "snowflake",
-   "1": "circle",
-   "2": "star",
-   "3": "spiral",
-   "4": "circle"
+   "W": "snowflake"
   },
   "given": "OALU",
   "pays": [
    "moon",
    "cherry"
-  ],
-  "extra": {
-   "r": {
-    "1": "L",
-    "2": "A",
-    "3": "B",
-    "4": "L"
-   },
-   "x": 7
-  }
+  ]
  },
  {
   "index": 20,
@@ -942,17 +792,7 @@
   "pays": [
    "fish",
    "heart"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    0,
-    6,
-    8,
-    13,
-    23
-   ]
-  }
+  ]
  },
  {
   "index": 21,
@@ -985,16 +825,7 @@
   "pays": [
    "heart",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    7,
-    11,
-    13,
-    21
-   ]
-  }
+  ]
  },
  {
   "index": 22,
@@ -1029,18 +860,7 @@
   "pays": [
    "key",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    3,
-    7,
-    11,
-    12,
-    18,
-    20
-   ]
-  }
+  ]
  },
  {
   "index": 23,
@@ -1075,19 +895,7 @@
   "pays": [
    "cherry",
    "flower"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    0,
-    1,
-    5,
-    7,
-    8,
-    12,
-    16
-   ]
-  }
+  ]
  },
  {
   "index": 24,
@@ -1120,19 +928,7 @@
   "pays": [
    "drop",
    "bell"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    3,
-    7,
-    8,
-    13,
-    14,
-    20,
-    25
-   ]
-  }
+  ]
  },
  {
   "index": 25,
@@ -1168,20 +964,7 @@
   "pays": [
    "house",
    "diamond"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    1,
-    8,
-    9,
-    11,
-    13,
-    20,
-    22,
-    24
-   ]
-  }
+  ]
  },
  {
   "index": 26,
@@ -1220,19 +1003,7 @@
   "pays": [
    "sun",
    "moon"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    3,
-    7,
-    8,
-    11,
-    14,
-    22,
-    24
-   ]
-  }
+  ]
  },
  {
   "index": 27,
@@ -1269,20 +1040,7 @@
   "pays": [
    "leaf",
    "clover"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    1,
-    3,
-    5,
-    7,
-    10,
-    15,
-    17,
-    18
-   ]
-  }
+  ]
  },
  {
   "index": 28,
@@ -1320,21 +1078,7 @@
   "pays": [
    "clover",
    "house"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    4,
-    7,
-    9,
-    11,
-    14,
-    16,
-    22,
-    27,
-    29
-   ]
-  }
+  ]
  },
  {
   "index": 29,
@@ -1372,20 +1116,7 @@
   "pays": [
    "flower",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": [
-    4,
-    8,
-    10,
-    12,
-    18,
-    19,
-    22,
-    23
-   ]
-  }
+  ]
  },
  {
   "index": 30,
@@ -1424,11 +1155,7 @@
   "pays": [
    "leaf",
    "clover"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 31,
@@ -1464,11 +1191,7 @@
   "pays": [
    "key",
    "moon"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 32,
@@ -1503,11 +1226,7 @@
   "pays": [
    "flower",
    "mushroom"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 33,
@@ -1545,11 +1264,7 @@
   "pays": [
    "sun",
    "moon"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 34,
@@ -1587,11 +1302,7 @@
   "pays": [
    "spool",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 35,
@@ -1632,11 +1343,7 @@
   "pays": [
    "bird",
    "cherry"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 36,
@@ -1675,11 +1382,7 @@
   "pays": [
    "button",
    "spool"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 37,
@@ -1720,11 +1423,7 @@
   "pays": [
    "clover",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 38,
@@ -1759,11 +1458,7 @@
   "pays": [
    "cloud",
    "drop"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 39,
@@ -1805,11 +1500,7 @@
   "pays": [
    "flake",
    "diamond"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 40,
@@ -1845,11 +1536,7 @@
   "pays": [
    "flake",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 41,
@@ -1884,11 +1571,7 @@
   "pays": [
    "heart",
    "flake"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 42,
@@ -1926,11 +1609,7 @@
   "pays": [
    "mushroom",
    "sun"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 43,
@@ -1967,11 +1646,7 @@
   "pays": [
    "cloud",
    "drop"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 44,
@@ -2007,11 +1682,7 @@
   "pays": [
    "moon",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 45,
@@ -2047,11 +1718,7 @@
   "pays": [
    "diamond",
    "flake"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 46,
@@ -2088,11 +1755,7 @@
   "pays": [
    "moon",
    "diamond"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 47,
@@ -2131,11 +1794,7 @@
   "pays": [
    "flake",
    "drop"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 48,
@@ -2173,11 +1832,7 @@
   "pays": [
    "bird",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 49,
@@ -2215,11 +1870,7 @@
   "pays": [
    "bell",
    "bird"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 50,
@@ -2255,11 +1906,7 @@
   "pays": [
    "bell",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 51,
@@ -2295,11 +1942,7 @@
   "pays": [
    "cloud",
    "house"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 52,
@@ -2335,11 +1978,7 @@
   "pays": [
    "cherry",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 53,
@@ -2375,11 +2014,7 @@
   "pays": [
    "key",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 54,
@@ -2418,11 +2053,7 @@
   "pays": [
    "moon",
    "bell"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 55,
@@ -2460,11 +2091,7 @@
   "pays": [
    "key",
    "drop"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 56,
@@ -2501,11 +2128,7 @@
   "pays": [
    "spool",
    "diamond"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 57,
@@ -2544,11 +2167,7 @@
   "pays": [
    "spool",
    "heart"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 58,
@@ -2585,11 +2204,7 @@
   "pays": [
    "moon",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 59,
@@ -2627,11 +2242,7 @@
   "pays": [
    "moon",
    "bird"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 60,
@@ -2665,11 +2276,7 @@
   "pays": [
    "drop",
    "heart"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 61,
@@ -2704,11 +2311,7 @@
   "pays": [
    "moon",
    "diamond"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 62,
@@ -2743,11 +2346,7 @@
   "pays": [
    "moon",
    "cloud"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 63,
@@ -2784,11 +2383,7 @@
   "pays": [
    "spool",
    "heart"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 64,
@@ -2826,11 +2421,7 @@
   "pays": [
    "heart",
    "flower"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 65,
@@ -2865,11 +2456,7 @@
   "pays": [
    "sun",
    "leaf"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 66,
@@ -2907,11 +2494,7 @@
   "pays": [
    "spool",
    "button"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 67,
@@ -2949,11 +2532,7 @@
   "pays": [
    "moon",
    "house"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 68,
@@ -2990,11 +2569,7 @@
   "pays": [
    "moon",
    "spool"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  },
  {
   "index": 69,
@@ -3030,10 +2605,6 @@
   "pays": [
    "heart",
    "moon"
-  ],
-  "extra": {
-   "r": {},
-   "x": []
-  }
+  ]
  }
 ]

@@ -35,7 +35,8 @@ final class SecretModel {
     private var run = 0     // letters placed in a row: the notes climb the scale
 
     // MARK: movement, the same as in a level (see PlayModel): clock times, so the next letter never cuts a dance short
-    private(set) var lands: [Int: Date] = [:], words: [Int: Date] = [:], opens: [Int: Date] = [:]
+    private(set) var lands: [Int: Date] = [:]
+    private(set) var words: [Int: Date] = [:]
     private(set) var busy = false
     private(set) var giggling: Int?
     private(set) var giggledAt: Date?
@@ -54,7 +55,6 @@ final class SecretModel {
         let c = SecretChoreography.plan(from: old, to: new); guard c.length > 0 else { return }
         for (k, t) in c.lands { lands[k] = now.addingTimeInterval(t) }
         for (w, t) in c.words { words[w] = now.addingTimeInterval(t) }
-        for (k, t) in c.opens { opens[k] = now.addingTimeInterval(t) }
         until = max(until, now.addingTimeInterval(c.length + 0.1)); guard !busy else { return }
         busy = true
         Task { @MainActor [weak self] in
@@ -241,7 +241,7 @@ struct SecretBody: View {
 
     /// Squares as large as the cream card allows, with the lines spread over it.
     var board: some View {
-        let p = model.puzzle, m = p.m, on = p.state.won ? Set(m.cells.map(\.c)) : p.locked(), shut = p.state.won ? [] : p.shut(), xs = m.places(solved: on)
+        let p = model.puzzle, m = p.m, on = p.state.won ? Set(m.cells.map(\.c)) : p.locked(), xs = m.places(solved: on)
         let solved: [Bool] = m.words.map { $0.allSatisfy(on.contains) }, first: [Int] = Self.places(m)
         return ZStack {
             NineSlice(name: Felt.art("p-board", world), cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
@@ -252,7 +252,7 @@ struct SecretBody: View {
                 let pitch: CGFloat = n > 1 ? min(t * 3.4, room / (n - 1)) : 0
                 ForEach(m.cells.indices, id: \.self) { k in
                     let cell = m.cells[k], x: CGFloat = w / 2 + CGFloat(xs[k]) * t * 1.05, y: CGFloat = h / 2 + (CGFloat(cell.row) - (n - 1) / 2) * pitch
-                    SecretSquare(model: model, k: k, size: t, hidden: shut.contains(k), set: on.contains(cell.c), done: solved[cell.word], place: first[k])
+                    SecretSquare(model: model, k: k, size: t, set: on.contains(cell.c), done: solved[cell.word], place: first[k])
                         .position(x: x, y: y)
                 }
             }
@@ -306,45 +306,42 @@ struct SecretSquare: View {
     let model: SecretModel
     let k: Int
     let size: CGFloat
-    let hidden: Bool, set: Bool, done: Bool
+    let set: Bool, done: Bool
     let place: Int                                                     // its place in the word: a finished word hops letter by letter
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        let p = model.puzzle, m = p.m, c = m.cells[k].c, worn = m.worn[c] != nil && !set
-        let value: Character? = p.state.won ? m.real(c) : hidden ? nil : p.value(c)
-        let sel = !p.state.won && !hidden && !set && c == p.state.sel, bad = p.state.bad.contains(c)
-        Button { press(c, bad: bad) } label: { face(value, sel: sel, bad: bad, worn: worn).contentShape(Rectangle()) }
+        let p = model.puzzle, m = p.m, c = m.cells[k].c
+        let value: Character? = p.state.won ? c : p.value(c)
+        let sel = !p.state.won && !set && c == p.state.sel, bad = p.state.bad.contains(c)
+        Button { press(c, bad: bad) } label: { face(value, sel: sel, bad: bad).contentShape(Rectangle()) }
         .buttonStyle(SquashStyle(quiet: false))
         .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
         .sensoryFeedback(.error, trigger: bad) { _, now in now }
         .animation(still ? nil : .easeInOut(duration: 0.4), value: p.state.won)
-        .accessibilityLabel(spoken(value, worn: worn))
+        .accessibilityLabel(spoken(value))
     }
 
-    private func spoken(_ value: Character?, worn: Bool) -> String {
+    private func spoken(_ value: Character?) -> String {
         let m = model.puzzle.m, c = m.cells[k].c
-        var name = m.icon(c) ?? "symbol"
-        if worn { name = "worn symbol" }
-        if hidden { name = "covered" }
+        let name = m.icon(c) ?? "symbol"
         var letter = "empty"
         if let value { letter = String(value) }
         return "\(name), \(letter)\(set ? ", set" : "")"
     }
 
     private func press(_ c: Character, bad: Bool) {
-        if hidden { return }
         let won = model.puzzle.state.won
-        model.select(set ? model.puzzle.m.real(c) : c)
+        model.select(c)
         if bad && !won { model.erase() }                               // the red x rubs its letter out
     }
 
-    private func face(_ value: Character?, sel: Bool, bad: Bool, worn: Bool) -> some View {
+    private func face(_ value: Character?, sel: Bool, bad: Bool) -> some View {
         let m = model.puzzle.m, z = size * 0.72, wrong = bad && !still
         return VStack(spacing: size * 0.12) {
             GiggleBurst(since: model.giggling == k ? model.giggledAt : nil) { moving(value, sel: sel, bad: bad, mirrored: m.world == 4) }
                 .modifier(Shake(t: wrong ? 1 : 0)).animation(wrong ? .linear(duration: 0.35) : nil, value: bad)
-            symbol(m, m.cells[k].c, worn: worn).frame(width: z, height: z).scaleEffect(sel ? 1.16 : 1).opacity(hidden ? 0 : 1)
+            Pic("p-sy-" + (m.icon(m.cells[k].c) ?? "star")).feltShadow(size / 130).frame(width: z, height: z).scaleEffect(sel ? 1.16 : 1)
         }
     }
 
@@ -371,18 +368,14 @@ struct SecretSquare: View {
     }
 
     private func tile(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool, now: Date) -> some View {
-        let h = size * 0.94, coat = self.coat(now), lid = model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped"
+        let h = size * 0.94, coat = self.coat(now)
         let landAt: Date = model.lands[k] ?? .distantPast
         let land: TilePose = model.lands[k].map { TilePose.landing(now.timeIntervalSince($0)) } ?? .rest
-        let lifting: Double = model.opens[k].map { min(1, max(0, now.timeIntervalSince($0) / 0.5)) } ?? 1
         return ZStack {
-            if hidden { felt(lid, h) } else {
-                if value == nil || now < landAt.addingTimeInterval(0.13) { felt("p-t-brown", h) }          // the empty square, until the letter lands
-                if sel { ring(h) }
-                if let value {
-                    ZStack { felt(coat, h); letter(value, mirrored: mirrored, cream: coat == "p-t-cream") }.posed(land, size)
-                }
-                if lifting < 1 { felt(lid, h).scaleEffect(1 + 0.18 * lifting).opacity(1 - lifting) }        // the wrapping or the soil comes off
+            if value == nil || now < landAt.addingTimeInterval(0.13) { felt("p-t-brown", h) }          // the empty square, until the letter lands
+            if sel { ring(h) }
+            if let value {
+                ZStack { felt(coat, h); letter(value, mirrored: mirrored, cream: coat == "p-t-cream") }.posed(land, size)
             }
             if bad { cross.offset(x: -size * 0.4, y: -h * 0.4) }
         }
@@ -413,19 +406,6 @@ struct SecretSquare: View {
         .frame(width: z, height: z)
     }
 
-    @ViewBuilder private func symbol(_ m: SecretMessage, _ c: Character, worn: Bool) -> some View {
-        if worn { wornPatch }
-        else { Pic("p-sy-" + (m.icon(c) ?? "star")).feltShadow(size / 130) }
-    }
-
-    private var wornPatch: some View {
-        let edge = StrokeStyle(lineWidth: size * 0.045, dash: [size * 0.09, size * 0.07])
-        return ZStack {
-            Circle().fill(Color(red: 0.91, green: 0.78, blue: 0.6))
-            Circle().strokeBorder(Color(red: 0.73, green: 0.54, blue: 0.36), style: edge)
-            Text("?").font(.system(size: size * 0.42, weight: .heavy, design: .rounded)).foregroundStyle(Color(red: 0.54, green: 0.35, blue: 0.2))
-        }
-    }
 }
 
 /// The keys of a secret message: a letter that is settled turns teal, and every letter in use wears its symbol on its corner.
@@ -442,8 +422,8 @@ struct SecretKeys: View {
                 ForEach(rows, id: \.self) { row in
                     HStack(spacing: 5) {
                         ForEach(Array(row), id: \.self) { ch in
-                            let sym = p.state.val.first { $0.value == ch && p.m.worn[$0.key] == nil }?.key
-                            key(ch, sym, off: sym.map(on.contains) == true && p.m.worn[p.state.sel] == nil).frame(width: w, height: height)
+                            let sym = p.state.val.first { $0.value == ch }?.key
+                            key(ch, sym, off: sym.map(on.contains) == true).frame(width: w, height: height)
                         }
                     }
                     .frame(maxWidth: .infinity)
