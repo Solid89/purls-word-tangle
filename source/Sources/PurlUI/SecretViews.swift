@@ -3,17 +3,6 @@ import SwiftUI
 import Observation
 import PurlCore
 
-/// Stand-in icons until the real art arrives (the asset catalog name is `key-<name>`; the code falls back to these).
-enum KeyIcon {
-    static let symbols: [String: String] = [
-        "flower": "camera.macro", "button": "circle.circle.fill", "bell": "bell.fill", "fish": "fish.fill", "cloud": "cloud.fill",
-        "sun": "sun.max.fill", "key": "key.fill", "mushroom": "umbrella.fill", "bird": "bird.fill", "spool": "scribble.variable",
-        "diamond": "diamond.fill", "house": "house.fill", "leaf": "leaf.fill", "drop": "drop.fill", "clover": "suit.club.fill",
-        "flake": "snowflake", "heart": "heart.fill", "moon": "moon.fill", "cherry": "seal.fill",
-    ]
-    static func system(_ name: String) -> String { symbols[name] ?? "questionmark.circle.fill" }
-}
-
 @Observable
 final class SecretModel {
     var puzzle: SecretPuzzle
@@ -110,8 +99,7 @@ struct MessagesView: View {
         .purlScreen(S.secretTitle)
     }
 
-    /// A world's four story messages, and any other one the player read before the story was shortened.
-    func shown(_ w: Int) -> [Int] { (w * 10..<(w * 10 + 10)).filter { Profile.story(world: w).contains($0) || app.profile.messages[$0] > 0 } }
+    func shown(_ w: Int) -> [Int] { Profile.story(world: w) }
 
     func hoop(_ i: Int) -> some View {
         let can = app.profile.canRead(message: i), read = app.profile.messages[i] > 0
@@ -147,8 +135,8 @@ struct SecretScreen: View {
 
     var body: some View {
         ZStack {
-            Theme.deepTeal.ignoresSafeArea()
-            if let model { SecretBody(model: model) }
+            GeometryReader { g in MapKnit(screen: g.size, world: model?.puzzle.m.world ?? 0) }.ignoresSafeArea()
+            if let model { SecretBody(model: model).environment(\.feltWorld, model.puzzle.m.world) }
             else { StitchedCard { VStack(spacing: 12) { Text(S.locked).font(.title2.bold()); Button(S.back) { app.back() }.buttonStyle(.borderedProminent) }.foregroundStyle(Theme.ink) } }
         }
         #if os(iOS)
@@ -157,55 +145,121 @@ struct SecretScreen: View {
     }
 }
 
+/// A secret message on Kelly's felt page: the same header, board, keys and tools as a level, with brown squares and a felt symbol
+/// under each one, and no bonus tray. On a wide screen the keys and tools stand to the right of the board.
 struct SecretBody: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.accessibilityReduceMotion) private var still
     @State private var size = CGSize(width: 390, height: 800)
     @FocusState private var typing: Bool
     let model: SecretModel
 
-    private var wide: Bool { size.width > 700 && size.width > size.height * 1.1 }
+    private var wide: Bool { size.width > size.height * 1.1 }
+    private var big: Bool { min(size.width, size.height) > 600 }
+    private var rightWidth: CGFloat { big ? min(560, size.width * 0.38) : min(400, size.width * 0.48) }
+    private var world: Int { model.puzzle.m.world }
+    /// The tutorial still to show: the first two pages, then one page per world with something different.
+    private var guide: Int? {
+        if !app.profile.hasSeen(Seen.envelopeIntro) { return 0 }
+        return world > 0 && !app.profile.hasSeen(Seen.message(world)) ? world : nil
+    }
 
     var body: some View {
-        let p = model.puzzle
-        VStack(spacing: 8) {
-            HStack {
-                RedHomeButton { app.home() }
-                    .buttonStyle(SquashStyle()).accessibilityLabel(S.back)
-                Text(p.m.message.title).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity)
-                ButtonsBalance(count: app.profile.buttons)
-                PauseMenu()
-            }
-            .foregroundStyle(Theme.cream)
+        let won = model.puzzle.state.won
+        VStack(spacing: big ? 14 : 8) {
+            topBar
             if wide {
-                HStack(alignment: .top, spacing: 18) {
-                    ScrollView { phrase(p).padding(.vertical, 8) }.frame(maxWidth: .infinity)
-                    VStack(spacing: 12) { hintLine(p); if !p.state.won { SecretKeyboard(model: model); actions } }.frame(maxWidth: 560)
+                HStack(spacing: 18) {
+                    board.frame(maxWidth: .infinity)
+                    ViewThatFits(in: .vertical) {
+                        rightColumn
+                        ScrollView(.vertical, showsIndicators: false) { rightColumn }
+                    }
+                    .frame(width: rightWidth).frame(maxHeight: .infinity)
                 }
             } else {
-                ScrollView { phrase(p).padding(.vertical, 8) }
-                hintLine(p)
-                if !p.state.won { SecretKeyboard(model: model); actions }
+                title
+                board
+                message
+                if !won { SecretKeys(model: model, height: big ? 64 : 44, gap: big ? 16 : 10); tools }
             }
         }
-        .frame(maxWidth: size.width > 700 && !wide ? 720 : .infinity)
+        .frame(maxWidth: big && !wide ? 720 : .infinity)
         .padding(.horizontal, 8).padding(.vertical, 6)
         .background(GeometryReader { g in Color.clear.onAppear { size = g.size }.onChange(of: g.size) { _, s in size = s } })
         .focusable().focused($typing).onAppear { typing = true }
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in keyboard(press) }
-        .overlay { if p.state.won { if model.daily == nil { HangItUp(model: model) { app.back() } } else { win } } }
-        .overlay { if !app.profile.hasSeen(Seen.envelopeIntro) && !p.state.won { SecretIntro { app.update { $0.markSeen(Seen.envelopeIntro); $0.markSeen(Seen.iconKeyTutorial) } } } }
-        .alert(model.outKind == .hint ? S.outOfHints : S.outOfChecks, isPresented: Binding(get: { model.outOf }, set: { model.outOf = $0 })) { Button(S.getMore) { app.go(.store) }; Button(S.ok, role: .cancel) {} } message: { Text(S.outBody) }
+        .overlay { if won { win } }
+        .overlay {
+            if let guide, !won {
+                SecretIntro(twist: guide) {
+                    app.update { if guide == 0 { $0.markSeen(Seen.envelopeIntro); $0.markSeen(Seen.iconKeyTutorial) } else { $0.markSeen(Seen.message(guide)) } }
+                }
+                .id(guide)
+            }
+        }
+        .overlay { if model.outOf { OutOfCard(hint: model.outKind == .hint, more: { model.outOf = false; app.go(.store) }, close: { model.outOf = false }) } }
     }
 
-    func hintLine(_ p: SecretPuzzle) -> some View {
-        Text(p.state.message ?? S.msgTap).font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream).multilineTextAlignment(.center).frame(minHeight: 34)
+    var topBar: some View {
+        let daily = model.daily != nil
+        return HStack(spacing: big ? 16 : 8) {
+            RedHomeButton(size: big ? 72 : 48) { app.home() }.buttonStyle(SquashStyle()).accessibilityLabel(S.back)
+            LevelHeaderCard(title: daily ? S.daily : Content.shared.worlds[world].name, sub: daily ? "" : S.message(model.index % 10 + 1),
+                            stars: min(3, max(1, 3 - model.puzzle.state.used)), big: big).frame(width: big ? 290 : 168, height: big ? 90 : 54)
+            if wide { title.frame(maxWidth: .infinity) } else { Spacer(minLength: 0) }
+            BalanceCard(count: app.profile.buttons, big: big).frame(width: big ? 150 : 86, height: big ? 72 : 44)
+        }
+    }
+
+    var title: some View {
+        Text(model.puzzle.m.message.title).font(.system(size: big ? 64 : 40, weight: .black, design: .rounded)).foregroundStyle(Theme.cream)
+            .shadow(color: Color(red: 0.05, green: 0.25, blue: 0.3).opacity(0.7), radius: 0, x: 0, y: big ? 4 : 2.5)
+            .feltShadow(big ? 0.8 : 0.5, strength: 0.6).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+    }
+
+    var message: some View {
+        Text(model.puzzle.state.message ?? " ").font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(Theme.cream).frame(height: 20)
+    }
+
+    var rightColumn: some View {
+        VStack(spacing: big ? 34 : 8) {
+            message
+            if !model.puzzle.state.won { SecretKeys(model: model, height: big ? 64 : 36, gap: big ? 28 : 10); tools }
+        }
+    }
+
+    var tools: some View {
+        let w: CGFloat = big ? (wide ? 128 : 170) : (wide ? 84 : min(104, (size.width - 40) / 3 / 1.08))
+        return HStack(spacing: big ? 16 : 8) {
+            ToolCard(title: S.hint, icon: "p-i-bulb", symbol: "lightbulb.fill", badge: app.profile.hints, width: w) { model.hint() }
+            ToolCard(title: S.undo, icon: "p-i-undo", symbol: "arrow.uturn.backward", badge: nil, width: w) { model.undo() }
+            ToolCard(title: S.check, icon: "p-i-check", symbol: "checkmark", badge: app.profile.checks, width: w) { model.check() }
+        }
+    }
+
+    /// Squares as large as the cream card allows, with the lines spread over it.
+    var board: some View {
+        let p = model.puzzle, m = p.m, on = p.state.won ? Set(m.cells.map(\.c)) : p.locked(), shut = p.state.won ? [] : p.shut(), xs = m.places(solved: on)
+        let solved = m.words.map { $0.allSatisfy(on.contains) }, first = m.cells.indices.map { k in k - (m.cells.firstIndex { $0.word == m.cells[k].word } ?? k) }
+        return ZStack {
+            NineSlice(name: Felt.art("p-board", world), cap: 60, scale: big ? 2.4 : 3.2).feltShadow(big ? 1.6 : 1)
+            GeometryReader { g in
+                let n = CGFloat(m.message.rows.count), w = g.size.width, h = g.size.height
+                let t = min(big ? 92 : 56, w * 0.91 / (CGFloat(max(m.wide, 7)) * 1.05), h * 0.9 / (n * 2))
+                let pitch = n > 1 ? min(t * 3.4, (h * 0.89 - t * 1.78) / (n - 1)) : 0
+                ForEach(m.cells.indices, id: \.self) { k in
+                    SecretSquare(model: model, k: k, size: t, hidden: shut.contains(k), set: on.contains(m.cells[k].c), done: solved[m.cells[k].word], place: first[k])
+                        .position(x: w / 2 + CGFloat(xs[k]) * t * 1.05, y: h / 2 + (CGFloat(m.cells[k].row) - (n - 1) / 2) * pitch)
+                }
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 
     /// Magic Keyboard: letters type, Delete erases, arrows step between icons, Cmd-Z undoes.
     func keyboard(_ press: KeyPress) -> KeyPress.Result {
-        guard !model.puzzle.state.won else { return .ignored }
+        guard !model.puzzle.state.won, guide == nil else { return .ignored }
         switch press.key {
         case .delete, .deleteForward: model.erase(); return .handled
         case .leftArrow, .upArrow: model.step(-1); return .handled
@@ -217,80 +271,16 @@ struct SecretBody: View {
         return .ignored
     }
 
-    /// Cell numbers grouped into rows, then words, so words stay together when the phrase wraps.
-    func wordRows(_ p: SecretPuzzle) -> [[[Int]]] {
-        var out: [[[Int]]] = Array(repeating: [], count: p.m.message.rows.count)
-        for (k, c) in p.m.cells.enumerated() {
-            if let last = out[c.row].last, let prev = last.last, p.m.cells[prev].word == c.word {
-                out[c.row][out[c.row].count - 1].append(k)
-            } else { out[c.row].append([k]) }
-        }
-        return out
-    }
+    /// The card after a finished message: the sentence, its stars and what it paid. The message hangs itself up at home.
+    var win: some View { SecretWin(model: model) { app.back() } }
+}
 
-    func phrase(_ p: SecretPuzzle) -> some View {
-        let shut = p.shut(), on = p.locked(), rows = wordRows(p)
-        return VStack(spacing: 14) {
-            ForEach(0..<rows.count, id: \.self) { r in
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(0..<rows[r].count, id: \.self) { w in
-                        wordView(rows[r][w], p: p, shut: shut, on: on)
-                    }
-                }
-            }
-        }
-    }
-
-    func wordView(_ ks: [Int], p: SecretPuzzle, shut: Set<Int>, on: Set<Character>) -> some View {
-        HStack(spacing: 3) {
-            ForEach(ks, id: \.self) { k in
-                square(p.m.cells[k].c, shut: shut.contains(k), on: on, p: p)
-            }
-        }
-    }
-
-    func square(_ c: Character, shut: Bool, on: Set<Character>, p: SecretPuzzle) -> some View {
-        let sel = p.state.sel == c && !p.state.won && !shut
-        let bad = p.state.bad.contains(c), done = on.contains(c)
-        let val = p.value(c)
-        return Button { model.select(c) } label: {
-            VStack(spacing: 2) {
-                Image(systemName: shut ? "gift.fill" : KeyIcon.system(p.m.icon(c) ?? "")).font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.cream)
-                ZStack {
-                    RoundedRectangle(cornerRadius: 6).fill(done ? Theme.gold.opacity(0.9) : Theme.cream)
-                    if sel { RoundedRectangle(cornerRadius: 6).stroke(Theme.stitch, lineWidth: 3) }
-                    if let val, !shut {
-                        Text(String(val)).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(bad ? Theme.stitch : Theme.ink)
-                            .id(val).transition(still ? .identity : .scale(scale: 0.3).combined(with: .opacity))
-                    }
-                    if bad { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.stitch).offset(x: 9, y: -10) }
-                    if done { Image(systemName: "lock.fill").font(.system(size: 7)).foregroundStyle(Theme.ink.opacity(0.55)).offset(x: 9, y: 11) }
-                }
-                .frame(width: 26, height: 30)
-                .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: val)
-            }
-        }
-        .modifier(Shake(t: bad && !still ? 1 : 0))
-        .animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
-        .sensoryFeedback(.impact(flexibility: .soft), trigger: val)
-        .sensoryFeedback(.error, trigger: bad) { _, now in now }
-        .buttonStyle(SquashStyle(quiet: false))
-        .accessibilityLabel("\(p.m.icon(c) ?? "symbol"), " + (shut ? "wrapped" : (val.map { String($0) } ?? "empty")) + (done ? ", set" : ""))
-    }
-
-    var actions: some View {
-        HStack(spacing: 10) {
-            ActionButton(title: S.hint, symbol: "lightbulb.fill", badge: app.profile.hints) { model.hint() }
-            ActionButton(title: S.check, symbol: "checkmark.circle.fill", badge: app.profile.checks) { model.check() }
-            ActionButton(title: S.undo, symbol: "arrow.uturn.backward", badge: nil) { model.undo() }
-            ActionButton(title: S.erase, symbol: "delete.left.fill", badge: nil) { model.erase() }
-        }
-    }
-
-    var win: some View {
-        FinishedCard(title: S.msgDone, go: model.dailyAward != nil ? S.goalDone : S.toPath, action: { app.back() }) { k in
-            Text(model.puzzle.m.message.display.joined(separator: " ")).font(.system(size: 62 * k, weight: .semibold, design: .rounded)).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 24 * k)
+struct SecretWin: View {
+    let model: SecretModel
+    var settled = false
+    let done: () -> Void
+    var body: some View {
+        FinishedCard(title: model.puzzle.m.message.display.joined(separator: " "), go: model.dailyAward != nil ? S.goalDone : S.next, settled: settled, action: done) { k in
             if let d = model.dailyAward { Earnings(buttons: d.buttons, note: S.streak(d.streak), k: k) }
             else {
                 HStack(spacing: 20 * k) { ForEach(0..<4, id: \.self) { i in StarPic(on: i < (model.award?.stars ?? model.puzzle.shone), size: 130 * k) } }
@@ -301,33 +291,114 @@ struct SecretBody: View {
     }
 }
 
-struct SecretKeyboard: View {
+/// One square of a message with its felt symbol underneath. Brown while it is open, cream once its letter is settled, coral with its word.
+struct SecretSquare: View {
     let model: SecretModel
+    let k: Int
+    let size: CGFloat
+    let hidden: Bool, set: Bool, done: Bool
+    let place: Int                                                     // its place in the word: a finished word hops letter by letter
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        let p = model.puzzle, m = p.m, c = m.cells[k].c, worn = m.worn[c] != nil && !set
+        let value: Character? = p.state.won ? m.real(c) : hidden ? nil : p.value(c)
+        let like: (Character) -> Character = { set ? m.real($0) : $0 }
+        let sel = !p.state.won && !hidden && !set && like(c) == like(p.state.sel), bad = p.state.bad.contains(c)
+        Button { if !hidden { bad && !p.state.won ? rub(c) : model.select(like(c)) } } label: {
+            VStack(spacing: size * 0.12) {
+                tile(value, sel: sel, bad: bad, mirrored: m.world == 4)
+                    .phaseAnimator([0, 1, 0] as [CGFloat], trigger: done && !still) { v, up in
+                        v.scaleEffect(x: 1 - up * 0.04, y: 1 + up * 0.07).offset(y: -up * size * 0.26)
+                    } animation: { up in up == 1 ? .easeOut(duration: 0.2).delay(Double(place) * 0.06) : .spring(response: 0.3, dampingFraction: 0.5) }
+                    .modifier(Shake(t: bad && !still ? 1 : 0)).animation(bad && !still ? .linear(duration: 0.35) : nil, value: bad)
+                symbol(m, c, worn: worn).frame(width: size * 0.72, height: size * 0.72).scaleEffect(sel ? 1.16 : 1).opacity(hidden ? 0 : 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SquashStyle(quiet: false))
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: value)
+        .sensoryFeedback(.error, trigger: bad) { _, now in now }
+        .animation(still ? nil : .easeInOut(duration: 0.4), value: p.state.won)
+        .accessibilityLabel((hidden ? "covered" : worn ? "worn symbol" : m.cogs[c].map { "cog \($0)" } ?? m.icon(c) ?? "symbol") + ", " + (value.map { String($0) } ?? "empty") + (set ? ", set" : ""))
+    }
+
+    private func rub(_ c: Character) { model.select(c); model.erase() }
+
+    private func tile(_ value: Character?, sel: Bool, bad: Bool, mirrored: Bool) -> some View {
+        let h = size * 0.94, art = hidden ? (model.puzzle.m.world == 3 ? "p-t-soil" : "tile-wrapped") : done ? "p-t-coral" : set ? "p-t-cream" : "p-t-brown"
+        return ZStack {
+            Pic(art, stretch: true) { RoundedRectangle(cornerRadius: size * 0.2).fill(done ? Theme.stitch : set ? Theme.cream : Ink.brown) }.frame(width: size, height: h).feltShadow(size / 60)
+            if sel {
+                RoundedRectangle(cornerRadius: size * 0.2).stroke(Ink.orange, lineWidth: max(3, size * 0.07)).frame(width: size * 1.06, height: h * 1.08)
+                    .overlay(RoundedRectangle(cornerRadius: size * 0.2).inset(by: size * 0.05).stroke(.white.opacity(0.9), lineWidth: 1.5).frame(width: size * 1.06, height: h * 1.08))
+            }
+            if let value, !hidden {
+                Text(String(value)).font(.system(size: size * 0.56, weight: .heavy, design: .rounded)).foregroundStyle(set && !done ? Ink.brown : Theme.cream)
+                    .shadow(color: .black.opacity(set && !done ? 0 : 0.45), radius: 1, y: 1).scaleEffect(x: mirrored ? -1 : 1)
+                    .id(value).transition(still ? .identity : .scale(scale: 0.4).combined(with: .opacity))
+            }
+            if bad {
+                Circle().fill(Color(red: 0.77, green: 0.15, blue: 0.1)).overlay(Circle().stroke(Theme.cream, lineWidth: max(1.5, size * 0.035)))
+                    .overlay(Image(systemName: "xmark").font(.system(size: size * 0.22, weight: .heavy)).foregroundStyle(.white))
+                    .frame(width: size * 0.46, height: size * 0.46).offset(x: -size * 0.4, y: -h * 0.4)
+            }
+        }
+        .frame(width: size, height: h)
+        .animation(still ? nil : .spring(response: 0.28, dampingFraction: 0.5), value: value)
+    }
+
+    @ViewBuilder private func symbol(_ m: SecretMessage, _ c: Character, worn: Bool) -> some View {
+        if worn {
+            Circle().fill(Color(red: 0.91, green: 0.78, blue: 0.6)).overlay(Circle().strokeBorder(Color(red: 0.73, green: 0.54, blue: 0.36), style: StrokeStyle(lineWidth: size * 0.045, dash: [size * 0.09, size * 0.07])))
+                .overlay(Text("?").font(.system(size: size * 0.42, weight: .heavy, design: .rounded)).foregroundStyle(Color(red: 0.54, green: 0.35, blue: 0.2)))
+        } else if let twin = m.cogs[c] {
+            Pic("p-sy-cog").overlay(Text(String(twin)).font(.system(size: size * 0.32, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown)).feltShadow(size / 130)
+        } else { Pic("p-sy-" + (m.icon(c) ?? "star")).feltShadow(size / 130) }
+    }
+}
+
+/// The keys of a secret message: a letter that is settled turns teal, and every letter in use wears its symbol on its corner.
+struct SecretKeys: View {
+    let model: SecretModel
+    var height: CGFloat = 44
+    var gap: CGFloat = 10
     private let rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
     var body: some View {
-        let on = model.puzzle.locked()
-        VStack(spacing: 6) {
-            ForEach(rows, id: \.self) { row in
-                HStack(spacing: 4) {
-                    ForEach(Array(row), id: \.self) { ch in
-                        let off = on.contains(ch) && model.puzzle.m.worn.isEmpty
-                        Button { model.type(ch) } label: {
-                            Text(String(ch)).font(.system(.title3, design: .rounded, weight: .heavy)).frame(maxWidth: .infinity, minHeight: 42)
-                                .background(RoundedRectangle(cornerRadius: 9).fill(off ? Theme.teal : Theme.cream))
-                                .foregroundStyle(off ? Theme.cream.opacity(0.45) : Theme.ink)
+        let p = model.puzzle, on = p.locked()
+        GeometryReader { g in
+            let w = (g.size.width - 9 * 5) / 10
+            VStack(spacing: gap) {
+                ForEach(rows, id: \.self) { row in
+                    HStack(spacing: 5) {
+                        ForEach(Array(row), id: \.self) { ch in
+                            let sym = p.state.val.first { $0.value == ch && p.m.worn[$0.key] == nil }?.key
+                            key(ch, sym, off: sym.map(on.contains) == true && p.m.worn[p.state.sel] == nil).frame(width: w, height: height)
                         }
-                          .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(String(ch) + (off ? ", already placed" : ""))
                     }
-                    if row == rows.last {
-                        Button { model.erase() } label: {
-                            Image(systemName: "delete.left.fill").font(.system(.title3, weight: .bold)).frame(maxWidth: .infinity, minHeight: 42)
-                                .background(RoundedRectangle(cornerRadius: 9).fill(Theme.gold)).foregroundStyle(Theme.ink)
-                        }
-                        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(S.erase)
-                    }
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
+        .frame(height: height * 3 + gap * 2).padding(.top, height * 0.12)
+    }
+
+    private func key(_ ch: Character, _ sym: Character?, off: Bool) -> some View {
+        let twin = sym.flatMap { model.puzzle.m.cogs[$0] }
+        return Button { model.type(ch) } label: {
+            Text(String(ch)).font(.system(size: height * 0.5, weight: .heavy, design: .rounded)).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Pic(off ? "key-used" : "key-normal", stretch: true) { RoundedRectangle(cornerRadius: 9).fill(off ? Theme.deepTeal : Theme.cream) }.feltShadow(0.5, strength: 0.8))
+                .foregroundStyle(off ? Theme.cream.opacity(0.5) : Theme.ink)
+                .overlay(alignment: .topTrailing) {
+                    if let sym {
+                        Pic("p-sk-" + (twin != nil ? "cog" : model.puzzle.m.icon(sym) ?? "star"))
+                            .overlay { if let twin { Text(String(twin)).font(.system(size: height * 0.27, weight: .heavy, design: .rounded)).foregroundStyle(Ink.brown) } }
+                            .frame(width: height * 0.58, height: height * 0.58).feltShadow(0.35).offset(x: height * 0.2, y: -height * 0.28)
+                    }
+                }
+        }
+        .buttonStyle(SquashStyle(quiet: false))
+        .accessibilityLabel(String(ch) + (sym.map { ", used for " + (twin.map { "cog \($0)" } ?? model.puzzle.m.icon($0) ?? "a symbol") } ?? ""))
     }
 }
 #endif

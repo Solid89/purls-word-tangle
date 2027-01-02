@@ -171,6 +171,20 @@ enum S {
     static var introSealed: String { t("intro.sealed", "A secret message has arrived") }
     static var introOpen: String { t("intro.open", "Open the envelope") }
     static var introHoop: String { t("intro.hoop", "Stitch the message back together") }
+    static func message(_ n: Int) -> String { String(format: t("msg.number", "Message %d"), n) }
+    /// What is different about a world's secret messages: a title and three lines.
+    static func messageTip(_ w: Int) -> [String] {
+        let all: [[String]] = [
+            ["Worn symbols", "Some symbols have worn away.", "Work out those letters from the rest of the word.", "Finish the word and its symbols come back."],
+            ["Wrapped squares", "Some squares are still wrapped.", "Fill in a square beside one.", "The ribbon comes off, and you see its symbol."],
+            ["Covered lines", "Only the first two lines show.", "Solve a whole line.", "The next line is uncovered."],
+            ["Back to front", "These lines are seen in the ice, back to front.", "Read each one from right to left.", "Every symbol still stands for one letter."],
+            ["Turning in twos", "Letters come in pairs here.", "The cog under a square shows its partner.", "Place one letter and its partner goes in too."],
+            ["Lost spaces", "The spaces between the words are gone.", "Solve a word and a gap opens beside it.", "Every symbol still stands for one letter."],
+        ]
+        let i = min(max(w, 1), all.count) - 1
+        return all[i].enumerated().map { t("msgtip.\(i + 1).\($0.offset)", $0.element) }
+    }
     static var introKey: String { t("intro.key", "Every icon stands for a letter") }
     static var homeTitle: String { t("home.title", "Purl's Home") }
     static var room: String { t("home.room", "Room") }

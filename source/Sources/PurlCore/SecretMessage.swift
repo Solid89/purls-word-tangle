@@ -40,6 +40,24 @@ public struct SecretMessage: Sendable {
     }
 
     public var world: Int { message.world }
+    /// The longest line, in squares (a space between words is as wide as a square).
+    public var wide: Int { message.rows.map(\.count).max() ?? 1 }
+    /// Where each square stands across the page, in squares from the middle. In the ice a line runs from right to left; on the moon
+    /// the gap between two words opens only once one of them is solved.
+    public func places(solved on: Set<Character>) -> [Double] {
+        var out: [Double] = [], word = 0
+        for r in message.rows {
+            var u = 0.0, at: [Double] = []
+            for c in r {
+                if c != " " { at.append(u + 0.5); u += 1; continue }
+                word += 1
+                if world != 6 || words[word - 1].allSatisfy(on.contains) || words[word].allSatisfy(on.contains) { u += 1 }
+            }
+            word += 1
+            out += at.map { world == 4 ? u / 2 - $0 : $0 - u / 2 }
+        }
+        return out
+    }
     /// The letter a symbol really stands for.
     public func real(_ c: Character) -> Character { worn[c] ?? c }
     public func icon(_ c: Character) -> String? { message.symbols[String(real(c))] ?? message.symbols[String(c)] }

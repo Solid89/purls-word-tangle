@@ -23,7 +23,7 @@ Meet Purl, a pink yarn-ball cat with a tangle to sort out.
 🏠 Two doors, same house: earn buttons in both modes and spend them decorating Purl's home. Play the daily puzzle to keep your streak alive, join seasonal events, gather collectibles, and stitch your way through 29 achievements, including long-term goals for the truly devoted.
 
 - 6 handcrafted worlds, 300 levels (50 in each) — wool, wood, candy, clay, ice and brass
-- 28 story messages to crack and hang, one every 5 levels, plus extra messages in the daily puzzle
+- 60 story messages to crack and hang, one every 5 levels, plus a fresh one in the daily puzzle
 - Daily puzzle with streaks and bonuses
 - Seasonal events
 - Decorate Purl's home with buttons you earn

@@ -72,7 +72,7 @@ final class AchievementTests: XCTestCase {
         p.prog = [50, 50, 0, 0, 0, 0, 0]
         XCTAssertEqual(p.progress(Achievements.find("seven-worlds")!), 2)
         for i in Profile.story(world: 1) { p.messages[i] = 2 }
-        XCTAssertEqual(p.progress(Achievements.find("full-wall")!), 4); XCTAssertTrue(p.isReached(Achievements.find("full-wall")!))
+        XCTAssertEqual(p.progress(Achievements.find("full-wall")!), 10); XCTAssertTrue(p.isReached(Achievements.find("full-wall")!))
         p.rate[2] = Array(repeating: 4, count: 50); p.rosette[2] = Array(repeating: true, count: 50)
         XCTAssertEqual(p.progress(Achievements.find("perfect-world")!), 1)
         p.events = ["a2026": 5, "b2026": 5, "c2025": 3]

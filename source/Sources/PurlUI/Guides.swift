@@ -225,13 +225,17 @@ struct WorldsTutorial: View {
     }
 }
 
-/// The first secret message: two pages of the same look.
+/// The first secret message: two pages of the same look. In a later world, one page with what is different there.
 struct SecretIntro: View {
     var settled = false
+    var twist = 0                       // the world whose page to show (0 is the first two pages)
     let finish: () -> Void
     @State private var page = 0
     var body: some View {
-        if page == 0 {
+        if twist > 0 {
+            let t = S.messageTip(twist)
+            TutorialPage(title: t[0], lines: Array(t[1...3]), go: S.tutStart, settled: settled, done: finish)
+        } else if page == 0 {
             TutorialPage(title: S.introTitle, lines: [S.introSealed, S.introOpen, S.introHoop], go: S.tutNext, settled: settled) { page = 1 }.id(0)
         } else {
             TutorialPage(title: S.introKey, lines: [S.keyFind, S.keyTap, S.keyFills], go: S.tutStart, settled: settled, done: finish).id(1)

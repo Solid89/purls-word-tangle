@@ -160,28 +160,4 @@ struct BonusTray: View {
         .accessibilityElement(children: .contain)
     }
 }
-
-/// The small felt button the Secret Messages screen still uses (Hint, Check, Undo, Erase).
-struct ActionButton: View {
-    let title: String, symbol: String, badge: Int?
-    var art: String? = nil
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                if let art, PicCache.has(art) { Pic(art).frame(width: 40, height: 40) }
-                else { Image(systemName: symbol).font(.system(size: 22, weight: .bold)) }
-                Text(title).font(.system(.caption, design: .rounded, weight: .heavy))
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 14).fill(art != nil && PicCache.has(art!) ? Color.clear : Theme.cream))
-            .overlay(alignment: .topTrailing) {
-                if let badge { Text("\(badge)").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                    .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Theme.stitch)).offset(x: 4, y: -4) }
-            }
-            .foregroundStyle(Theme.ink)
-        }
-        .buttonStyle(SquashStyle(quiet: false)).accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
-    }
-}
 #endif

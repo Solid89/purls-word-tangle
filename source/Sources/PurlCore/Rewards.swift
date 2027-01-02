@@ -162,11 +162,9 @@ public extension Profile {
     /// The message a player may read next in a world (the first one not yet read).
     func nextMessage(world w: Int) -> Int? { Self.story(world: w).first { messages[$0] == 0 } }
 
-    /// The four messages of each world that open on the path, at levels 5, 10, 15 and 20: the theft, a clue, the next friend to ask, and
-    /// the ending. The other six of each world are the Daily's secret messages.
-    static let storyPicks = [[0, 3, 8, 9], [0, 5, 7, 9], [0, 1, 6, 9], [0, 3, 8, 9], [0, 4, 5, 9], [0, 5, 7, 9], [0, 3, 7, 9]]
-    static func story(world w: Int) -> [Int] { storyPicks[w].map { w * 10 + $0 } }
-    static var storyCount: Int { storyPicks.joined().count }
+    /// Every world tells its story in ten messages, one at each fifth level up to the fiftieth.
+    static func story(world w: Int) -> [Int] { Array(w * 10..<w * 10 + 10) }
+    static var storyCount: Int { messageCount }
     func storyRead(world w: Int) -> Int { Self.story(world: w).filter { messages[$0] > 0 }.count }
 
     /// How many main levels a player finishes in a world before its next secret message opens (counting 5, 4 … 0 on the level page).
@@ -177,9 +175,12 @@ public extension Profile {
     /// envelope once it reaches 0. Finishing the message makes the countdown start again.
     public func secretStatus(world w: Int) -> (index: Int, left: Int)? {
         guard w >= 0, w < Self.worlds, let i = nextMessage(world: w) else { return nil }
-        let place = Self.story(world: w).firstIndex(of: i)!
-        return (i, max(0, (place + 1) * Self.levelsPerMessage - prog[w]))
+        return (i, max(0, (storyRead(world: w) + 1) * Self.levelsPerMessage - prog[w]))
     }
+
+    /// The world whose message the level page of world `w` offers. A world's last message opens just as the next world does, so one
+    /// that is open in an earlier world comes before the new world's countdown.
+    public func messageWorld(onPage w: Int) -> Int { (0..<max(w, 0)).first { secretStatus(world: $0)?.left == 0 } ?? w }
 
     /// A message can be opened if it is read already (to read again) or is the next one in its world and the countdown has run out.
     func canRead(message i: Int) -> Bool {

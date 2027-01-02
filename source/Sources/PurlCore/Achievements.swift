@@ -26,7 +26,9 @@ public enum Seen {
     public static let iconKeyTutorial = "tutorial-icon-key"
     /// The page that opens worlds 1 to 6 (the first world uses `worldsTutorial`).
     public static func world(_ w: Int) -> String { "tutorial-world-\(w)" }
-    public static let all: Set<String> = Set([worldsTutorial, envelopeIntro, iconKeyTutorial] + (1...6).map(world))
+    /// The page that explains what is different about a world's messages (the first world has the icon-key page).
+    public static func message(_ w: Int) -> String { "tutorial-message-\(w)" }
+    public static let all: Set<String> = Set([worldsTutorial, envelopeIntro, iconKeyTutorial] + (1...6).map(world) + (1...6).map(message))
 }
 
 /// Collectible numbers (see collectibles.json) used as payouts.
@@ -48,8 +50,8 @@ public enum Achievements {
             a("rosette-collector", "Rosette Collector", "Win 10 rosettes", .main, .rosettes, 10, .buttons(150)),
             a("rosette-royalty", "Rosette Royalty", "Win 50 rosettes", .main, .rosettes, 50, .collectible(Prize.teddy)),
             a("secret-keeper", "Secret Keeper", "Hang your first secret message", .main, .messagesRead, 1, .buttons(100)),
-            a("full-wall", "Full Wall", "Hang all 4 messages in one world", .main, .messagesInOneWorld, 4, .collectible(Prize.spool)),
-            a("every-message", "Every Message", "Hang all 24 messages", .main, .messagesRead, 24, .collectible(Prize.trophy)),
+            a("full-wall", "Full Wall", "Hang all 10 messages in one world", .main, .messagesInOneWorld, 10, .collectible(Prize.spool)),
+            a("every-message", "Every Message", "Hang all 60 messages", .main, .messagesRead, 60, .collectible(Prize.trophy)),
             a("woolly-hollow-done", "Woolly Hollow Done", "Finish Woolly Hollow", .main, .woollyHollowDone, 1, .buttons(200)),
             a("seven-worlds", "Six Worlds", "Finish every world", .main, .worldsDone, 6, .collectible(Prize.saturn)),
             a("star-stitcher", "Star Stitcher", "Earn 100 stars", .main, .stars, 100, .checks(2)),

@@ -69,7 +69,7 @@ struct LevelMapView: View {
     @State var calendarOpen = false          // the calendar's two cards
     @State var awardsOpen = false            // the awards folder
 
-    /// Kelly's felt things stand here round the ribbon (left, top on the mockup; each is 168 across). See `Felt.things`.
+    /// Kelly's felt things stand here round the ribbon (left, top on the mockup; each stands on the bottom edge of a 168 square). See `Felt.things`.
     static let spots: [(CGFloat, CGFloat)] = [(34, 292), (14, 634), (14, 900), (470, 1018)]
     private static let flowers: Set<String> = ["m-d1", "m-d6", "m-d9b", "m-d10"]               // and the purple pieces that turn green where the knit is pink or purple
 
@@ -90,7 +90,7 @@ struct LevelMapView: View {
                     }
                     ForEach(Array(Felt.things(world, level: min(app.profile.prog[world], Profile.pathLevels - 1)).enumerated()), id: \.offset) { i, name in
                         let x = Self.spots[i].0, y: CGFloat = i == 1 && currentLevel == Self.soon ? 498 : Self.spots[i].1        // at the very end the second one makes room for the sign
-                        piece(name, g.rect(x, y, x + 168, y + 168))
+                        piece(name, g.rect(x + 14, y + 28, x + 154, y + 168))
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading).id(world).transition(.opacity)
@@ -115,7 +115,7 @@ struct LevelMapView: View {
     /// The secret-message level (top right): a padlock with the number of levels still to finish before it opens. When it opens, the
     /// envelope takes its place and can be tapped; finishing the message brings the padlock and a new countdown back.
     @ViewBuilder func secretTile(_ g: MapGeo) -> some View {
-        let st = app.profile.secretStatus(world: world)
+        let st = app.profile.secretStatus(world: app.profile.messageWorld(onPage: world))
         if let st, st.left == 0 {
             button("m-d9", g.rect(429, 670, 661, 964), S.messages, giggle: true) { app.go(.secret(st.index)) }
         } else {

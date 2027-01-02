@@ -11,7 +11,7 @@
       <div class="w-head"><b class="w-world"></b><span><i class="w-lv"></i><em class="w-stars"></em></span></div>
       <div class="w-bal"><img src="${im('coin')}" alt=""><b></b></div></header>
     <div class="w-clue"><h1></h1><p></p></div>
-    <div class="w-board"><canvas aria-hidden="true"></canvas><div class="w-tiles"></div></div>
+    <div class="w-board"><canvas aria-hidden="true"></canvas><div class="w-tiles"></div><div class="w-note"></div></div>
     <div class="w-tray"><button class="w-star" type="button"><img src="${im('bigstar')}" alt=""></button><div class="w-bonus"></div><img class="w-tick" src="${im('i-check')}" alt=""><div class="w-pay"><img src="${im('coin')}" alt=""><b></b></div></div>
     <div class="w-keys"></div>
     <div class="w-tools">${[['hint', 'bulb'], ['undo', 'undo'], ['check', 'check']].map(([t, i]) => `<button type="button" data-t="${t}"><img class="ic" src="${im('i-' + i)}" alt=""><u></u></button>`).join('')}</div></div>`;
@@ -22,7 +22,7 @@
   box.insertAdjacentHTML('afterbegin', `<img class="dz orange" src="${im('tu-orange')}" alt=""><img class="dz spool" src="${im('tu-spool')}" alt="">`);   // in the corners of the screen itself, whatever the width of the game's column
   box.appendChild(tut); let tip = null; ['tu-card', 'tu-btn', 'board', 'bar'].forEach((n) => { new Image().src = im(n); });   // ready before they are first shown
   const showTip = (v) => {
-    const now = on && v.tip ? v : null; if (!!now !== !!tip) { tut.classList.toggle('on', !!now); box.querySelector('.fw').inert = !!now; }
+    const now = (on || nt) && v.tip ? v : null; if (!!now !== !!tip) { tut.classList.toggle('on', !!now); box.querySelector('.fw').inert = !!now; }
     tip = now; if (!now) return; tut.querySelector('h2').textContent = v.tipH; tut.querySelector('.t-go').textContent = v.tipGo;
     tut.querySelectorAll('li span').forEach((e, i) => { e.textContent = [v.tipA, v.tipB, v.tipC][i]; }); tut.setAttribute('aria-label', v.tipH);
   };
@@ -48,7 +48,31 @@
   let worn = ''; const wear = (w, lv) => { window.feltWorld(box, w); w = +box.dataset.w; const now = w + '/' + Math.floor(lv / 10); if (now === worn) return; worn = now; const c = w ? window.feltThings(w, lv) : [im('tu-orange'), im('tu-spool')]; ['orange', 'spool'].forEach((n, i) => { box.querySelector('.dz.' + n).src = c[i]; }); };
   document.body.insertBefore(box, stage);
   const q = (s) => box.querySelector(s), board = q('.w-board'), cv = q('canvas'), tiles = q('.w-tiles'), bonus = q('.w-bonus'), keys = q('.w-keys');
-  let strips = {}, V = null, M = null, S = null, on = false, sig = '', G = null, keySig = '';
+  let strips = {}, V = null, M = null, S = null, on = false, nt = false, sig = '', G = null, keySig = '';
+  // ---- a secret message: the same page, with brown squares and a felt symbol under each
+  const nbox = q('.w-note'); let nsig = '', nfx = -1, N = [];
+  function nplace() { // squares as large as the board allows, rows spread over it
+    const W = board.clientWidth, H = board.clientHeight, u = parseFloat(getComputedStyle(box).getPropertyValue('--px')) || 1, n = V.rows, t = Math.min(112 * u, (W * 0.9) / (Math.max(V.wide, 7) * 1.05), (H * 0.9) / (n * 2)), pitch = n > 1 ? Math.min(t * 3.4, (H * 0.89 - t * 1.78) / (n - 1)) : 0;
+    nbox.style.setProperty('--t', t + 'px'); nbox.style.setProperty('--p', t * 1.05 + 'px'); N.forEach((e, k) => { const c = V.ncells[k]; e.style.left = W / 2 + c.x * t * 1.05 + 'px'; e.style.top = H / 2 + (c.row - (n - 1) / 2) * pitch + 'px'; });
+  }
+  function note(v, s) {
+    V = v; S = s; const sigN = s.np.i + '/' + v.ncells.length; if (sigN !== nsig || !nbox.firstChild) {
+      nsig = sigN; nfx = s.np.fx.n; nbox.innerHTML = v.ncells.map((_, k) => `<button class="n-t" type="button" data-k="${k}"><span class="tl"><img class="br" src="${im('t-brown')}" alt="" draggable="false"><img class="cr" src="${im('t-cream')}" alt="" draggable="false"><img class="go" src="${im('t-coral')}" alt="" draggable="false"><img class="hd" alt="" draggable="false"><b></b><em>\u2715</em></span><img class="sy" alt="" draggable="false"><i></i></button>`).join(''); N = [...nbox.children];
+    }
+    wear(NOTES[s.np.i].w, 0); q('.w-world').textContent = v.world; q('.w-lv').textContent = v.note; q('.w-stars').innerHTML = [0, 1, 2].map((i) => `<img src="${im('bigstar')}" alt="" class="${i < v.kept ? '' : 'off'}">`).join('');
+    q('.w-bal b').textContent = v.coins; q('.w-clue h1').textContent = v.title; q('.w-clue p').textContent = v.msg || ''; const news = s.np.fx.n !== nfx && !calm; nfx = s.np.fx.n;
+    N.forEach((e, k) => {
+      const c = v.ncells[k], [tl, sy, face] = e.children, art = c.sy && c.sy !== 'worn' ? im('sy-' + c.sy) : ''; e.style.setProperty('--d', news && c.hop !== undefined ? c.hop + 0.22 + 's' : '0s'); e.setAttribute('aria-label', c.label);
+      [['set', c.set], ['done', c.done], ['sel', c.sel], ['bad', c.bad], ['flip', c.flip], ['worn', c.sy === 'worn']].forEach(([n, y]) => e.classList.toggle(n, !!y)); if (c.hid) { e.dataset.h = c.hid; tl.children[3].src = im(c.hid === 'soil' ? 't-soil' : 'wrapped'); } else delete e.dataset.h;
+      if (tl.children[4].textContent !== c.v) tl.children[4].textContent = c.v; sy.hidden = !art; if (art && sy.dataset.s !== c.sy) { sy.dataset.s = c.sy; sy.src = art; } face.textContent = c.sy === 'worn' ? '?' : c.face;
+      if (!news) return; if (c.hop !== undefined) tl.animate([{ transform: 'none' }, { transform: 'scale(1.1,.88)', offset: 0.18 }, { transform: 'translateY(-26%) scale(.96,1.07)', offset: 0.45 }, { transform: 'scale(1.06,.93)', offset: 0.75 }, { transform: 'none' }], { duration: 620, delay: c.hop * 1000, easing: 'ease-in-out' });
+      else if (c.bad) tl.animate([0, -7, 6, -5, 4, 0].map((x) => ({ transform: `translateX(${x}%)` })), { duration: 420 }); else if (c.pop || c.open) tl.animate([{ transform: 'scale(.72)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+    });
+    const list = [v.k1, v.k2, v.k3]; if (keySig !== 'note') { keySig = 'note'; keys.className = 'w-keys abc sym'; keys.innerHTML = list.map((l, r) => `<div>${l.map((k, i) => `<button type="button" data-r="${r}" data-i="${i}">${k.k}<img class="ks" alt="" hidden><u></u></button>`).join('')}</div>`).join(''); }
+    keys.querySelectorAll('button').forEach((e) => { const k = list[e.dataset.r][e.dataset.i], [pic, u] = e.children; e.classList.toggle('off', k.off); e.setAttribute('aria-label', k.label); pic.hidden = !k.sy; if (k.sy && pic.dataset.s !== k.sy) { pic.dataset.s = k.sy; pic.src = im('sk-' + k.sy); } u.textContent = k.face; }); keys.list = list;
+    tools(v); nplace();
+  }
+  const tools = (v) => [['hint', v.hints], ['undo', ''], ['check', v.checks]].forEach(([t, n]) => { const b = q(`[data-t=${t}]`), u = b.lastChild; u.textContent = n; u.style.display = n === '' ? 'none' : 'flex'; b.setAttribute('aria-label', t[0].toUpperCase() + t.slice(1) + (n === '' ? '' : ' ' + n)); });
   const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* no haptics here */ } };
   const ropeImg = {}; [PLAIN, ...ROPES].forEach((n) => { const i = new Image(); i.onload = () => { strips = {}; R.forEach((q) => { q.full = q.bare = null; }); if (on) wake(); }; i.src = im('rope-' + n); ropeImg[n] = i; });
 
@@ -207,11 +231,12 @@
     const ks = mode + list.map((l) => l.length).join(); if (ks !== keySig) { keySig = ks; keys.className = 'w-keys ' + mode; keys.innerHTML = list.map((l, r) => `<div>${l.map((_, i) => `<button type="button" data-r="${r}" data-i="${i}"></button>`).join('')}</div>`).join(''); }
     keys.querySelectorAll('button').forEach((e) => { const k = list[e.dataset.r][e.dataset.i], t = k.a ? k.a + k.b : k.k; if (e.textContent !== t) e.textContent = t; e.classList.toggle('off', k.off === 'true' || k.off === true); e.setAttribute('aria-label', k.label || t); });
     keys.list = list;
-    [['hint', V.hints], ['undo', ''], ['check', V.checks]].forEach(([t, n]) => { const b = q(`[data-t=${t}]`), u = b.lastChild; u.textContent = n; u.style.display = n === '' ? 'none' : 'flex'; b.setAttribute('aria-label', t[0].toUpperCase() + t.slice(1) + (n === '' ? '' : ' ' + n)); });
+    tools(V);
   }
   box.addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b || !on) return; buzz();
+    const b = ev.target.closest('button'); if (!b || !(on || nt)) return; buzz();
     if (b.classList.contains('t-go')) { if (tut.classList.contains('off')) return; tut.classList.add('off'); return void setTimeout(() => { tut.classList.remove('off'); if (tip) tip.shutTip(); }, 260); }   // the card slides back down first
+    if (b.dataset.k) { if (ev.target.closest('em') && !S.np.won) { V.ncells[+b.dataset.k].pick(); return game.nback(); } return V.ncells[+b.dataset.k].pick(); }
     if (b.dataset.n) { // the red x rubs out its letter; a finger needs more room than the x itself, so the square's whole corner counts
       const z = b.getBoundingClientRect(), [r, i] = at[+b.dataset.n], x = ev.target.closest('.bad') || (ev.clientX && ev.clientX < z.left + z.width * 0.45 && ev.clientY < z.top + z.height * 0.45);
       if (x && b.classList.contains('wrong') && game.rub(r, i)) return; return V.cells[+b.dataset.n].pick();
@@ -221,13 +246,13 @@
     if (b.classList.contains('w-star')) return V.guess();
     if (b.classList.contains('w-home')) return document.getElementById('fRed').click();
   });
-  const again = () => { if (on && (board.clientWidth !== G.W || board.clientHeight !== G.H)) { layout(); place(); canvas(); wake(); } };
+  const again = () => { if (nt) return nplace(); if (on && (board.clientWidth !== G.W || board.clientHeight !== G.H)) { layout(); place(); canvas(); wake(); } };
   new ResizeObserver(again).observe(board);
   function show(v) {
-    const s = game.g(), now = !!(v.isPlay && s.p && v.cells); if (now !== on) { on = now; document.body.classList.toggle('felt', on); if (!on) sig = ''; }
-    if (!on) return; V = v; S = s; M = game.model(s); V.extraPay = game.blanks(M, s.p) * (typeof EARLY_PAY === 'undefined' ? 10 : EARLY_PAY);
+    const s = game.g(), now = !!(v.isPlay && s.p && v.cells), was = nt; nt = !!(v.isNote && s.np && v.ncells); if (now !== on || nt !== was) { on = now; document.body.classList.toggle('felt', on || nt); document.body.classList.toggle('fnote', nt); box.classList.toggle('note', nt); if (!on) sig = ''; if (!nt) nsig = ''; }
+    if (nt) return note(v, s); if (!on) return; V = v; S = s; M = game.model(s); V.extraPay = game.blanks(M, s.p) * (typeof EARLY_PAY === 'undefined' ? 10 : EARLY_PAY);
     const g = [s.w, s.lv, M.ws.join(), JSON.stringify(s.dp || 0)].join('|'); if (g !== sig) { sig = g; build(); } paint();
   }
-  const vals = game.renderVals.bind(game); game.renderVals = () => { const v = vals(); try { show(v); showTip(v); if (on) v.tip = false; } catch (e) { console.error(e); on = false; document.body.classList.remove('felt'); } return v; };
+  const vals = game.renderVals.bind(game); game.renderVals = () => { const v = vals(); try { show(v); showTip(v); if (on || nt) v.tip = false; } catch (e) { console.error(e); on = nt = false; document.body.classList.remove('felt'); } return v; };
   try { game.renderVals(); } catch (e) { /* the game is still starting */ }
 })();

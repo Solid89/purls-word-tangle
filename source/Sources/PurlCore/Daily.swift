@@ -51,7 +51,7 @@ public struct MessageDailyPlan: Equatable, Sendable {
     public let source: Int          // index of the message whose words are used
 
     public init?(day n: Int, profile p: Profile) {
-        let read = (0..<Profile.worlds).filter { p.storyRead(world: $0) > 0 }.flatMap { w in (w * 10..<(w * 10 + 10)).filter { !Profile.story(world: w).contains($0) } }
+        let read = (0..<Profile.messageCount).filter { p.messages[$0] > 0 }                 // only ones already read, so the story is never given away
         guard DailyMode.of(day: n) == .messages, !read.isEmpty else { return nil }
         day = n
         source = read[(((n - 1) / 2) % read.count + read.count) % read.count]
@@ -62,7 +62,7 @@ public struct MessageDailyPlan: Equatable, Sendable {
     /// The message re-keyed for today: every letter gets a different icon, chosen by a shuffle seeded from the day.
     public func message(content: Content = .shared) -> Message {
         var m = content.messages[source]
-        let pool = Array(Set(content.messages.flatMap { $0.symbols.values })).sorted()
+        let pool = Array(Set(content.messages.flatMap { $0.symbols.values })).filter { $0 != "zigzag" }.sorted()     // never both lightning bolts on one page
         var rng = SplitMix(seed: UInt64(truncatingIfNeeded: day) &* 0x9E3779B97F4A7C15 ^ UInt64(source))
         var icons = pool
         for i in stride(from: icons.count - 1, to: 0, by: -1) { icons.swapAt(i, Int(rng.next() % UInt64(i + 1))) }

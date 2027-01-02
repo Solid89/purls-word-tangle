@@ -100,6 +100,10 @@
   let straight = false;
   const daily = () => page(() => { gs.classList.remove('on', 'off'); try { const s = game.g(); game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); straight = true; game.openDaily(); } catch (e) { console.error(e); } show(null); });
   // the win card's button: back to the level page, where the finished level gets its paw and the next one unlocks.
+  const oldHang = game.hang.bind(game); game.hang = () => { // a finished message hangs itself up at home; its button goes back to the levels, like a level's
+    if (game.g().np.i === NOTES.length - 1) return oldHang();
+    page(() => { try { game.up({ ...game.leave(game.g()), np: null, screen: 'path', turned: game.sides(game.g()), go: null }); } catch (e) { console.error(e); } show('map'); });
+  };
   const oldNext = game.next.bind(game);
   game.next = () => page(() => {
     const s = game.g(); if (s.dp && !straight) return oldNext();
@@ -135,7 +139,7 @@
   const SPOTS = [[34, 292], [14, 634], [14, 900], [470, 1018]]; let dressed = ''; // four felt things stand round the ribbon
   function dress(el, w, lv, end) {
     feltWorld(el, w); const now = [w, Math.floor(lv / 10), end].join(); if (now === dressed) return; dressed = now;
-    $('mThings').innerHTML = feltThings(w, lv).map((f, i) => `<img class="mp" src="${f}" alt="" draggable="false" style="--l:${SPOTS[i][0] / 6.72}%;--t:${(end && i === 1 ? 498 : SPOTS[i][1]) / 14.32}%;--w:25%">`).join(''); // at the very end the second one makes room for the sign
+    $('mThings').innerHTML = feltThings(w, lv).map((f, i) => `<img class="mp" src="${f}" alt="" draggable="false" style="--l:${(SPOTS[i][0] + 14) / 6.72}%;--t:${((end && i === 1 ? 498 : SPOTS[i][1]) + 28) / 14.32}%;--w:20.833%">`).join(''); // at the very end the second one makes room for the sign
     $('mBar').src = w ? art(`w-${W[w].k}-nav`) : 'img/m-bar.webp';
   }
   function buildMap() {
@@ -168,7 +172,7 @@
     ribbon.range(minS * u, maxS * u, rest(at) * u);
     const start = moved ? celebrate(node(wonLv), node(newLv), () => ribbon.glide(rest(cur) * u), left50 ? () => page(buildMap) : null) : null;
     // the secret-message level: a padlock with a countdown, the envelope once it opens
-    const notes = s.notes || [], left = game.nextNote(s, w) < 0 ? null : game.noteLeft(s, w);
+    const mw = game.noteWorld(s, w), left = game.nextNote(s, mw) < 0 ? null : game.noteLeft(s, mw);
     const open = left === 0; $('mMsgs').style.display = open ? 'block' : 'none'; $('mLock').style.display = open ? 'none' : 'block';
     $('mCount').textContent = left ? String(left) : ''; $('mCount').style.display = left ? 'flex' : 'none';
     $('mLock').setAttribute('aria-label', left ? `Secret message opens in ${left} levels` : 'Secret messages');
@@ -183,7 +187,7 @@
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
-  $('mEvent').onclick = to('map'); $('mMsgs').onclick = to('back'); $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
+  $('mEvent').onclick = to('map'); $('mMsgs').onclick = () => { const s = game.g(), i = game.nextNote(s, game.noteWorld(s, curWorld())); if (i < 0 || game.waits(s, i)) return; page(() => { try { game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); game.openNote(i); } catch (e) { console.error(e); } show(null); }); };   // the envelope opens straight into its message $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
   $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
