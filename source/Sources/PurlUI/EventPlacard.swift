@@ -30,6 +30,7 @@ struct EventPlacard: View {
                 .frame(width: 500 * k, height: 140 * k).rotationEffect(.degrees(-3.2)).position(x: 793 * k, y: 840 * k)
         }
         .frame(width: 1433 * k, height: 1098 * k)
+        .compositingGroup()                     // and one for the whole board
         .accessibilityElement(children: .ignore).accessibilityLabel(Self.label(sign))
     }
 
@@ -45,6 +46,7 @@ struct EventPlacard: View {
                 .shadow(color: Self.edge, radius: 0, y: 3 * k).shadow(color: .black.opacity(0.4), radius: 6 * k, y: 8 * k).fixedSize()
         }
         .frame(width: w * k, height: h * k)
+        .compositingGroup()                     // one shadow for the square, not one more for its letter
         .shadow(color: Color(red: 0.3, green: 0.14, blue: 0.04).opacity(0.5), radius: 6 * k, y: 7 * k)
         .rotationEffect(.degrees(-8 + 12 * t)).position(x: x * k, y: y * k)
     }
