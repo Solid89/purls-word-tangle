@@ -187,7 +187,8 @@
     document.querySelectorAll('#mGoals .ck').forEach((el, i) => { const was = lastDone[i]; el.classList.toggle('on', now[i]); if (now[i] && !was) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
     lastDone = now;
   }
-  $('mEvent').onclick = to('map'); $('mMsgs').onclick = () => { const s = game.g(), i = game.nextNote(s, game.noteWorld(s, curWorld())); if (i < 0 || game.waits(s, i)) return; page(() => { try { game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); game.openNote(i); } catch (e) { console.error(e); } show(null); }); };   // the envelope opens straight into its message $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
+  $('mEvent').onclick = to('map'); $('mMsgs').onclick = () => { const s = game.g(), i = game.nextNote(s, game.noteWorld(s, curWorld())); if (i < 0 || game.waits(s, i)) return; page(() => { try { game.setState({ menu: null, event: null }); game.up({ ...game.leave(s), go: null, turned: game.sides(s), open: game.opened(s) }); game.openNote(i); } catch (e) { console.error(e); } show(null); }); };   /* the envelope opens straight into its message */
+  $('mStore').onclick = to('map', () => game.setState({ store: 'open' })); $('mAwards').onclick = () => awards();
   $('mGear').onclick = to('map', () => game.setState({ menu: 'open' }));
   $('mDaily').onclick = () => calendar(); $('mGoals').onclick = () => sheet();
   // today's goals: the same felt card as the tutorials, up from the bottom edge, with a check in place of each finished number
